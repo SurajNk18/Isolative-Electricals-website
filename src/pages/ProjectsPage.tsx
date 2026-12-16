@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { ProjectsSection } from '../components/ProjectsSection';
-import projectsHeroBg from '../assets/images/projects_hero_infrastructure_1792663775094.jpg';
+const projectsHeroBg = '/assets/images/projects_hero_infrastructure_1792663775094.jpg';
 
 export const ProjectsPage: React.FC = () => {
   const navigate = useNavigate();

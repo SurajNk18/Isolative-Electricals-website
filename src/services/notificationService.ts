@@ -79,7 +79,7 @@ export async function notifyAppsScriptEnquiry(
           duplicate?: boolean;
           error?: string;
         };
-        if (data?.ok) {
+        if (response.ok && data?.ok === true) {
           return { delivered: true, duplicate: Boolean(data.duplicate) };
         }
         dispatchedEnquiryIds.delete(payload.enquiryId);
@@ -92,14 +92,10 @@ export async function notifyAppsScriptEnquiry(
       }
     }
 
-    if (response.ok && !trimmedText.startsWith('<')) {
-      return { delivered: true };
-    }
-
     dispatchedEnquiryIds.delete(payload.enquiryId);
     return {
       delivered: false,
-      errorCode: response.ok ? 'unexpected-html-response' : `http-${response.status}`,
+      errorCode: response.ok ? 'unexpected-response' : `http-${response.status}`,
     };
   } catch (err) {
     dispatchedEnquiryIds.delete(payload.enquiryId);

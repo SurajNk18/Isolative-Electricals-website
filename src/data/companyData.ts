@@ -10,33 +10,33 @@
  * - Career openings
  */
 
-import homeHeroSubstationImg from '../assets/images/home_hero_substation_commissioning_1792663452657.jpg';
-import transformerTestingFeatureImg from '../assets/images/transformer_testing_feature_1791359094285.jpg';
+const homeHeroSubstationImg = '/assets/images/home_hero_substation_commissioning_1792663452657.jpg';
+const transformerTestingFeatureImg = '/assets/images/transformer_testing_feature_1791359094285.jpg';
 import testrano600Img from '../assets/images/testrano_600_exact_1792222859595.jpg';
-import omicronCpTd12Img from '../assets/images/omicron_cp_td12_exact_1791803841886.jpg';
-import meggerIrTesterImg from '../assets/images/megger_ir_tester_exact_1791439976431.jpg';
-import omicronCmc310Img from '../assets/images/omicron_cmc_310_1791798652001.jpg';
-import metraviEarthTesterImg from '../assets/images/metravi_earth_tester_exact_1791440161077.jpg';
-import flukeMultimeterImg from '../assets/images/fluke_101_multimeter_exact_1791440568335.jpg';
+const omicronCpTd12Img = '/assets/images/omicron_cp_td12_exact_1791803841886.jpg';
+const meggerIrTesterImg = '/assets/images/megger_ir_tester_exact_1791439976431.jpg';
+const omicronCmc310Img = '/assets/images/omicron_cmc_310_1791798652001.jpg';
+const metraviEarthTesterImg = '/assets/images/metravi_earth_tester_exact_1791440161077.jpg';
+const flukeMultimeterImg = '/assets/images/fluke_101_multimeter_exact_1791440568335.jpg';
 import equipmentInsulationTesterImg from '../assets/images/equipment_insulation_tester_1791359135647.jpg';
-import projectSwitchyardImg from '../assets/images/project_switchyard_commissioning_1791359154908.jpg';
-import projectSolarPowerPlantImg from '../assets/images/solar_power_plant_project_1791870045666.jpg';
-import projectSolarInverterBayImg from '../assets/images/solar_substation_inverter_bay_1791870081073.jpg';
-import projectNagothane400KvImg from '../assets/images/nagothane_400kv_substation_1791881140737.jpg';
-import heroSubstationTestingImg from '../assets/images/hero_substation_testing_1791359079021.jpg';
-import substationPss220KvImg from '../assets/images/substation_pss_220kv_1791870045948.jpg';
-import projectsHeroInfrastructureImg from '../assets/images/projects_hero_infrastructure_1792663775094.jpg';
-import careersHeroTeamImg from '../assets/images/careers_hero_team_1792742277660.jpg';
+const projectSwitchyardImg = '/assets/images/project_switchyard_commissioning_1791359154908.jpg';
+const projectSolarPowerPlantImg = '/assets/images/solar_power_plant_project_1791870045666.jpg';
+const projectSolarInverterBayImg = '/assets/images/solar_substation_inverter_bay_1791870081073.jpg';
+const projectNagothane400KvImg = '/assets/images/nagothane_400kv_substation_1791881140737.jpg';
+const heroSubstationTestingImg = '/assets/images/hero_substation_testing_1791359079021.jpg';
+const substationPss220KvImg = '/assets/images/substation_pss_220kv_1791870045948.jpg';
+const projectsHeroInfrastructureImg = '/assets/images/projects_hero_infrastructure_1792663775094.jpg';
+const careersHeroTeamImg = '/assets/images/careers_hero_team_1792742277660.jpg';
 import solarWindHybridImg from '../assets/images/solar_wind_hybrid_1792843747111.jpg';
-import transmissionGridIndiaImg from '../assets/images/transmission_grid_india_1792395685133.jpg';
+const transmissionGridIndiaImg = '/assets/images/transmission_grid_india_1792395685133.jpg';
 import railwayTractionSubstationImg from '../assets/images/railway_traction_substation_1792837681871.jpg';
-import sugarCogenIndiaImg from '../assets/images/sugar_cogen_india_1792396152964.jpg';
-import thermalPowerPlantImg from '../assets/images/thermal_power_plant_1792395479982.jpg';
-import solarPowerIndiaImg from '../assets/images/solar_power_india_1792395900664.jpg';
-import industryManufacturingImg from '../assets/images/industry_manufacturing_1792227958610.jpg';
-import chemicalProcessIndiaImg from '../assets/images/chemical_process_india_1792396603576.jpg';
-import liftIrrigationInfraImg from '../assets/images/lift_irrigation_infrastructure_1792562527322.jpg';
-import epcContractorsSubstationImg from '../assets/images/epc_contractors_substation_1792562508627.jpg';
+const sugarCogenIndiaImg = '/assets/images/sugar_cogen_india_1792396152964.jpg';
+const thermalPowerPlantImg = '/assets/images/thermal_power_plant_1792395479982.jpg';
+const solarPowerIndiaImg = '/assets/images/solar_power_india_1792395900664.jpg';
+const industryManufacturingImg = '/assets/images/industry_manufacturing_1792227958610.jpg';
+const chemicalProcessIndiaImg = '/assets/images/chemical_process_india_1792396603576.jpg';
+const liftIrrigationInfraImg = '/assets/images/lift_irrigation_infrastructure_1792562527322.jpg';
+const epcContractorsSubstationImg = '/assets/images/epc_contractors_substation_1792562508627.jpg';
 
 export type ServiceCategoryKey =
   | 'transformer'
@@ -805,135 +805,6 @@ export const SERVICES_LIST: ServiceItem[] = [
     ],
   },
 ];
-
-export const TRANSFORMER_SECTION_DATA = {
-  heading: 'Specialized Transformer Testing & Diagnostics',
-  subheading:
-    'Structured electrical diagnostic testing tailored to power transformers and distribution transformers across manufacturing, pre-commissioning, and periodic maintenance lifecycles.',
-  assetCategories: [
-    {
-      title: 'Power Transformer',
-      scope: 'Substation, utility, and industrial step-up / step-down power transformers',
-      description:
-        'Detailed dielectric, electromagnetic, and mechanical integrity diagnostics for high-voltage substation and plant transformers.',
-    },
-    {
-      title: 'Distribution Transformer',
-      scope: 'Industrial facility, solar plant, and commercial distribution units',
-      description:
-        'Pre-commissioning verification and routine health checks to support uninterrupted facility power distribution.',
-    },
-    {
-      title: 'Transformer Testing Equipment',
-      scope: 'Multifunctional field analyzers and specialized diagnostic kits',
-      description:
-        'Deployed by trained testing engineers following systematic safety and connection procedures.',
-    },
-  ],
-  diagnosticTests: [
-    {
-      name: 'Insulation Resistance',
-      detail: 'Evaluates dielectric condition between windings and earth (IR, DAR, PI).',
-    },
-    {
-      name: 'Winding Resistance',
-      detail: 'Measures DC resistance across HV/LV windings and tap positions to detect contact or turn issues.',
-    },
-    {
-      name: 'Transformer Turns Ratio',
-      detail: 'Verifies voltage transformation ratio, tap changer accuracy, and vector group relationship.',
-    },
-    {
-      name: 'Tan Delta / Dissipation Factor',
-      detail: 'Assesses winding and condenser bushing insulation power factor and capacitance.',
-    },
-    {
-      name: 'SFRA / DFRA',
-      detail: 'Analyzes frequency response signatures to identify core or winding mechanical displacement.',
-    },
-    {
-      name: 'Excitation Current',
-      detail: 'Detects core ground faults, inter-turn shorts, or magnetic circuit anomalies.',
-    },
-    {
-      name: 'Other Applicable Diagnostic Tests',
-      detail: 'Includes magnetic balance, short-circuit impedance, OLTC dynamic checks, and insulating oil assessment as required.',
-    },
-  ],
-  engineeringNote:
-    'Testing scope and test combinations are selected based on specific transformer design, voltage class, installation stage, and client engineering requirements.',
-};
-
-export const CT_PT_SECTION_DATA = {
-  heading: 'Instrument Transformer (CT / PT) Testing',
-  subheading:
-    'Accurate instrument transformers are essential for dependable protective relaying and revenue/operational metering. We perform methodical verification of both Current and Voltage Transformers.',
-  instruments: [
-    {
-      code: 'CT',
-      title: 'Current Transformer (CT)',
-      summary:
-        'Verifies that metering and protection cores accurately reproduce primary currents without premature saturation during fault conditions.',
-      keyChecks: [
-        'Current Ratio & Error Verification',
-        'Polarity & Phase Displacement Check',
-        'Excitation Characteristics & Knee-Point Voltage',
-        'Secondary Winding Resistance Measurement',
-        'Insulation Resistance & Tan Delta (where applicable)',
-      ],
-    },
-    {
-      code: 'PT / VT',
-      title: 'Potential / Voltage Transformer (PT/VT)',
-      summary:
-        'Confirms accurate secondary voltage representation and dielectric integrity for synchronization, metering, and distance/voltage protection schemes.',
-      keyChecks: [
-        'Voltage Ratio & Accuracy Verification',
-        'Polarity & Terminal Marking Verification',
-        'Primary & Secondary Winding Resistance',
-        'Insulation Resistance Assessment',
-        'Protection & Metering Core Loop Verification',
-      ],
-    },
-  ],
-  testingParameters: [
-    {
-      parameter: 'Ratio',
-      explanation:
-        'Confirms that the primary-to-secondary transformation ratio matches nameplate tap configurations across metering and protection cores.',
-    },
-    {
-      parameter: 'Polarity',
-      explanation:
-        'Verifies instantaneous current/voltage direction markings (P1-P2 / S1-S2) critical for differential and directional protection.',
-    },
-    {
-      parameter: 'Winding Resistance',
-      explanation:
-        'Measures DC resistance of windings to detect loose internal connections, open turns, or abnormal contact resistance.',
-    },
-    {
-      parameter: 'Excitation Characteristics',
-      explanation:
-        'Determines the knee-point voltage and magnetization curve to confirm CTs will not saturate prematurely under fault currents.',
-    },
-    {
-      parameter: 'Insulation',
-      explanation:
-        'Evaluates dielectric separation between primary windings, secondary cores, and earth prior to energization.',
-    },
-    {
-      parameter: 'Accuracy / Error',
-      explanation:
-        'Assesses ratio error and phase angle displacement across burden levels to verify compliance with designated accuracy classes.',
-    },
-    {
-      parameter: 'Protection-Related Testing',
-      explanation:
-        'Includes secondary loop burden verification, core identification, and stability checks with connected protective relays.',
-    },
-  ],
-};
 
 export const EQUIPMENT_LIST: EquipmentItem[] = [
   {

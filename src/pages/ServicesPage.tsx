@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '../components/PageHeader';
 import { ServicesSection } from '../components/ServicesSection';
-import servicesHeroSubstation from '../assets/images/services_substation_golden_hour_1792661506935.jpg';
+const servicesHeroSubstation = '/assets/images/services_substation_golden_hour_1792661506935.jpg';
 
 export const ServicesPage: React.FC = () => {
   const navigate = useNavigate();

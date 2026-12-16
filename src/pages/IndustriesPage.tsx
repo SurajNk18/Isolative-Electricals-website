@@ -10,20 +10,19 @@ import {
   PhoneCall,
   SlidersHorizontal,
   Layers,
-  Sparkles,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { INDUSTRIES_LIST, IndustryItem } from '../data/companyData';
 
-import powerGenImg from '../assets/images/thermal_power_plant_1792395479982.jpg';
-import transmissionImg from '../assets/images/transmission_grid_india_1792395685133.jpg';
-import solarImg from '../assets/images/solar_power_india_1792395900664.jpg';
-import sugarImg from '../assets/images/sugar_cogen_india_1792396152964.jpg';
-import manufacturingImg from '../assets/images/industry_manufacturing_1792227958610.jpg';
-import pharmaImg from '../assets/images/chemical_process_india_1792396603576.jpg';
-import infrastructureImg from '../assets/images/lift_irrigation_infrastructure_1792562527322.jpg';
-import epcContractorsImg from '../assets/images/epc_contractors_substation_1792562508627.jpg';
-import industriesHeroPanoramic from '../assets/images/industries_hero_panoramic.jpg';
+const powerGenImg = '/assets/images/thermal_power_plant_1792395479982.jpg';
+const transmissionImg = '/assets/images/transmission_grid_india_1792395685133.jpg';
+const solarImg = '/assets/images/solar_power_india_1792395900664.jpg';
+const sugarImg = '/assets/images/sugar_cogen_india_1792396152964.jpg';
+const manufacturingImg = '/assets/images/industry_manufacturing_1792227958610.jpg';
+const pharmaImg = '/assets/images/chemical_process_india_1792396603576.jpg';
+const infrastructureImg = '/assets/images/lift_irrigation_infrastructure_1792562527322.jpg';
+const epcContractorsImg = '/assets/images/epc_contractors_substation_1792562508627.jpg';
+const industriesHeroPanoramic = '/assets/images/industries_hero_panoramic.jpg';
 
 const INDUSTRY_IMAGE_MAP: Record<string, string> = {
   'power-generation': powerGenImg,

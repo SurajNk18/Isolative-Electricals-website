@@ -4,10 +4,8 @@ import {
   Activity,
   ShieldCheck,
   Cpu,
-  Layers,
   Gauge,
   Timer,
-  Sliders,
   Sun,
   Building2,
   Radio,
@@ -15,9 +13,6 @@ import {
   Droplets,
   Percent,
   CheckCircle2,
-  BarChart3,
-  Flame,
-  Search,
 } from 'lucide-react';
 
 export interface ServiceElectricalIconProps {
