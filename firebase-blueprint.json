@@ -1,0 +1,204 @@
+{
+  "entities": {
+    "ServiceEnquiry": {
+      "title": "ServiceEnquiry",
+      "description": "Customer technical service enquiry submitted via the Isolative Electricals Service Enquiry Form.",
+      "type": "object",
+      "properties": {
+        "enquiryId": {
+          "type": "string",
+          "description": "Unique human-readable enquiry identifier (e.g. IEPL-20261125-A1B2C3).",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Full name of the customer submitting the enquiry.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Organization, utility, or EPC firm name (optional).",
+          "minLength": 0,
+          "maxLength": 150
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Customer email address.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Customer contact phone number.",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "serviceRequired": {
+          "type": "string",
+          "description": "Selected electrical testing or commissioning service.",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "message": {
+          "type": "string",
+          "description": "Detailed testing requirements, equipment type, voltage class, or site location.",
+          "minLength": 3,
+          "maxLength": 3000
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Authoritative Firestore server submission timestamp."
+        },
+        "dedupHash": {
+          "type": "string",
+          "description": "Deterministic SHA-256 hex digest preventing duplicate submissions within the active window.",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-fA-F0-9]+$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Internal enquiry workflow status managed by authorized admins.",
+          "enum": ["new", "in-review", "quoted", "closed"]
+        }
+      },
+      "required": [
+        "enquiryId",
+        "customerName",
+        "companyName",
+        "email",
+        "phone",
+        "serviceRequired",
+        "message",
+        "submittedAt",
+        "dedupHash",
+        "status"
+      ]
+    },
+    "EnquiryLock": {
+      "title": "EnquiryLock",
+      "description": "Atomic deduplication lock document keyed by submission hash to prevent duplicate form submissions.",
+      "type": "object",
+      "properties": {
+        "enquiryId": {
+          "type": "string",
+          "description": "Unique Enquiry ID associated with this lock.",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Authoritative Firestore server creation timestamp."
+        }
+      },
+      "required": ["enquiryId", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator granted access to the Enquiries Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the authorized admin.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google email address of the admin.",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional display label for the admin.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "UID of the primary admin who granted access.",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": ["uid", "email", "addedAt", "addedBy"]
+    },
+    "EmailNotificationLog": {
+      "title": "EmailNotificationLog",
+      "description": "Server-only Cloud Functions email delivery and idempotency log (admin SDK only; all client access denied by default).",
+      "type": "object",
+      "properties": {
+        "enquiryId": {
+          "type": "string",
+          "description": "Associated Service Enquiry ID."
+        },
+        "recipient": {
+          "type": "string",
+          "format": "email",
+          "description": "Notification recipient email (hr.isolative@gmail.com)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["processing", "sent", "failed"],
+          "description": "Server-side email delivery state."
+        },
+        "messageId": {
+          "type": "string",
+          "description": "SMTP message ID returned by Nodemailer."
+        },
+        "attemptedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sentAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["enquiryId", "recipient", "status"]
+    }
+  },
+  "firestore": {
+    "/enquiries/{enquiryId}": {
+      "schema": {
+        "$ref": "#/entities/ServiceEnquiry"
+      },
+      "description": "Stores customer service enquiry submissions with server timestamps and unique enquiry IDs."
+    },
+    "/enquiryLocks/{lockId}": {
+      "schema": {
+        "$ref": "#/entities/EnquiryLock"
+      },
+      "description": "Deduplication lock records enforcing single submission per unique payload window."
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Authorized admin UIDs allowed to read, manage, and export customer enquiries."
+    },
+    "/emailNotificationLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/EmailNotificationLog"
+      },
+      "description": "Server-only idempotency and delivery status logs maintained by Cloud Functions."
+    }
+  }
+}
