@@ -15,7 +15,6 @@ import {
   ChevronUp,
   ChevronDown,
   Info,
-  Calendar,
 } from 'lucide-react';
 import {
   PROJECTS_LIST,

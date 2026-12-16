@@ -1,3 +1,4 @@
+import notification from "./notification.json";
 import { getApp, getApps, initializeApp } from 'firebase-admin/app';
 import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import * as logger from 'firebase-functions/logger';
@@ -73,6 +74,7 @@ export const sendServiceEnquiryNotification = onDocumentCreated(
     timeoutSeconds: 60,
   },
   async (event) => {
+    if (notification.provider !== "firebase") return;
     const snapshot = event.data;
     if (!snapshot) {
       logger.warn('Received enquiries onDocumentCreated event without snapshot data.', {
