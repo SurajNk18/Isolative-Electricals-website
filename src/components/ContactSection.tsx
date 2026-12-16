@@ -1,4 +1,3 @@
-import notification from '../../functions/src/notification.json';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   MapPin,
@@ -84,14 +83,9 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
     }
   }, [preselectedService]);
 
-  const handleCopyAddress = async () => {
+  const handleCopyAddress = () => {
     if (navigator.clipboard) {
-      try {
-        await navigator.clipboard.writeText(SITE_CONFIG.contact.fullAddress);
-      } catch {
-        window.alert('Could not copy. Please select and copy the text manually.');
-        return;
-      }
+      navigator.clipboard.writeText(SITE_CONFIG.contact.fullAddress);
       setCopiedAddress(true);
       setTimeout(() => setCopiedAddress(false), 2500);
     }
@@ -159,23 +153,21 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
 
     try {
       const result = await submitEnquiryToFirestore(payload);
-      if (notification.provider === 'apps-script') {
-        setSubmissionStep('notifying');
-        const notifyOutcome = await notifyAppsScriptEnquiry({
-          enquiryId: result.enquiryId,
-          customerName: name.trim(),
-          companyName: company.trim(),
-          email: email.trim(),
-          phone: phone.trim(),
-          serviceRequired: serviceRequired.trim(),
-          message: message.trim(),
-          submittedAt: result.submittedAtDisplay,
-          dedupHash: result.dedupHash,
-          captchaToken: activeCaptchaToken,
-          hp: honeypot,
-        });
-        setEmailStatus(notifyOutcome);
-      }
+      setSubmissionStep('notifying');
+      const notifyOutcome = await notifyAppsScriptEnquiry({
+        enquiryId: result.enquiryId,
+        customerName: name.trim(),
+        companyName: company.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        serviceRequired: serviceRequired.trim(),
+        message: message.trim(),
+        submittedAt: result.submittedAtDisplay,
+        dedupHash: result.dedupHash,
+        captchaToken: activeCaptchaToken,
+        hp: honeypot,
+      });
+      setEmailStatus(notifyOutcome);
       setSubmissionResult(result);
       setSubmitted(true);
     } catch (error) {
@@ -187,7 +179,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
         const msg = error instanceof Error ? error.message.toLowerCase() : '';
         if (msg.includes('timeout')) {
           setErrorMsg(
-            'We could not confirm receipt. Please contact us before resubmitting.'
+            'Saving your enquiry timed out due to a slow network connection. Please check your internet connection and tap Submit Enquiry again.'
           );
         } else {
           setErrorMsg(
@@ -424,8 +416,8 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                           }
                         >
                           {emailStatus.delivered
-                            ? 'Notification accepted'
-                            : 'Email notification unconfirmed'}
+                            ? 'Sent to HR with PDF attachment'
+                            : `Saved in database (email alert pending${emailStatus.errorCode ? `: ${emailStatus.errorCode}` : ''})`}
                         </span>
                       </div>
                     )}

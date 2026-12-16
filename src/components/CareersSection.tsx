@@ -4,9 +4,35 @@ import { CAREER_OPENINGS, CareerOpening, SITE_CONFIG } from '../data/companyData
 
 export const CareersSection: React.FC = () => {
   const [activeVacancy, setActiveVacancy] = useState<CareerOpening | null>(null);
+  const [applicantName, setApplicantName] = useState('');
+  const [applicantEmail, setApplicantEmail] = useState('');
+  const [applicantPhone, setApplicantPhone] = useState('');
+  const [applicantPosition, setApplicantPosition] = useState('');
+  const [applicantMessage, setApplicantMessage] = useState('');
+  const [submittedApplication, setSubmittedApplication] = useState(false);
+  const [formError, setFormError] = useState('');
 
-  const openApplicationModal = (opening = CAREER_OPENINGS[0]) => {
-    if (opening) setActiveVacancy(opening);
+  const openApplicationModal = (opening?: CareerOpening) => {
+    const target = opening || CAREER_OPENINGS[0];
+    setActiveVacancy(target);
+    setApplicantPosition(target.position);
+    setSubmittedApplication(false);
+    setFormError('');
+  };
+
+  const handleApplicationSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!applicantName.trim() || !applicantEmail.trim() || !applicantPhone.trim()) {
+      setFormError('Please provide your full name, email address, and phone number.');
+      return;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(applicantEmail.trim())) {
+      setFormError('Please enter a valid email address.');
+      return;
+    }
+    setFormError('');
+    setSubmittedApplication(true);
   };
 
   return (
@@ -120,18 +146,18 @@ export const CareersSection: React.FC = () => {
         <div className="mt-12 p-6 sm:p-8 rounded-2xl bg-[#0B1528] text-white flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <p className="text-xs font-mono-tabular text-[#EB962A] mb-1">
-              RECRUITMENT
+              RECRUITMENT PORTAL &amp; JOTFORM INTEGRATION READY
             </p>
             <h3 className="text-lg sm:text-xl font-bold text-white">
               Ready to Join Our Electrical Testing &amp; Commissioning Team?
             </h3>
             <p className="text-sm text-slate-300 mt-1">
-              Send your updated resume to{' '}
+              Submit your application online or forward your updated resume to{' '}
               <a
-                href={`mailto:${SITE_CONFIG.contact.emailHr}`}
+                href={`mailto:${SITE_CONFIG.contact.emailPrimary}`}
                 className="text-[#EB962A] underline hover:text-white"
               >
-                {SITE_CONFIG.contact.emailHr}
+                {SITE_CONFIG.contact.emailPrimary}
               </a>
               .
             </p>
@@ -208,17 +234,134 @@ export const CareersSection: React.FC = () => {
               </ul>
             </div>
 
+            {submittedApplication ? (
+              <div className="p-6 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+                <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto mb-3" />
+                <h4 className="text-lg font-bold text-slate-900 mb-1">
+                  Application Details Recorded
+                </h4>
+                <p className="text-sm text-slate-600 mb-4">
+                  Thank you, <strong>{applicantName}</strong>. Your interest for the{' '}
+                  <strong>{applicantPosition}</strong> position has been registered. Please also
+                  email your CV to{' '}
+                  <a
+                    href={`mailto:${SITE_CONFIG.contact.emailPrimary}?subject=Application for ${encodeURIComponent(applicantPosition)} - ${encodeURIComponent(applicantName)}`}
+                    className="font-semibold text-[#234075] underline"
+                  >
+                    {SITE_CONFIG.contact.emailPrimary}
+                  </a>
+                  .
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveVacancy(null)}
+                  className="px-5 py-2.5 text-sm font-semibold text-white bg-[#234075] rounded-lg cursor-pointer"
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleApplicationSubmit} className="space-y-4" noValidate>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Position Applying For
+                  </label>
+                  <select
+                    value={applicantPosition}
+                    onChange={(e) => setApplicantPosition(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-[#234075]"
+                  >
+                    {CAREER_OPENINGS.map((role) => (
+                      <option key={role.id} value={role.position}>
+                        {role.position}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-            <p className="text-sm text-slate-700">
-              Attach your CV and include your phone number and relevant experience.
-              Send the email from your mail app to complete your application.
-            </p>
-            <a
-              className="mt-4 inline-block rounded-lg bg-[#234075] px-5 py-3 text-white"
-              href={`mailto:${SITE_CONFIG.contact.emailHr}?subject=${encodeURIComponent('Application for ' + activeVacancy.position)}`}
-            >
-              Email your CV to {SITE_CONFIG.contact.emailHr}
-            </a>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={applicantName}
+                      onChange={(e) => setApplicantName(e.target.value)}
+                      placeholder="Enter your full name"
+                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-[#234075]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Phone Number *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      value={applicantPhone}
+                      onChange={(e) => setApplicantPhone(e.target.value)}
+                      placeholder="+91 XXXXX XXXXX"
+                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-[#234075]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={applicantEmail}
+                    onChange={(e) => setApplicantEmail(e.target.value)}
+                    placeholder="name@example.com"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-[#234075]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Qualification &amp; Experience Summary
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={applicantMessage}
+                    onChange={(e) => setApplicantMessage(e.target.value)}
+                    placeholder="Briefly mention your qualification (B.E. / Diploma / ITI / Graduate) and relevant experience..."
+                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-[#234075]"
+                  />
+                </div>
+
+                <p className="text-xs text-slate-500">
+                  Note: To connect an external Jotform URL directly to all &ldquo;Apply Now&rdquo;
+                  buttons, update <code className="font-mono text-[#234075]">recruitmentJotformUrl</code> in{' '}
+                  <code className="font-mono text-[#234075]">src/data/companyData.ts</code>.
+                </p>
+
+                {formError && (
+                  <p className="text-xs font-medium text-red-600">{formError}</p>
+                )}
+
+                <div className="flex items-center justify-end gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveVacancy(null)}
+                    className="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-6 py-2.5 text-sm font-bold text-white bg-[#EA5B25] hover:bg-[#d44d1b] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Submit Application
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}

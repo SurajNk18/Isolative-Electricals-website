@@ -169,35 +169,33 @@ export const AdminDashboardPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    let generation = 0;
     const unsub = onAuthStateChanged(auth, async (currentUser) => {
-      const current = ++generation;
-      setIsAuthorized(false);
-      setEnquiries([]);
-      setSelectedEnquiry(null);
-      setAdminUsers([]);
-      setShowAdminPanel(false);
-      setCheckingAuthz(Boolean(currentUser));
       setUser(currentUser);
       setAuthReady(true);
       setAuthError('');
 
-      if (!currentUser) return;
+      if (!currentUser) {
+        setIsAuthorized(false);
+        setEnquiries([]);
+        return;
+      }
+
+      setCheckingAuthz(true);
       try {
         const allowed = await checkIsAuthorizedAdmin(
           currentUser.uid,
           currentUser.email,
           currentUser.emailVerified
         );
-        if (current === generation) setIsAuthorized(allowed);
+        setIsAuthorized(allowed);
       } catch {
-        if (current === generation) setIsAuthorized(false);
+        setIsAuthorized(false);
       } finally {
-        if (current === generation) setCheckingAuthz(false);
+        setCheckingAuthz(false);
       }
     });
 
-    return () => { generation++; unsub(); };
+    return () => unsub();
   }, []);
 
   useEffect(() => {
@@ -236,24 +234,14 @@ export const AdminDashboardPage: React.FC = () => {
   };
 
   const handleSignOut = async () => {
-    try {
-      await signOut(auth);
-    } catch {
-      setDataError('Sign out failed. Please try again.');
-      return;
-    }
+    await signOut(auth);
     setEnquiries([]);
     setIsAuthorized(false);
   };
 
-  const handleCopyUid = async () => {
+  const handleCopyUid = () => {
     if (!user || !navigator.clipboard) return;
-    try {
-      await navigator.clipboard.writeText(user.uid);
-    } catch {
-      window.alert('Could not copy. Please select and copy the text manually.');
-      return;
-    }
+    navigator.clipboard.writeText(user.uid);
     setCopiedUid(true);
     setTimeout(() => setCopiedUid(false), 2000);
   };
@@ -359,7 +347,7 @@ export const AdminDashboardPage: React.FC = () => {
     try {
       await updateEnquiryStatus(enquiryId, nextStatus);
       if (selectedEnquiry?.enquiryId === enquiryId) {
-        setSelectedEnquiry((prev) => (prev?.enquiryId === enquiryId ? { ...prev, status: nextStatus } : prev));
+        setSelectedEnquiry((prev) => (prev ? { ...prev, status: nextStatus } : null));
       }
     } catch (err) {
       setDataError(err instanceof Error ? err.message : 'Failed to update status.');
@@ -1078,15 +1066,10 @@ export const AdminDashboardPage: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2">
                   {(() => {
                     const reply = buildReplyEmailDetails(selectedEnquiry);
-                    const handleCopyReply = async () => {
+                    const handleCopyReply = () => {
                       if (!navigator.clipboard) return;
                       const formattedText = `To: ${reply.toEmail}\nSubject: ${reply.subject}\n\n${reply.body}`;
-                      try {
-                        await navigator.clipboard.writeText(formattedText);
-                      } catch {
-                        window.alert('Could not copy. Please select and copy the text manually.');
-                        return;
-                      }
+                      navigator.clipboard.writeText(formattedText);
                       setCopiedReply(true);
                       setTimeout(() => setCopiedReply(false), 2500);
                     };

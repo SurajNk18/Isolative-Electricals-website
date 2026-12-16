@@ -1,6 +1,7 @@
 import React from 'react';
-import { ArrowRight, Zap, CheckCircle } from 'lucide-react';
-const heroSubstationImg = '/assets/images/home_hero_substation_commissioning_1792663452657.jpg';
+import { ArrowRight, ShieldCheck, Zap, Award, CheckCircle } from 'lucide-react';
+import { SITE_CONFIG } from '../data/companyData';
+import heroSubstationImg from '../assets/images/home_hero_substation_commissioning_1792663452657.jpg';
 
 interface HeroProps {
   onExploreServices?: () => void;

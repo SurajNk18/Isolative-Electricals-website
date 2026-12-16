@@ -2,8 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   ShieldCheck,
+  Zap,
   CheckCircle2,
+  ExternalLink,
   ChevronRight,
+  Filter,
+  Layers,
+  Award,
+  Calendar,
   AlertCircle,
   X,
   FileCheck2,
@@ -12,7 +18,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
-import { EQUIPMENT_LIST, EquipmentItem } from '../data/companyData';
+import { EQUIPMENT_LIST, EquipmentItem, SITE_CONFIG } from '../data/companyData';
 import equipmentHeroSubstation from '../assets/images/equipment_hero_substation_golden_hour_1792663159734.jpg';
 
 export const EquipmentPage: React.FC = () => {

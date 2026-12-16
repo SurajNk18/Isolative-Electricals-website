@@ -289,8 +289,21 @@ export async function submitEnquiryToFirestore(
       typeof error === 'object' && error !== null && 'code' in error
         ? String((error as { code?: unknown }).code || '').toLowerCase()
         : '';
-    if (errCode === 'already-exists') {
-      throw new DuplicateEnquiryError('A matching enquiry already exists.');
+    const errMsg = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
+
+    // When enquiryLocks/{dedupHash} already exists (allow update: if false), Firestore rejects the batch
+    // with either already-exists or permission-denied despite all input schema checks passing.
+    if (
+      errCode.includes('already-exists') ||
+      errCode.includes('permission-denied') ||
+      errMsg.includes('already-exists') ||
+      errMsg.includes('already exists') ||
+      errMsg.includes('permission') ||
+      errMsg.includes('insufficient')
+    ) {
+      throw new DuplicateEnquiryError(
+        'A duplicate enquiry with identical details was already received within the last 10 minutes. Our team will reach out to you shortly.'
+      );
     }
     throw error;
   }

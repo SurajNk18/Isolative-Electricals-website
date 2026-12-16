@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { PageHeader } from '../components/PageHeader';
 import { ContactSection } from '../components/ContactSection';
-const contactHeroSupport = '/assets/images/contact_hero_support_1792742277636.jpg';
+import contactHeroSupport from '../assets/images/contact_hero_support_1792742277636.jpg';
 
 export const ContactPage: React.FC = () => {
   useEffect(() => {

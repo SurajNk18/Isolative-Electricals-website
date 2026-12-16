@@ -3,7 +3,12 @@ import { useNavigate, Link } from 'react-router-dom';
 import {
   ShieldCheck,
   CheckCircle2,
+  Cpu,
+  FileCheck,
   Compass,
+  Award,
+  Zap,
+  ArrowRight,
   Target,
   Eye,
   Check,
@@ -12,7 +17,7 @@ import { PageHeader } from '../components/PageHeader';
 import { AboutSection } from '../components/AboutSection';
 import { SITE_CONFIG } from '../data/companyData';
 import calibrationSafetyBg from '../assets/images/calibration_safety_bg_1792396951705.jpg';
-const aboutHeroEngineers = '/assets/images/about_engineers_substation_golden_hour_1792662528643.jpg';
+import aboutHeroEngineers from '../assets/images/about_engineers_substation_golden_hour_1792662528643.jpg';
 
 export const AboutPage: React.FC = () => {
   const navigate = useNavigate();
