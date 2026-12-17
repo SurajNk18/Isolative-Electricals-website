@@ -186,11 +186,11 @@ export const CareersSection: React.FC = () => {
           ))}
         </div>
 
-        {/* Bottom Recruitment Banner with Jotform Ready Notice */}
+        {/* Bottom Recruitment Banner */}
         <div className="mt-12 p-6 sm:p-8 rounded-2xl bg-[#0B1528] text-white flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <p className="text-xs font-mono-tabular text-[#EB962A] mb-1">
-              RECRUITMENT PORTAL &amp; JOTFORM INTEGRATION READY
+              RECRUITMENT
             </p>
             <h3 className="text-lg sm:text-xl font-bold text-white">
               Ready to Join Our Electrical Testing &amp; Commissioning Team?
@@ -394,12 +394,6 @@ export const CareersSection: React.FC = () => {
                     aria-hidden="true"
                     className="sr-only"
                   />
-
-                  <p className="text-xs text-slate-500">
-                    Note: To connect an external Jotform URL directly to all &ldquo;Apply Now&rdquo;
-                    buttons, update <code className="font-mono text-[#234075]">recruitmentJotformUrl</code> in{' '}
-                    <code className="font-mono text-[#234075]">src/data/companyData.ts</code>.
-                  </p>
 
                   {formError && (
                     <p className="text-xs font-medium text-red-600">{formError}</p>

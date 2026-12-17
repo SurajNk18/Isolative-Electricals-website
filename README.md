@@ -55,6 +55,7 @@ Full-stack corporate web application for **Isolative Electricals Private Limited
 4. Build and type-check:
    ```powershell
    npm run lint
+   npm test
    npm run build
    ```
 

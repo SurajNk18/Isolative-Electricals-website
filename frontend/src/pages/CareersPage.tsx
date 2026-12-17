@@ -4,13 +4,10 @@ import {
   Shield,
   GraduationCap,
   TrendingUp,
-  Users,
-  Award,
-  CheckCircle2,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { CareersSection } from '../components/CareersSection';
-import careersHeroTeam from '../assets/images/careers_hero_team_1792742277660.jpg';
+const careersHeroTeam = '/assets/images/careers_hero_team_1792742277660.jpg';
 
 export const CareersPage: React.FC = () => {
   useEffect(() => {
