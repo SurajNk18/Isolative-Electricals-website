@@ -1,7 +1,7 @@
 # Isolative Electricals Website
 
 Full-stack corporate web application for **Isolative Electricals Private Limited** using:
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router (`src/`)
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router (`frontend/src/`)
 - **Backend:** Java 21, Spring Boot, Spring Security (BCrypt + JWT), Spring Data JPA, Flyway, OpenPDF, JavaMail (`backend/`)
 - **Database:** MySQL 8.0 (`isolative_electricals`)
 
@@ -39,9 +39,10 @@ Full-stack corporate web application for **Isolative Electricals Private Limited
 
 ## 2. Run Frontend (React + Vite)
 
-1. Install dependencies:
+1. From the repository root, install dependencies:
    ```powershell
-   npm install
+   cd frontend
+   npm ci
    ```
 
 2. Configure `.env.local` from `.env.example` if needed (Vite automatically proxies `/api/*` to `http://localhost:8080` in local dev).
@@ -54,5 +55,14 @@ Full-stack corporate web application for **Isolative Electricals Private Limited
 4. Build and type-check:
    ```powershell
    npm run lint
+   npm test
    npm run build
    ```
+
+Run frontend commands inside `frontend/`. If you have an existing local Vite
+environment file, move it to `frontend/.env.local`. Keep backend secrets separate.
+The production build writes to `frontend/dist/`. When deploying from Git,
+set the frontend root to `frontend` and the output directory to `dist`.
+
+REST requests live in `frontend/src/services/`. Toast events and their display
+component live in `frontend/src/notifications/`.
