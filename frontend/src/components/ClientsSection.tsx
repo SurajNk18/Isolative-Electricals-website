@@ -9,7 +9,7 @@ import { CLIENTS_LIST, ClientItem } from '../data/companyData';
 export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => {
   if (client.logoUrl) {
     return (
-      <img
+      <img loading="lazy" decoding="async"
         src={client.logoUrl}
         alt={client.name}
         referrerPolicy="no-referrer"
@@ -127,7 +127,7 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
           <span className="text-[10px] sm:text-[11px] font-bold text-slate-700 tracking-wider border-b-2 border-[#EA5B25] pb-0.5">
             STERLING &amp; WILSON
           </span>
-          <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#EA5B25] shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#A5370C] shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
             <polygon points="12 2 22 12 12 22 2 12" />
           </svg>
         </div>
@@ -398,6 +398,7 @@ export const ClientsSection: React.FC = () => {
   const [containerWidth, setContainerWidth] = useState<number>(() => {
     return typeof window !== 'undefined' ? Math.min(window.innerWidth - 32, 1280) : 1200;
   });
+  const [paused, setPaused] = useState(false);
   const [isHovered, setIsHovered] = useState<boolean>(false);
   const [isTransitioning, setIsTransitioning] = useState<boolean>(true);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(false);
@@ -542,7 +543,7 @@ export const ClientsSection: React.FC = () => {
 
   // Automatically slide the logos every 3 seconds with smooth linear movement
   useEffect(() => {
-    if (isHovered || prefersReducedMotion) {
+    if (paused || isHovered || prefersReducedMotion) {
       if (timerRef.current) {
         clearInterval(timerRef.current);
         timerRef.current = null;
@@ -560,7 +561,7 @@ export const ClientsSection: React.FC = () => {
         timerRef.current = null;
       }
     };
-  }, [isHovered, prefersReducedMotion, slideNext]);
+  }, [paused, isHovered, prefersReducedMotion, slideNext]);
 
   // Touch swipe handlers
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -599,7 +600,7 @@ export const ClientsSection: React.FC = () => {
         {/* Section Heading & Controls — Tightened vertical space */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
           <div>
-            <p className="text-xs font-semibold text-[#EA5B25] tracking-wider uppercase mb-1.5">
+            <p className="text-xs font-semibold text-[#A5370C] tracking-wider uppercase mb-1.5">
               Our Trusted Clients &nbsp;·&nbsp; Power &amp; Industrial Partners
             </p>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight">
@@ -612,7 +613,7 @@ export const ClientsSection: React.FC = () => {
           </div>
 
           {/* Interactive Navigation Controls & Status Indicator */}
-          <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
+          <div className="flex items-center gap-3 flex-wrap self-start sm:self-auto shrink-0">
             {/* Live Auto-slide Indicator Badge */}
             <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-500 font-mono">
               <span className="w-1.5 h-1.5 rounded-full bg-[#EA5B25] animate-pulse" />
@@ -622,7 +623,12 @@ export const ClientsSection: React.FC = () => {
               {isHovered && <span className="text-[10px] text-amber-600 font-sans ml-1">(Paused)</span>}
             </div>
 
-            {/* Previous & Next Control Buttons */}
+            {!prefersReducedMotion && (
+            <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#234075]"
+              onClick={() => setPaused(value => !value)}>
+              {paused ? 'Resume' : 'Pause'} carousel
+            </button>
+          )}
             <div className="flex items-center gap-2">
               <button
                 type="button"

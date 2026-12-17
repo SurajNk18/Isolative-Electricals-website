@@ -1,3 +1,4 @@
+import { Modal } from '../components/Modal';
 import React, { useState, useMemo } from 'react';
 import {
   MapPin,
@@ -139,7 +140,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         {/* Section Heading & Introduction */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10">
           <div className="max-w-3xl">
-            <p className="text-xs font-semibold text-[#0D9488] tracking-wider uppercase mb-2.5">
+            <p className="text-xs font-semibold text-[#09645E] tracking-wider uppercase mb-2.5">
               Field Execution Track Record &nbsp;·&nbsp; Power Infrastructure
             </p>
             <h2
@@ -173,7 +174,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         <div className="mb-8">
           <div
             className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none"
-            role="tablist"
+            role="group"
             aria-label="Filter projects by category"
           >
             {CATEGORY_TABS.map((tab) => {
@@ -185,8 +186,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 <button
                   key={tab.id}
                   type="button"
-                  role="tab"
-                  aria-selected={isActive}
+                  aria-pressed={isActive}
                   onClick={() => {
                     setActiveTab(tab.id);
                   }}
@@ -246,7 +246,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             {/* Right Column: Category Title, Heading, Description & Highlights */}
             <div className="lg:col-span-6 space-y-4">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-teal-50 text-[#0D9488] font-bold text-xs uppercase tracking-wider border border-teal-100">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-teal-50 text-[#09645E] font-bold text-xs uppercase tracking-wider border border-teal-100">
                   <span>Category Overview</span>
                 </span>
                 <span className="text-xs text-slate-500 font-medium">
@@ -270,7 +270,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 <ul className="space-y-2">
                   {currentCategoryIntro.highlights.map((highlight, idx) => (
                     <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-normal">
-                      <CheckCircle2 className="w-4 h-4 text-[#0D9488] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#09645E] shrink-0 mt-0.5" />
                       <span>{highlight}</span>
                     </li>
                   ))}
@@ -304,10 +304,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
               {/* Search Box */}
               <div className="relative w-full sm:w-64">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
-                  placeholder="Search project, location, capacity..."
+                  aria-label="Search project, location, capacity..." placeholder="Search project, location, capacity..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#234075] focus:ring-1 focus:ring-[#234075] transition-all"
@@ -316,7 +316,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs p-1"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-600 text-xs p-1"
                     aria-label="Clear search"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -445,7 +445,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                                 </span>
                               )}
                               {project.client && (
-                                <span className="inline-block text-[11px] font-normal text-[#0D9488]">
+                                <span className="inline-block text-[11px] font-normal text-[#09645E]">
                                   Client: {project.client}
                                 </span>
                               )}
@@ -455,7 +455,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                           {/* Location */}
                           <td className="py-4 px-4 text-slate-600 whitespace-nowrap">
                             <div className="flex items-center gap-1.5">
-                              <MapPin className="w-3.5 h-3.5 text-[#EA5B25] shrink-0" />
+                              <MapPin className="w-3.5 h-3.5 text-[#A5370C] shrink-0" />
                               <span>{project.location}</span>
                             </div>
                           </td>
@@ -463,7 +463,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                           {/* Capacity / Voltage */}
                           <td className="py-4 px-4 whitespace-nowrap">
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 text-[#234075] text-xs font-bold border border-slate-200">
-                              <Zap className="w-3 h-3 text-[#EA5B25] shrink-0" />
+                              <Zap className="w-3 h-3 text-[#A5370C] shrink-0" />
                               <span>{project.capacityOrVoltage}</span>
                             </span>
                           </td>
@@ -493,7 +493,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     <tr>
                       <td colSpan={6} className="py-12 px-4 text-center text-slate-500">
                         <div className="max-w-sm mx-auto space-y-2">
-                          <Info className="w-8 h-8 text-slate-400 mx-auto" />
+                          <Info className="w-8 h-8 text-slate-600 mx-auto" />
                           <p className="font-semibold text-slate-700">No projects found</p>
                           <p className="text-xs text-slate-500">
                             No records match your search criteria "{searchQuery}". Try clearing the search.
@@ -518,7 +518,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               <span className="font-medium">
                 Showing {sortedProjects.length} of {PROJECTS_LIST.length} total verified projects
               </span>
-              <span className="text-slate-400">
+              <span className="text-slate-600">
                 Click "View Details" to view verified scope &amp; specifications
               </span>
             </div>
@@ -528,13 +528,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
       {/* Project Scope Detail Modal (Verified Details Only — No False Information) */}
       {selectedProject && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1528]/75 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="project-modal-title"
-          onClick={() => setSelectedProject(null)}
-        >
+        <Modal label="Project details" onClose={() => setSelectedProject(null)}>
           <div
             className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
@@ -561,7 +555,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   {selectedProject.projectName}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-300 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#EA5B25] shrink-0" />
+                  <MapPin className="w-3.5 h-3.5 text-[#A5370C] shrink-0" />
                   <span>{selectedProject.location}</span>
                 </p>
               </div>
@@ -610,7 +604,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     ) : selectedProject.associatedCompany ? (
                       <span>Associated Firm: {selectedProject.associatedCompany}</span>
                     ) : (
-                      <span className="text-slate-400 font-normal">
+                      <span className="text-slate-600 font-normal">
                         Details will be updated soon
                       </span>
                     )}
@@ -656,7 +650,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     setSelectedProject(null);
                     onEnquireSimilarProject(`Project Testing: ${title}`);
                   }}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#EA5B25] hover:bg-[#d44d1b] rounded-lg transition-colors whitespace-nowrap cursor-pointer shadow-xs"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors whitespace-nowrap cursor-pointer shadow-xs"
                 >
                   <span>Enquire For This Scope</span>
                   <ArrowRight className="w-4 h-4" />
@@ -664,7 +658,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </section>
   );

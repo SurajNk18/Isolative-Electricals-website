@@ -53,7 +53,7 @@ export const ToastNotificationHost: React.FC = () => {
         return (
           <div
             key={item.id}
-            role="status"
+            role={item.type === 'error' ? 'alert' : 'status'}
             className={`pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl border shadow-lg ${meta.container}`}
           >
             <Icon className={`w-5 h-5 shrink-0 mt-0.5 ${meta.iconColor}`} />
@@ -69,7 +69,7 @@ export const ToastNotificationHost: React.FC = () => {
               type="button"
               onClick={() => dismissFrontendNotification(item.id)}
               aria-label="Dismiss notification"
-              className="p-1 text-slate-400 hover:text-slate-700 rounded-md hover:bg-slate-100 cursor-pointer shrink-0"
+              className="p-2 text-slate-600 hover:text-slate-700 rounded-md hover:bg-slate-100 cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>

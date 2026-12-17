@@ -5,28 +5,34 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && node scripts/pages.mjs",
     "preview": "vite preview",
     "lint": "tsc --noEmit && eslint src",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@fontsource-variable/public-sans": "^5.3.1",
     "lucide-react": "^0.546.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "react-router-dom": "^7.18.4"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "axe-core": "^4.14.1",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "playwright": "^1.66.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",
-    "@tailwindcss/vite": "^4.3.3",
-    "@vitejs/plugin-react": "^6.1.1",
-    "vite": "^8.3.0",
-    "eslint": "^10.15.0",
-    "@typescript-eslint/parser": "^8.76.0",
-    "eslint-plugin-react-hooks": "^7.1.1"
+    "vite": "^8.3.0"
   }
 }

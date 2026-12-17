@@ -25,7 +25,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onExploreServices })
         {/* Top Two-Column Editorial Introduction */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start mb-16">
           <div className="lg:col-span-5">
-            <p className="text-xs font-semibold text-[#EA5B25] tracking-wider mb-2.5">
+            <p className="text-xs font-semibold text-[#A5370C] tracking-wider mb-2.5">
               Corporate Overview &nbsp;·&nbsp; Engineering Practice
             </p>
             <h2 className="text-3xl sm:text-4xl font-bold text-[#0F172A] tracking-tight leading-tight">
@@ -53,16 +53,16 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onExploreServices })
               >
                 <span>{showExtended ? 'Show Less' : 'Learn More'}</span>
                 {showExtended ? (
-                  <ChevronUp className="w-4 h-4 text-[#EA5B25]" />
+                  <ChevronUp className="w-4 h-4 text-[#A5370C]" />
                 ) : (
-                  <ChevronDown className="w-4 h-4 text-[#EA5B25]" />
+                  <ChevronDown className="w-4 h-4 text-[#A5370C]" />
                 )}
               </button>
 
               <button
                 type="button"
                 onClick={handleExplore}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#EA5B25] hover:text-[#d44d1b] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#A5370C] hover:text-[#9A3412] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>Explore Testing Capabilities</span>
                 <ArrowRight className="w-4 h-4" />
@@ -77,7 +77,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onExploreServices })
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {ABOUT_CONTENT.extendedPillars.map((pillar, idx) => (
                 <div key={idx} className="space-y-2">
-                  <p className="text-xs font-mono-tabular font-semibold text-[#EA5B25]">
+                  <p className="text-xs font-mono-tabular font-semibold text-[#A5370C]">
                     0{idx + 1} · CORPORATE COMMITMENT
                   </p>
                   <h3 className="text-lg font-bold text-[#234075]">{pillar.title}</h3>
@@ -96,7 +96,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onExploreServices })
               className="group relative bg-[#F8FAFC] hover:bg-white p-7 sm:p-8 rounded-xl border border-slate-200/90 hover:border-[#234075]/30 transition-all duration-150"
             >
               <div className="flex items-center justify-between mb-5">
-                <span className="text-sm font-mono-tabular font-semibold text-[#EA5B25]">
+                <span className="text-sm font-mono-tabular font-semibold text-[#A5370C]">
                   {card.index}.
                 </span>
                 <span className="w-8 h-0.5 bg-slate-200 group-hover:bg-[#EB962A] transition-colors duration-150" />

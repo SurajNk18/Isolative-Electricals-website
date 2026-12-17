@@ -30,3 +30,47 @@
   font-feature-settings: "tnum";
   font-variant-numeric: tabular-nums;
 }
+
+@layer base {
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 3px solid #0284c7;
+    outline-offset: 3px;
+  }
+  #main-content:focus { outline: none; }
+  :where(main, footer, dialog) { overflow-wrap: anywhere; }
+  :where(section, [id]) { scroll-margin-top: 6rem; }
+  dialog { overscroll-behavior: contain; }
+  @media (max-width: 640px) {
+    form :is(input, select, textarea) { min-width: 0; max-width: 100%; font-size: 1rem !important; }
+    dialog button { white-space: normal !important; }
+    dialog form > div { flex-wrap: wrap; }
+    :where(button, input:not([aria-hidden]), select) { min-height: 44px; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@font-face {
+  font-family: 'Public Sans';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+}

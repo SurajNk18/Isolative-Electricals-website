@@ -1,15 +1,12 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '../components/PageHeader';
 import { ServicesSection } from '../components/ServicesSection';
-const servicesHeroSubstation = '/assets/images/services_substation_golden_hour_1792661506935.jpg';
+const servicesHeroSubstation = '/assets/images/services_substation_golden_hour_1792661506935.webp';
 
 export const ServicesPage: React.FC = () => {
   const navigate = useNavigate();
 
-  useEffect(() => {
-    document.title = 'Our Services | Isolative Electricals Private Limited';
-  }, []);
 
   const handleRequestQuote = (serviceName?: string) => {
     if (serviceName) {
@@ -33,7 +30,7 @@ export const ServicesPage: React.FC = () => {
       {/* Dedicated Page Header with Breadcrumbs & Golden Hour Substation Background */}
       <PageHeader
         title="Our Electrical Testing Services"
-        subtitle="Certified high-voltage electrical testing, pre-commissioning, protection coordination, and non-destructive diagnostic solutions for transformers, switchgear, and power networks."
+        subtitle="Find transformer, switchgear, protection relay and instrument transformer tests and request a quotation for your site."
         breadcrumbCurrent="Our Services"
         kicker="Comprehensive Engineering Capabilities"
         backgroundImage={servicesHeroSubstation}
@@ -46,7 +43,7 @@ export const ServicesPage: React.FC = () => {
         className="sticky top-[61px] sm:top-[69px] z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 py-2.5 px-4 shadow-2xs"
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between overflow-x-auto gap-4 text-xs font-semibold scrollbar-none">
-          <span className="text-slate-400 uppercase tracking-wider whitespace-nowrap shrink-0 hidden md:inline">
+          <span className="text-slate-600 uppercase tracking-wider whitespace-nowrap shrink-0 hidden md:inline">
             Quick Jump:
           </span>
           <div className="flex items-center gap-2 sm:gap-3">
@@ -68,7 +65,7 @@ export const ServicesPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleRequestQuote()}
-            className="px-3.5 py-1.5 rounded-md bg-[#EA5B25] hover:bg-[#d44d1b] text-white transition-colors whitespace-nowrap shrink-0 ml-auto cursor-pointer"
+            className="px-3.5 py-1.5 rounded-md bg-[#C2410C] hover:bg-[#9A3412] text-white transition-colors whitespace-nowrap shrink-0 ml-auto cursor-pointer"
           >
             Request Quotation
           </button>
@@ -100,7 +97,7 @@ export const ServicesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => handleRequestQuote()}
-              className="px-6 py-3 text-sm font-semibold text-white bg-[#EA5B25] hover:bg-[#d44d1b] rounded-lg transition-colors cursor-pointer shadow-xs"
+              className="px-6 py-3 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors cursor-pointer shadow-xs"
             >
               Discuss Scope With Our Engineers
             </button>

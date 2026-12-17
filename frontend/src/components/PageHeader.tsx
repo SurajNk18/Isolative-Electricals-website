@@ -38,7 +38,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         <>
           <div
             className="absolute inset-0 bg-[#0B1528] pointer-events-none"
-            style={{ opacity: backgroundOverlayOpacity }}
+            style={{ opacity: Math.max(0.5, backgroundOverlayOpacity) }}
           />
           {/* Subtle directional gradient only where text appears, keeping the substation and transformers bright & clearly visible */}
           <div
@@ -106,7 +106,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         </nav>
 
         {/* Corporate Kicker */}
-        <p className="text-xs font-semibold text-[#EA5B25] tracking-wider uppercase mb-2">
+        <p className="text-xs font-semibold text-orange-200 tracking-wider uppercase mb-2">
           {kicker}
         </p>
 

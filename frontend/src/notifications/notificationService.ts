@@ -65,6 +65,11 @@ export function pushFrontendNotification(options: {
   message: string;
   durationMs?: number;
 }): string {
+  const duplicate = activeNotifications.find(item =>
+    item.message === options.message && item.type === options.type && item.title === options.title);
+  if (duplicate) return duplicate.id;
+  const oldest = activeNotifications[3];
+  if (oldest) dismissFrontendNotification(oldest.id);
   const id = `notif-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const item: FrontendNotificationItem = {
     id,

@@ -169,7 +169,7 @@ export const Footer: React.FC = () => {
             <div className="pt-2">
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center w-full py-2 px-3 text-xs font-semibold text-white bg-[#EA5B25] hover:bg-[#d44d1b] rounded-lg transition-colors"
+                className="inline-flex items-center justify-center w-full py-2 px-3 text-xs font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors"
               >
                 Send Us an Enquiry
               </Link>
@@ -179,11 +179,12 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Copyright Bar */}
         <div className="mt-14 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>© 2026 Isolative Electricals Private Limited. All Rights Reserved.</p>
-          <div className="flex items-center gap-4 text-slate-500">
+          <p>© {new Date().getFullYear()} Isolative Electricals Private Limited. All Rights Reserved.</p>
+          <div className="flex flex-wrap items-center gap-4 text-slate-300">
             <span>
               Professional &nbsp;·&nbsp; Reliable &nbsp;·&nbsp; Technical &nbsp;·&nbsp; Safety-Focused
             </span>
+            <Link to="/privacy-policy" className="underline">Privacy policy</Link>
             <Link
               to="/admin"
               className="text-slate-400 hover:text-[#EB962A] transition-colors border-l border-white/15 pl-4"

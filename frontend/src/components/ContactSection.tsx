@@ -1,3 +1,5 @@
+import { useSearchParams } from 'react-router-dom';
+import { quoteDefaults, otherService, multipleServices, validPhone, submissionError } from '../services/formHelpers';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   MapPin,
@@ -25,7 +27,6 @@ import {
   notifyError,
   notifySuccess,
   notifyWarning,
-  type NotificationDispatchResult,
 } from '../notifications/notificationService';
 import { TurnstileWidget } from './TurnstileWidget';
 
@@ -38,19 +39,17 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
   const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [serviceRequired, setServiceRequired] = useState('Transformer Testing');
+  const [serviceRequired, setServiceRequired] = useState('');
   const [message, setMessage] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [isDuplicateWarning, setIsDuplicateWarning] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submissionResult, setSubmissionResult] = useState<SubmitEnquiryResult | null>(null);
-  const [emailStatus, setEmailStatus] = useState<NotificationDispatchResult | null>(null);
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [honeypot, setHoneypot] = useState('');
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaResetSignal, setCaptchaResetSignal] = useState(0);
-  const [submissionStep, setSubmissionStep] = useState<'idle' | 'saving' | 'notifying'>('idle');
   const formRef = useRef<HTMLFormElement | null>(null);
   const errorRef = useRef<HTMLDivElement | null>(null);
   const turnstileSiteKey = getTurnstileSiteKey();
@@ -61,35 +60,26 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
     }
   }, [errorMsg]);
 
+  const [params] = useSearchParams();
+  const lastPrefill = useRef('');
   useEffect(() => {
-    // Check prop first, then URL query parameters (?service=... or ?industry=...)
-    const params = typeof window !== 'undefined'
-      ? new URLSearchParams(window.location.search)
-      : null;
+    const defaults = quoteDefaults(preselectedService || params.get('service') || '',
+      params.get('industry') || '', SERVICES_LIST.map(service => service.title));
+    setServiceRequired(defaults.service);
+    const previous = lastPrefill.current;
+    setMessage(text => !text || text === previous ? defaults.message : text);
+    lastPrefill.current = defaults.message;
+    setErrorMsg('');
+    setSubmitted(false);
+  }, [params, preselectedService]);
 
-    const urlService = params ? params.get('service') : null;
-    const urlIndustry = params ? params.get('industry') : null;
-
-    const initial = preselectedService || urlService;
-    if (initial) {
-      setServiceRequired(initial);
-      setSubmitted(false);
-    }
-
-    if (urlIndustry) {
-      setMessage((prev) =>
-        prev
-          ? prev
-          : `We would like to request technical specifications and a quotation for electrical testing and commissioning services in the ${urlIndustry} sector.`
-      );
-    }
-  }, [preselectedService]);
-
-  const handleCopyAddress = () => {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(SITE_CONFIG.contact.fullAddress);
+  const handleCopyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(SITE_CONFIG.contact.fullAddress);
       setCopiedAddress(true);
       setTimeout(() => setCopiedAddress(false), 2500);
+    } catch {
+      notifyError("Please select and copy the address manually.");
     }
   };
 
@@ -116,9 +106,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
       return;
     }
 
-    const phoneDigits = phone.replace(/\D/g, '');
-    if (phoneDigits.length < 10) {
-      setErrorMsg('Please enter a valid 10-digit phone or mobile number.');
+    if (!validPhone(phone)) {
+      setErrorMsg('Enter a phone number with 10 to 15 digits.');
+      return;
+    }
+    if (!serviceRequired) {
+      setErrorMsg('Please select a service.');
       return;
     }
 
@@ -149,56 +142,25 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
     }
 
     setErrorMsg('');
-    setEmailStatus(null);
     setIsSubmitting(true);
-    setSubmissionStep('saving');
 
     try {
       const result = await submitEnquiry(payload, activeCaptchaToken, honeypot);
-      const notifyOutcome: NotificationDispatchResult = result.emailNotification ?? {
-        delivered: false,
-        errorCode: 'unknown',
-      };
-      setEmailStatus(notifyOutcome);
       setSubmissionResult(result);
       setSubmitted(true);
-      if (notifyOutcome.delivered) {
-        notifySuccess(
-          `Enquiry ${result.enquiryId} saved and sent to HR.`,
-          'Enquiry Submitted'
-        );
-      } else {
-        notifyWarning(
-          `Enquiry ${result.enquiryId} saved in database (email alert pending).`,
-          'Enquiry Saved'
-        );
-      }
+      notifySuccess(`Reference ${result.enquiryId}`, 'Enquiry received');
     } catch (error) {
-      console.error('Service enquiry submission error:', error);
       if (error instanceof DuplicateEnquiryError) {
         setIsDuplicateWarning(true);
         setErrorMsg(error.message);
         notifyWarning(error.message, 'Duplicate Enquiry');
       } else {
-        const msg = error instanceof Error ? error.message : '';
-        const lower = msg.toLowerCase();
-        if (lower.includes('timeout')) {
-          const timeoutMsg =
-            'Saving your enquiry timed out due to a slow network connection. Please check your internet connection and tap Submit Enquiry again.';
-          setErrorMsg(timeoutMsg);
-          notifyError(timeoutMsg, 'Submission Timed Out');
-        } else {
-          const fallbackMsg =
-            msg && !lower.includes('failed to fetch')
-              ? msg
-              : 'Unable to save your enquiry right now. Please check your internet connection and try again, or contact us directly by phone or email.';
-          setErrorMsg(fallbackMsg);
-          notifyError(fallbackMsg, 'Submission Failed');
-        }
+        const message = submissionError(error);
+        setErrorMsg(message);
+        notifyError(message, 'Enquiry unconfirmed');
       }
     } finally {
       setIsSubmitting(false);
-      setSubmissionStep('idle');
       if (turnstileSiteKey) {
         setCaptchaToken(null);
         setCaptchaResetSignal((prev) => prev + 1);
@@ -211,7 +173,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <div className="max-w-3xl mb-14">
-          <p className="text-xs font-semibold text-[#EA5B25] tracking-wider mb-2.5">
+          <p className="text-xs font-semibold text-[#A5370C] tracking-wider mb-2.5">
             Technical Enquiries &nbsp;·&nbsp; Site Testing &amp; Commissioning Support
           </p>
           <h2 className="text-3xl sm:text-4xl font-bold text-[#0F172A] tracking-tight">
@@ -230,7 +192,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
             {/* Office Address & Direct Channels Card */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 space-y-6">
               <div>
-                <p className="text-xs font-mono-tabular text-[#EA5B25] mb-1">
+                <p className="text-xs font-mono-tabular text-[#A5370C] mb-1">
                   REGISTERED &amp; OPERATIONS OFFICE
                 </p>
                 <h3 className="text-xl font-bold text-[#0F172A]">
@@ -278,7 +240,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
 
               {/* Phone */}
               <div className="flex items-start gap-3.5 pt-4 border-t border-slate-100">
-                <div className="w-10 h-10 rounded-xl bg-[#EA5B25]/10 text-[#EA5B25] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#EA5B25]/10 text-[#A5370C] flex items-center justify-center shrink-0">
                   <Phone className="w-5 h-5" />
                 </div>
                 <div>
@@ -343,7 +305,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 p-3.5 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200/80 transition-colors"
                 >
-                  <MessageSquare className="w-5 h-5 text-[#EA5B25] shrink-0" />
+                  <MessageSquare className="w-5 h-5 text-[#A5370C] shrink-0" />
                   <div className="min-w-0">
                     <span className="block text-xs font-semibold text-slate-500">WhatsApp</span>
                     <span className="block text-xs font-semibold text-[#0F172A] truncate font-mono-tabular">
@@ -374,7 +336,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
           {/* Right Column: Technical Enquiry Form */}
           <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-10">
             <div className="mb-7 pb-5 border-b border-slate-100">
-              <p className="text-xs font-mono-tabular text-[#EA5B25] mb-1">
+              <p className="text-xs font-mono-tabular text-[#A5370C] mb-1">
                 REQUEST FOR QUOTATION / TECHNICAL CONSULTATION
               </p>
               <h3 className="text-2xl font-bold text-[#0F172A]">
@@ -414,22 +376,6 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                         {submissionResult.submittedAtDisplay}
                       </span>
                     </div>
-                    {emailStatus && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
-                        <span className="font-semibold text-slate-500">Email Alert:</span>
-                        <span
-                          className={
-                            emailStatus.delivered
-                              ? 'font-semibold text-emerald-700'
-                              : 'font-medium text-amber-700'
-                          }
-                        >
-                          {emailStatus.delivered
-                            ? 'Sent to HR with PDF attachment'
-                            : `Saved in database (email alert pending${emailStatus.errorCode ? `: ${emailStatus.errorCode}` : ''})`}
-                        </span>
-                      </div>
-                    )}
                   </div>
                 )}
                 <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
@@ -438,7 +384,6 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                     onClick={() => {
                       setSubmitted(false);
                       setSubmissionResult(null);
-                      setEmailStatus(null);
                       setMessage('');
                     }}
                     className="px-5 py-2.5 text-sm font-semibold text-white bg-[#234075] hover:bg-[#1a315c] rounded-lg transition-colors cursor-pointer"
@@ -448,7 +393,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                 </div>
               </div>
             ) : (
-              <form ref={formRef} onSubmit={handleSubmit} className="space-y-5" noValidate>
+              <form aria-busy={isSubmitting} ref={formRef} onSubmit={handleSubmit} className="space-y-5" noValidate>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
                     <label
@@ -458,13 +403,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                       Name *
                     </label>
                     <input
-                      id="enquiry-name"
+                      id="enquiry-name" maxLength={120}
                       type="text"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Your Full Name"
-                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
+                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
                     />
                   </div>
 
@@ -476,12 +421,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                       Company
                     </label>
                     <input
-                      id="enquiry-company"
+                      id="enquiry-company" maxLength={150}
                       type="text"
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
                       placeholder="Organization / Utility / EPC Name"
-                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
+                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
                     />
                   </div>
                 </div>
@@ -495,13 +440,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                       Email *
                     </label>
                     <input
-                      id="enquiry-email"
+                      id="enquiry-email" maxLength={160}
                       type="email"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@company.com"
-                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
+                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
                     />
                   </div>
 
@@ -513,13 +458,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                       Phone *
                     </label>
                     <input
-                      id="enquiry-phone"
+                      id="enquiry-phone" maxLength={30}
                       type="tel"
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 XXXXX XXXXX"
-                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
+                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
                     />
                   </div>
                 </div>
@@ -533,19 +478,20 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                   </label>
                   <select
                     id="enquiry-service"
-                    value={serviceRequired}
+                    required value={serviceRequired}
                     onChange={(e) => setServiceRequired(e.target.value)}
                     className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
                   >
+                    <option value="" disabled>Select a service</option>
                     {SERVICES_LIST.map((service) => (
                       <option key={service.id} value={service.title}>
                         {service.title}
                       </option>
                     ))}
-                    <option value="Multiple / Turnkey Testing & Commissioning">
+                    <option value={multipleServices}>
                       Multiple / Complete Substation Testing &amp; Commissioning
                     </option>
-                    <option value="Other Electrical Engineering Requirement">
+                    <option value={otherService}>
                       Other Electrical Engineering Requirement
                     </option>
                   </select>
@@ -559,13 +505,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                     Message *
                   </label>
                   <textarea
-                    id="enquiry-message"
+                    id="enquiry-message" maxLength={3000}
                     rows={4}
                     required
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Specify equipment type (e.g., Power Transformer, CT/PT, Switchgear, Relay), site location, voltage class, or required testing schedule..."
-                    className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
+                    className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
                   />
                 </div>
 
@@ -608,18 +554,17 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                 )}
 
                 <div className="pt-2 relative z-10 space-y-2">
+                  <p className="text-sm text-slate-600">We use these details to respond to your enquiry. <a href="/privacy-policy" target="_blank" rel="noopener" className="underline">Privacy policy</a></p>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 text-sm font-bold text-white bg-[#EA5B25] hover:bg-[#d44d1b] active:bg-[#bd4215] disabled:opacity-65 disabled:cursor-not-allowed rounded-lg shadow-xs transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer touch-manipulation select-none"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 text-sm font-bold text-white bg-[#C2410C] hover:bg-[#9A3412] active:bg-[#bd4215] disabled:opacity-65 disabled:cursor-not-allowed rounded-lg shadow-xs transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer touch-manipulation select-none"
                   >
                     {isSubmitting ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
                         <span>
-                          {submissionStep === 'notifying'
-                            ? 'SENDING HR NOTIFICATION...'
-                            : 'SUBMITTING ENQUIRY...'}
+                          Submitting enquiry…
                         </span>
                       </>
                     ) : (
@@ -629,13 +574,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                       </>
                     )}
                   </button>
-                  {isSubmitting && (
-                    <p className="text-xs text-slate-500" aria-live="polite">
-                      {submissionStep === 'notifying'
-                        ? 'Enquiry saved. Sending automated email and PDF report to HR...'
-                        : 'Saving your enquiry securely to our database...'}
-                    </p>
-                  )}
+
                 </div>
               </form>
             )}
@@ -646,7 +585,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
         <div className="mt-10 lg:mt-12 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8 lg:p-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-7 border-b border-slate-100">
             <div>
-              <p className="text-xs font-mono-tabular uppercase tracking-wider text-[#EA5B25] mb-1.5">
+              <p className="text-xs font-mono-tabular uppercase tracking-wider text-[#A5370C] mb-1.5">
                 Registered &amp; Operations Office &nbsp;·&nbsp; Khandala, Satara
               </p>
               <h3 className="text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight">
@@ -663,7 +602,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
             <figure className="h-full flex flex-col rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-50 shadow-md">
               <div className="bg-slate-100 overflow-hidden">
                 <img
-                  src="/assets/aistudio/ee8f0c75-78fc-4ac4-8c7a-57e8d657bad2_3f8ba733.png"
+                  src="/assets/aistudio/ee8f0c75-78fc-4ac4-8c7a-57e8d657bad2_3f8ba733.webp"
                   alt="Isolative Electricals Private Limited complete office building exterior at Taj Nandanvan Society, Khandala, Dist. Satara"
                   width={1086}
                   height={1448}
@@ -691,7 +630,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
             <figure className="h-full flex flex-col rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-50 shadow-md">
               <div className="bg-slate-100 overflow-hidden">
                 <img
-                  src="/assets/aistudio/image_44967c77.png"
+                  src="/assets/aistudio/image_44967c77.webp"
                   alt="Isolative Electricals Private Limited company name board and main entrance at Office No. 1"
                   width={1504}
                   height={1128}
@@ -709,7 +648,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                     Office No. 1 &mdash; Reception &amp; Engineering Desk
                   </span>
                 </div>
-                <span className="text-[11px] font-mono-tabular font-semibold uppercase tracking-wider text-[#EA5B25] bg-[#EA5B25]/10 px-2.5 py-1 rounded-md shrink-0">
+                <span className="text-[11px] font-mono-tabular font-semibold uppercase tracking-wider text-[#A5370C] bg-[#EA5B25]/10 px-2.5 py-1 rounded-md shrink-0">
                   Entrance
                 </span>
               </figcaption>
@@ -720,11 +659,11 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
           <div className="mt-6 lg:mt-8 bg-[#0B1528] text-white rounded-2xl border border-slate-800 p-6 sm:p-7 shadow-md">
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-mono-tabular uppercase tracking-wider text-[#EB962A]">
+                <span className="text-xs font-mono-tabular uppercase tracking-wider text-[#FFB85A]">
                   Our Office Location
                 </span>
                 <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
-                  <MapPin className="w-4 h-4 text-[#EA5B25]" />
+                  <MapPin className="w-4 h-4 text-[#A5370C]" />
                 </div>
               </div>
 
@@ -749,7 +688,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                 href="https://maps.app.goo.gl/DW8QkZ4CFZyLYnjWA"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 text-sm font-bold text-white bg-[#EA5B25] hover:bg-[#d44d1b] active:bg-[#bd4215] rounded-xl shadow-xs transition-colors whitespace-nowrap"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 text-sm font-bold text-white bg-[#C2410C] hover:bg-[#9A3412] active:bg-[#bd4215] rounded-xl shadow-xs transition-colors whitespace-nowrap"
               >
                 <MapPin className="w-4 h-4 shrink-0" />
                 <span>View on Google Maps</span>

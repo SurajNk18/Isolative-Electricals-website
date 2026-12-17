@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   Zap,
@@ -14,15 +14,15 @@ import {
 import { PageHeader } from '../components/PageHeader';
 import { INDUSTRIES_LIST, IndustryItem } from '../data/companyData';
 
-const powerGenImg = '/assets/images/thermal_power_plant_1792395479982.jpg';
-const transmissionImg = '/assets/images/transmission_grid_india_1792395685133.jpg';
-const solarImg = '/assets/images/solar_power_india_1792395900664.jpg';
-const sugarImg = '/assets/images/sugar_cogen_india_1792396152964.jpg';
-const manufacturingImg = '/assets/images/industry_manufacturing_1792227958610.jpg';
-const pharmaImg = '/assets/images/chemical_process_india_1792396603576.jpg';
-const infrastructureImg = '/assets/images/lift_irrigation_infrastructure_1792562527322.jpg';
-const epcContractorsImg = '/assets/images/epc_contractors_substation_1792562508627.jpg';
-const industriesHeroPanoramic = '/assets/images/industries_hero_panoramic.jpg';
+const powerGenImg = '/assets/images/thermal_power_plant_1792395479982.webp';
+const transmissionImg = '/assets/images/transmission_grid_india_1792395685133.webp';
+const solarImg = '/assets/images/solar_power_india_1792395900664.webp';
+const sugarImg = '/assets/images/sugar_cogen_india_1792396152964.webp';
+const manufacturingImg = '/assets/images/industry_manufacturing_1792227958610.webp';
+const pharmaImg = '/assets/images/chemical_process_india_1792396603576.webp';
+const infrastructureImg = '/assets/images/lift_irrigation_infrastructure_1792562527322.webp';
+const epcContractorsImg = '/assets/images/epc_contractors_substation_1792562508627.webp';
+const industriesHeroPanoramic = '/assets/images/industries_hero_panoramic.webp';
 
 const INDUSTRY_IMAGE_MAP: Record<string, string> = {
   'power-generation': powerGenImg,
@@ -40,10 +40,6 @@ export const IndustriesPage: React.FC = () => {
   const [selectedIndustry, setSelectedIndustry] = useState<string>('all');
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
-  useEffect(() => {
-    document.title = 'Industries We Serve | Isolative Electricals Private Limited';
-    window.scrollTo(0, 0);
-  }, []);
 
   const handleEnquireIndustry = (industryName: string) => {
     navigate(`/contact?industry=${encodeURIComponent(industryName)}`);
@@ -59,7 +55,7 @@ export const IndustriesPage: React.FC = () => {
       {/* 1. Page Header with Breadcrumbs and Corporate Branding & Panoramic Multi-Industry Background */}
       <PageHeader
         title="Industries We Serve"
-        subtitle="Delivering Reliable Electrical Testing and Commissioning Solutions Across Diverse Industries."
+        subtitle="Explore testing and commissioning work for utilities, renewable energy, railways and industrial plants."
         breadcrumbCurrent="Industries"
         kicker="Isolative Electricals Private Limited"
         backgroundImage={industriesHeroPanoramic}
@@ -70,8 +66,8 @@ export const IndustriesPage: React.FC = () => {
       <section className="py-12 sm:py-16 bg-white border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto text-center space-y-6">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0D9488]">
-              <ShieldCheck className="w-4 h-4 text-[#EA5B25]" />
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#09645E]">
+              <ShieldCheck className="w-4 h-4 text-[#A5370C]" />
               <span>Multi-Sector Technical Expertise</span>
             </div>
 
@@ -91,21 +87,21 @@ export const IndustriesPage: React.FC = () => {
             {/* Quiet Metric Separators (Zero Pill Discipline) */}
             <div className="pt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-slate-500">
               <span className="flex items-center gap-1.5 text-slate-700">
-                <CheckCircle2 className="w-4 h-4 text-[#0D9488]" />
+                <CheckCircle2 className="w-4 h-4 text-[#09645E]" />
                 Up to 400 kV Class Capability
               </span>
               <span aria-hidden="true" className="text-slate-300 hidden sm:inline">
                 ·
               </span>
               <span className="flex items-center gap-1.5 text-slate-700">
-                <FileCheck className="w-4 h-4 text-[#0D9488]" />
+                <FileCheck className="w-4 h-4 text-[#09645E]" />
                 CEIG & CEA Statutory Compliance
               </span>
               <span aria-hidden="true" className="text-slate-300 hidden sm:inline">
                 ·
               </span>
               <span className="flex items-center gap-1.5 text-slate-700">
-                <Building className="w-4 h-4 text-[#0D9488]" />
+                <Building className="w-4 h-4 text-[#09645E]" />
                 OEM-Calibrated Precision Test Sets
               </span>
             </div>
@@ -117,7 +113,7 @@ export const IndustriesPage: React.FC = () => {
       <section className="sticky top-[61px] sm:top-[69px] z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 py-3 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 overflow-x-auto scrollbar-none">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 shrink-0">
-            <SlidersHorizontal className="w-4 h-4 text-[#0D9488]" />
+            <SlidersHorizontal className="w-4 h-4 text-[#09645E]" />
             <span className="uppercase tracking-wider">Filter Sector:</span>
           </div>
 
@@ -179,7 +175,7 @@ export const IndustriesPage: React.FC = () => {
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#0B1528] to-[#234075] text-white">
-                      <Zap className="w-8 h-8 text-[#0D9488] mb-2" />
+                      <Zap className="w-8 h-8 text-[#09645E] mb-2" />
                       <span className="text-base font-semibold">{industry.name}</span>
                     </div>
                   )}
@@ -193,7 +189,7 @@ export const IndustriesPage: React.FC = () => {
                   {/* Number & Voltage Scope Tag on Image Corner (White text on image background) */}
                   <div className="absolute top-3 left-3 flex items-center gap-1.5">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold font-mono text-white bg-[#0B1528]/85 backdrop-blur-md rounded-md border border-white/20 shadow-xs">
-                      <span className="text-[#0D9488]">{industry.number || `0${index + 1}`}</span>
+                      <span className="text-[#09645E]">{industry.number || `0${index + 1}`}</span>
                       <span className="text-white/40">|</span>
                       <span className="text-slate-100 truncate max-w-[150px]">{industry.voltageLevels.split('&')[0].trim()}</span>
                     </span>
@@ -214,11 +210,11 @@ export const IndustriesPage: React.FC = () => {
                     {/* Header: Orange/Yellow Sector Focus & Subtitle */}
                     <div>
                       <div className="flex items-center gap-2 mb-1.5">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#EB962A]">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#9A460E]">
                           SECTOR FOCUS
                         </span>
                         <span className="text-slate-300">·</span>
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0D9488] truncate max-w-[200px]">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#09645E] truncate max-w-[200px]">
                           {industry.tagline}
                         </span>
                       </div>
@@ -291,8 +287,8 @@ export const IndustriesPage: React.FC = () => {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-8 space-y-4">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#0D9488] uppercase tracking-wider">
-                <Zap className="w-4 h-4 text-[#EA5B25]" />
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#09645E] uppercase tracking-wider">
+                <Zap className="w-4 h-4 text-[#A5370C]" />
                 <span>Statutory Testing & Commissioning Experts</span>
               </div>
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-tight">
@@ -306,11 +302,11 @@ export const IndustriesPage: React.FC = () => {
 
               <div className="pt-2 flex flex-wrap gap-4 text-xs sm:text-sm text-slate-300">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#0D9488]" />
+                  <CheckCircle2 className="w-4 h-4 text-[#09645E]" />
                   <span>Prompt On-Site Mobilization Across India</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#0D9488]" />
+                  <CheckCircle2 className="w-4 h-4 text-[#09645E]" />
                   <span>CEIG Inspection Assistance &amp; NABL Standards</span>
                 </div>
               </div>
@@ -319,7 +315,7 @@ export const IndustriesPage: React.FC = () => {
             <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3.5 justify-center">
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#EA5B25] hover:bg-[#d44d1b] rounded-lg transition-colors shadow-xs"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors shadow-xs"
               >
                 <span>Request Technical Proposal</span>
                 <ArrowRight className="w-4 h-4" />

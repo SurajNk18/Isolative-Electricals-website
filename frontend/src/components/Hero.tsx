@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, Zap, CheckCircle } from 'lucide-react';
-const heroSubstationImg = '/assets/images/home_hero_substation_commissioning_1792663452657.jpg';
+const heroSubstationImg = '/assets/images/home_hero_substation_commissioning_1792663452657.webp';
 
 interface HeroProps {
   onExploreServices?: () => void;
@@ -8,7 +8,7 @@ interface HeroProps {
 }
 
 export const Hero: React.FC<HeroProps> = ({ onExploreServices, onRequestQuote }) => {
-  const heroImageSrc = heroSubstationImg || '/assets/images/home_hero_substation_commissioning_1792663452657.jpg';
+  const heroImageSrc = heroSubstationImg || '/assets/images/home_hero_substation_commissioning_1792663452657.webp';
 
   return (
     <section
@@ -55,7 +55,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreServices, onRequestQuote })
 
           {/* Subheading / Value Proposition */}
           <p className="text-base sm:text-lg md:text-xl text-slate-100 leading-relaxed max-w-2xl font-normal drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
-            Precision electrical testing, pre-commissioning verification, and high-voltage asset diagnostics for power utilities, renewable solar &amp; wind parks, switchyards, and industrial manufacturing plants across India.
+            We test transformers, protection relays and switchgear for utilities, renewable energy sites and industrial plants across India.
           </p>
 
           {/* Key Value Badges */}
@@ -79,7 +79,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreServices, onRequestQuote })
             <button
               type="button"
               onClick={onRequestQuote}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-[#EA5B25] hover:bg-[#d44d1b] rounded-lg transition-all duration-150 shadow-md hover:shadow-lg cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-all duration-150 shadow-md hover:shadow-lg cursor-pointer shrink-0"
             >
               <span>Request a Technical Quotation</span>
               <ArrowRight className="w-4 h-4" />

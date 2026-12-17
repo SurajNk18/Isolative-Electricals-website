@@ -1,3 +1,5 @@
+import { Modal } from '../components/Modal';
+import { submissionError, validPhone } from '../services/formHelpers';
 import React, { useState } from 'react';
 import { ArrowRight, ExternalLink, X, CheckCircle2, Loader2 } from 'lucide-react';
 import { CAREER_OPENINGS, CareerOpening, SITE_CONFIG } from '../data/companyData';
@@ -19,6 +21,7 @@ export const CareersSection: React.FC = () => {
 
   const openApplicationModal = (opening?: CareerOpening) => {
     const target = opening || CAREER_OPENINGS[0];
+    if (!target || submittingApplication) return;
     setActiveVacancy(target);
     setApplicantPosition(target.position);
     setSubmittedApplication(false);
@@ -44,9 +47,12 @@ export const CareersSection: React.FC = () => {
       setFormError('Please enter a valid email address.');
       return;
     }
-    const phoneDigits = applicantPhone.replace(/\D/g, '');
-    if (phoneDigits.length < 7) {
-      setFormError('Please enter a valid phone number.');
+    if (applicantName.trim().length < 2) {
+      setFormError('Please enter your full name.');
+      return;
+    }
+    if (!validPhone(applicantPhone)) {
+      setFormError('Enter a phone number with 10 to 15 digits.');
       return;
     }
 
@@ -68,10 +74,7 @@ export const CareersSection: React.FC = () => {
         'Application Submitted'
       );
     } catch (err) {
-      const msg =
-        err instanceof Error && !err.message.toLowerCase().includes('failed to fetch')
-          ? err.message
-          : 'Unable to submit your application right now. Please try again shortly.';
+      const msg = submissionError(err);
       setFormError(msg);
       notifyError(msg, 'Application Failed');
     } finally {
@@ -85,7 +88,7 @@ export const CareersSection: React.FC = () => {
         {/* Top Career Header & Prominent Orange APPLY NOW CTA Banner */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold text-[#EA5B25] tracking-wider mb-2.5">
+            <p className="text-xs font-semibold text-[#A5370C] tracking-wider mb-2.5">
               Engineering &amp; Operations Careers &nbsp;·&nbsp; Recruitment
             </p>
             <h2 className="text-3xl sm:text-4xl font-bold text-[#0F172A] tracking-tight">
@@ -104,7 +107,7 @@ export const CareersSection: React.FC = () => {
                 href={SITE_CONFIG.recruitmentJotformUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 px-7 py-4 text-sm font-bold text-white bg-[#EA5B25] hover:bg-[#d44d1b] rounded-xl shadow-sm transition-all duration-150 whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-4 text-sm font-bold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-xl shadow-sm transition-all duration-150 whitespace-nowrap shrink-0"
               >
                 <span>APPLY NOW</span>
                 <ExternalLink className="w-4 h-4" />
@@ -113,7 +116,7 @@ export const CareersSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openApplicationModal()}
-                className="inline-flex items-center justify-center gap-2.5 px-7 py-4 text-sm font-bold text-white bg-[#EA5B25] hover:bg-[#d44d1b] rounded-xl shadow-sm transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-4 text-sm font-bold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-xl shadow-sm transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>APPLY NOW</span>
                 <ArrowRight className="w-4 h-4" />
@@ -132,7 +135,7 @@ export const CareersSection: React.FC = () => {
               <div>
                 {/* Clean Unboxed Metadata Line (Zero-Pill Discipline) */}
                 <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 mb-3">
-                  <span className="font-mono-tabular font-semibold text-[#EA5B25]">
+                  <span className="font-mono-tabular font-semibold text-[#A5370C]">
                     0{idx + 1}
                   </span>
                   <span aria-hidden="true">·</span>
@@ -164,7 +167,7 @@ export const CareersSection: React.FC = () => {
                     href={SITE_CONFIG.recruitmentJotformUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#EA5B25] hover:text-[#d44d1b] transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#A5370C] hover:text-[#9A3412] transition-colors whitespace-nowrap shrink-0"
                   >
                     <span>Apply Now</span>
                     <ExternalLink className="w-4 h-4" />
@@ -173,14 +176,14 @@ export const CareersSection: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => openApplicationModal(job)}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#EA5B25] hover:text-[#d44d1b] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#A5370C] hover:text-[#9A3412] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>Apply Now</span>
                     <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                   </button>
                 )}
 
-                <span className="text-xs text-slate-400">Open Role</span>
+                <span className="text-xs text-slate-600">Open Role</span>
               </div>
             </article>
           ))}
@@ -213,7 +216,7 @@ export const CareersSection: React.FC = () => {
                 href={SITE_CONFIG.recruitmentJotformUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-bold text-white bg-[#EA5B25] hover:bg-[#d44d1b] rounded-xl transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-bold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-xl transition-colors whitespace-nowrap shrink-0"
               >
                 <span>APPLY NOW</span>
                 <ExternalLink className="w-4 h-4" />
@@ -222,7 +225,7 @@ export const CareersSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openApplicationModal()}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-bold text-white bg-[#EA5B25] hover:bg-[#d44d1b] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-bold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>APPLY NOW</span>
                 <ArrowRight className="w-4 h-4" />
@@ -234,20 +237,14 @@ export const CareersSection: React.FC = () => {
 
       {/* Interactive Career Application Drawer / Modal (Used when Jotform URL is not yet set) */}
       {activeVacancy && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1528]/70 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="career-modal-title"
-          onClick={() => setActiveVacancy(null)}
-        >
+        <Modal label="Job application" onClose={() => { if (!submittingApplication) setActiveVacancy(null); }}>
           <div
             className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 border border-slate-200 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 mb-5">
               <div>
-                <p className="text-xs font-mono-tabular text-[#EA5B25]">
+                <p className="text-xs font-mono-tabular text-[#A5370C]">
                   {activeVacancy.employmentType} &nbsp;·&nbsp; {activeVacancy.location}
                 </p>
                 <h3 id="career-modal-title" className="text-xl sm:text-2xl font-bold text-[#0F172A] mt-0.5">
@@ -256,8 +253,8 @@ export const CareersSection: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setActiveVacancy(null)}
-                className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                onClick={() => { if (!submittingApplication) setActiveVacancy(null); }}
+                className="p-2 rounded-lg text-slate-600 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
                 aria-label="Close application modal"
               >
                 <X className="w-5 h-5" />
@@ -271,7 +268,7 @@ export const CareersSection: React.FC = () => {
               <ul className="space-y-1.5">
                 {activeVacancy.keyResponsibilities.map((resp, idx) => (
                   <li key={idx} className="flex items-start gap-2 text-xs sm:text-sm text-slate-700">
-                    <CheckCircle2 className="w-4 h-4 text-[#EA5B25] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#A5370C] shrink-0 mt-0.5" />
                     <span>{resp}</span>
                   </li>
                 ))}
@@ -303,20 +300,20 @@ export const CareersSection: React.FC = () => {
                 </p>
                 <button
                   type="button"
-                  onClick={() => setActiveVacancy(null)}
+                  onClick={() => { if (!submittingApplication) setActiveVacancy(null); }}
                   className="px-5 py-2.5 text-sm font-semibold text-white bg-[#234075] rounded-lg cursor-pointer"
                 >
                   Done
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleApplicationSubmit} className="space-y-4" noValidate>
+              <form aria-busy={submittingApplication} onSubmit={handleApplicationSubmit} className="space-y-4" noValidate>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label htmlFor="applicantPosition" className="block text-xs font-semibold text-slate-700 mb-1">
                     Position Applying For
                   </label>
                   <select
-                    value={applicantPosition}
+                    id="applicantPosition" value={applicantPosition}
                     onChange={(e) => setApplicantPosition(e.target.value)}
                     className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-[#234075]"
                   >
@@ -330,26 +327,26 @@ export const CareersSection: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    <label htmlFor="applicantName" className="block text-xs font-semibold text-slate-700 mb-1">
                       Full Name *
                     </label>
                     <input
                       type="text"
                       required
-                      value={applicantName}
+                      id="applicantName" maxLength={120} value={applicantName}
                       onChange={(e) => setApplicantName(e.target.value)}
                       placeholder="Enter your full name"
                       className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-[#234075]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    <label htmlFor="applicantPhone" className="block text-xs font-semibold text-slate-700 mb-1">
                       Phone Number *
                     </label>
                     <input
                       type="tel"
                       required
-                      value={applicantPhone}
+                      id="applicantPhone" maxLength={30} value={applicantPhone}
                       onChange={(e) => setApplicantPhone(e.target.value)}
                       placeholder="+91 XXXXX XXXXX"
                       className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-[#234075]"
@@ -358,13 +355,13 @@ export const CareersSection: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label htmlFor="applicantEmail" className="block text-xs font-semibold text-slate-700 mb-1">
                     Email Address *
                   </label>
                   <input
                     type="email"
                     required
-                    value={applicantEmail}
+                    id="applicantEmail" maxLength={160} value={applicantEmail}
                     onChange={(e) => setApplicantEmail(e.target.value)}
                     placeholder="name@example.com"
                     className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-[#234075]"
@@ -372,12 +369,12 @@ export const CareersSection: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label htmlFor="applicantMessage" className="block text-xs font-semibold text-slate-700 mb-1">
                     Qualification &amp; Experience Summary
                   </label>
                   <textarea
                     rows={3}
-                    value={applicantMessage}
+                    id="applicantMessage" maxLength={3000} value={applicantMessage}
                     onChange={(e) => setApplicantMessage(e.target.value)}
                     placeholder="Briefly mention your qualification (B.E. / Diploma / ITI / Graduate) and relevant experience..."
                     className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-[#234075]"
@@ -395,14 +392,15 @@ export const CareersSection: React.FC = () => {
                     className="sr-only"
                   />
 
+                  <p className="text-sm text-slate-600">We use your information for recruitment. <a className="underline" href="/privacy-policy" target="_blank" rel="noopener">Privacy policy</a></p>
                   {formError && (
-                    <p className="text-xs font-medium text-red-600">{formError}</p>
+                    <p role="alert" className="text-xs font-medium text-red-600">{formError}</p>
                   )}
 
                   <div className="flex items-center justify-end gap-3 pt-2">
                     <button
                       type="button"
-                      onClick={() => setActiveVacancy(null)}
+                      onClick={() => { if (!submittingApplication) setActiveVacancy(null); }}
                       className="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
                     >
                       Cancel
@@ -410,7 +408,7 @@ export const CareersSection: React.FC = () => {
                     <button
                       type="submit"
                       disabled={submittingApplication}
-                      className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-[#EA5B25] hover:bg-[#d44d1b] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-[#C2410C] hover:bg-[#9A3412] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       {submittingApplication && <Loader2 className="w-4 h-4 animate-spin" />}
                       <span>{submittingApplication ? 'Submitting...' : 'Submit Application'}</span>
@@ -419,7 +417,7 @@ export const CareersSection: React.FC = () => {
               </form>
             )}
           </div>
-        </div>
+        </Modal>
       )}
     </section>
   );

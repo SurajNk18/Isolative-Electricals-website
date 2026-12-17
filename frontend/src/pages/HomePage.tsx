@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -17,10 +17,6 @@ import { SITE_CONFIG } from '../data/companyData';
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
 
-  useEffect(() => {
-    document.title =
-      'Isolative Electricals Private Limited | Electrical Testing & Commissioning';
-  }, []);
 
   const handleRequestQuote = (serviceName?: string) => {
     if (serviceName) {
@@ -43,7 +39,7 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 lg:gap-8">
             <div className="flex items-center gap-3.5 p-3 rounded-xl bg-slate-50/70 border border-slate-100">
-              <div className="w-11 h-11 rounded-lg bg-orange-100 flex items-center justify-center text-[#EA5B25] shrink-0">
+              <div className="w-11 h-11 rounded-lg bg-orange-100 flex items-center justify-center text-[#A5370C] shrink-0">
                 <Zap className="w-5 h-5" />
               </div>
               <div>
@@ -86,7 +82,7 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 space-y-5">
-              <p className="text-xs font-semibold text-[#EA5B25] tracking-wider uppercase">
+              <p className="text-xs font-semibold text-[#A5370C] tracking-wider uppercase">
                 About Our Engineering Practice
               </p>
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] leading-tight tracking-tight">
@@ -100,19 +96,19 @@ export const HomePage: React.FC = () => {
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
                 <div className="flex items-start gap-2.5 text-sm sm:text-[15px] text-slate-700 font-medium">
-                  <CheckCircle className="w-4 h-4 text-[#EA5B25] shrink-0 mt-0.5" />
+                  <CheckCircle className="w-4 h-4 text-[#A5370C] shrink-0 mt-0.5" />
                   <span>State-of-the-art Omicron &amp; Megger test kits</span>
                 </div>
                 <div className="flex items-start gap-2.5 text-sm sm:text-[15px] text-slate-700 font-medium">
-                  <CheckCircle className="w-4 h-4 text-[#EA5B25] shrink-0 mt-0.5" />
+                  <CheckCircle className="w-4 h-4 text-[#A5370C] shrink-0 mt-0.5" />
                   <span>Certified testing &amp; commissioning engineers</span>
                 </div>
                 <div className="flex items-start gap-2.5 text-sm sm:text-[15px] text-slate-700 font-medium">
-                  <CheckCircle className="w-4 h-4 text-[#EA5B25] shrink-0 mt-0.5" />
+                  <CheckCircle className="w-4 h-4 text-[#A5370C] shrink-0 mt-0.5" />
                   <span>Rapid mobilization for scheduled &amp; emergency testing</span>
                 </div>
                 <div className="flex items-start gap-2.5 text-sm sm:text-[15px] text-slate-700 font-medium">
-                  <CheckCircle className="w-4 h-4 text-[#EA5B25] shrink-0 mt-0.5" />
+                  <CheckCircle className="w-4 h-4 text-[#A5370C] shrink-0 mt-0.5" />
                   <span>Clear, certified engineering compliance reports</span>
                 </div>
               </div>
@@ -126,7 +122,7 @@ export const HomePage: React.FC = () => {
                 </Link>
                 <Link
                   to="/services"
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-3 text-sm font-semibold text-[#EA5B25] hover:text-[#d44d1b] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-3 text-sm font-semibold text-[#A5370C] hover:text-[#9A3412] transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>Explore Our Services</span>
                   <ChevronRight className="w-4 h-4" />
@@ -142,7 +138,7 @@ export const HomePage: React.FC = () => {
                 </h3>
                 <ul className="space-y-4 text-sm text-slate-600">
                   <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded-full bg-orange-100 text-[#EA5B25] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-6 h-6 rounded-full bg-orange-100 text-[#A5370C] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                       01
                     </span>
                     <div>
@@ -160,7 +156,7 @@ export const HomePage: React.FC = () => {
                     </div>
                   </li>
                   <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded-full bg-amber-100 text-[#EB962A] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-6 h-6 rounded-full bg-amber-100 text-[#9A460E] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                       03
                     </span>
                     <div>
@@ -173,7 +169,7 @@ export const HomePage: React.FC = () => {
                   <span className="text-xs text-slate-500">Need immediate field assistance?</span>
                   <a
                     href={`tel:${SITE_CONFIG.contact.phonePrimary.replace(/\s+/g, '')}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#EA5B25] hover:text-[#d44d1b]"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A5370C] hover:text-[#9A3412]"
                   >
                     <PhoneCall className="w-3.5 h-3.5" />
                     <span>Call Hotline</span>
@@ -207,7 +203,7 @@ export const HomePage: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
               to="/contact"
-              className="px-6 py-3.5 text-sm font-semibold text-white bg-[#EA5B25] hover:bg-[#d44d1b] rounded-lg transition-all shadow-md cursor-pointer"
+              className="px-6 py-3.5 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-all shadow-md cursor-pointer"
             >
               Get a Fast Quotation
             </Link>

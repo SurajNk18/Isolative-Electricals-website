@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -11,22 +11,19 @@ import {
 import { PageHeader } from '../components/PageHeader';
 import { AboutSection } from '../components/AboutSection';
 import { SITE_CONFIG } from '../data/companyData';
-import calibrationSafetyBg from '../assets/images/calibration_safety_bg_1792396951705.jpg';
-const aboutHeroEngineers = '/assets/images/about_engineers_substation_golden_hour_1792662528643.jpg';
+import calibrationSafetyBg from '../assets/images/calibration_safety_bg_1792396951705.webp';
+const aboutHeroEngineers = '/assets/images/about_engineers_substation_golden_hour_1792662528643.webp';
 
 export const AboutPage: React.FC = () => {
   const navigate = useNavigate();
 
-  useEffect(() => {
-    document.title = 'About Us | Isolative Electricals Private Limited';
-  }, []);
 
   return (
     <div>
       {/* Dedicated Page Header with Breadcrumbs & Golden-Hour Substation Engineers Background */}
       <PageHeader
         title="About Isolative Electricals"
-        subtitle="Specialized electrical testing, commissioning, diagnostics, and maintenance solutions engineered for high-voltage power grids, substations, and industrial manufacturing plants."
+        subtitle="Meet the electrical testing team based in Khandala, Satara, and learn how we approach equipment diagnostics and site safety."
         breadcrumbCurrent="About Us"
         kicker="Corporate Profile &amp; Engineering Excellence"
         backgroundImage={aboutHeroEngineers}
@@ -40,7 +37,7 @@ export const AboutPage: React.FC = () => {
       <section className="py-16 lg:py-20 bg-slate-50 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-14">
-            <p className="text-xs font-semibold text-[#EA5B25] tracking-wider uppercase mb-2">
+            <p className="text-xs font-semibold text-[#A5370C] tracking-wider uppercase mb-2">
               Our Organizational Compass
             </p>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight">
@@ -55,7 +52,7 @@ export const AboutPage: React.FC = () => {
             {/* Mission Card */}
             <div className="bg-white rounded-xl p-8 border border-slate-200/80 shadow-xs flex flex-col justify-between">
               <div>
-                <div className="w-12 h-12 rounded-lg bg-orange-50 border border-orange-100 flex items-center justify-center text-[#EA5B25] mb-5">
+                <div className="w-12 h-12 rounded-lg bg-orange-50 border border-orange-100 flex items-center justify-center text-[#A5370C] mb-5">
                   <Target className="w-6 h-6" />
                 </div>
                 <h3 className="text-xl font-bold text-[#0F172A] mb-3">
@@ -67,7 +64,7 @@ export const AboutPage: React.FC = () => {
                   early, maximize substation uptime, and safeguard personnel and power apparatus.
                 </p>
               </div>
-              <div className="mt-6 pt-4 border-t border-slate-100 text-xs font-semibold text-[#EA5B25]">
+              <div className="mt-6 pt-4 border-t border-slate-100 text-xs font-semibold text-[#A5370C]">
                 Zero-Tolerance for Diagnostic Compromise
               </div>
             </div>
@@ -103,24 +100,24 @@ export const AboutPage: React.FC = () => {
                 </h3>
                 <ul className="space-y-2 text-sm text-slate-600">
                   <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[#EA5B25] shrink-0" />
+                    <Check className="w-4 h-4 text-[#A5370C] shrink-0" />
                     <span>Technical Rigor &amp; Absolute Integrity</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[#EA5B25] shrink-0" />
+                    <Check className="w-4 h-4 text-[#A5370C] shrink-0" />
                     <span>Uncompromising Field Safety (Zero Incidents)</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[#EA5B25] shrink-0" />
+                    <Check className="w-4 h-4 text-[#A5370C] shrink-0" />
                     <span>Calibrated, World-Class Instrumentation</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-[#EA5B25] shrink-0" />
+                    <Check className="w-4 h-4 text-[#A5370C] shrink-0" />
                     <span>Rapid Mobilization Pan-India</span>
                   </li>
                 </ul>
               </div>
-              <div className="mt-6 pt-4 border-t border-slate-100 text-xs font-semibold text-[#EB962A]">
+              <div className="mt-6 pt-4 border-t border-slate-100 text-xs font-semibold text-[#9A460E]">
                 Standards-Driven Engineering Discipline
               </div>
             </div>
@@ -133,7 +130,7 @@ export const AboutPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6 space-y-5">
-              <p className="text-xs font-semibold text-[#EA5B25] tracking-wider uppercase">
+              <p className="text-xs font-semibold text-[#A5370C] tracking-wider uppercase">
                 Quality Assurance &amp; Compliance
               </p>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
@@ -182,7 +179,7 @@ export const AboutPage: React.FC = () => {
 
             <div className="lg:col-span-6 bg-[#0B1528] rounded-2xl p-8 sm:p-10 text-white relative overflow-hidden border border-slate-700/60 shadow-xl min-h-[460px] flex flex-col justify-between">
               {/* Full-brightness background image displaying the testing engineer, calibration instruments, and substation */}
-              <img
+              <img loading="lazy" decoding="async"
                 src={calibrationSafetyBg}
                 alt="Modern electrical testing, calibration instruments and substation commissioning"
                 className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none brightness-100 contrast-100"
@@ -247,7 +244,7 @@ export const AboutPage: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
               to="/contact"
-              className="px-6 py-3 text-sm font-semibold text-white bg-[#EA5B25] hover:bg-[#d44d1b] rounded-lg transition-colors shadow-xs"
+              className="px-6 py-3 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors shadow-xs"
             >
               Request a Technical Quote
             </Link>

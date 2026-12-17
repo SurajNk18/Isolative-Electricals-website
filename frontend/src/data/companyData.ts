@@ -10,33 +10,33 @@
  * - Career openings
  */
 
-const homeHeroSubstationImg = '/assets/images/home_hero_substation_commissioning_1792663452657.jpg';
-const transformerTestingFeatureImg = '/assets/images/transformer_testing_feature_1791359094285.jpg';
-import testrano600Img from '../assets/images/testrano_600_exact_1792222859595.jpg';
-const omicronCpTd12Img = '/assets/images/omicron_cp_td12_exact_1791803841886.jpg';
-const meggerIrTesterImg = '/assets/images/megger_ir_tester_exact_1791439976431.jpg';
-const omicronCmc310Img = '/assets/images/omicron_cmc_310_1791798652001.jpg';
-const metraviEarthTesterImg = '/assets/images/metravi_earth_tester_exact_1791440161077.jpg';
-const flukeMultimeterImg = '/assets/images/fluke_101_multimeter_exact_1791440568335.jpg';
-import equipmentInsulationTesterImg from '../assets/images/equipment_insulation_tester_1791359135647.jpg';
-const projectSwitchyardImg = '/assets/images/project_switchyard_commissioning_1791359154908.jpg';
-const projectSolarPowerPlantImg = '/assets/images/solar_power_plant_project_1791870045666.jpg';
-const projectSolarInverterBayImg = '/assets/images/solar_substation_inverter_bay_1791870081073.jpg';
-const projectNagothane400KvImg = '/assets/images/nagothane_400kv_substation_1791881140737.jpg';
-const heroSubstationTestingImg = '/assets/images/hero_substation_testing_1791359079021.jpg';
-const substationPss220KvImg = '/assets/images/substation_pss_220kv_1791870045948.jpg';
-const projectsHeroInfrastructureImg = '/assets/images/projects_hero_infrastructure_1792663775094.jpg';
-const careersHeroTeamImg = '/assets/images/careers_hero_team_1792742277660.jpg';
-import solarWindHybridImg from '../assets/images/solar_wind_hybrid_1792843747111.jpg';
-const transmissionGridIndiaImg = '/assets/images/transmission_grid_india_1792395685133.jpg';
-import railwayTractionSubstationImg from '../assets/images/railway_traction_substation_1792837681871.jpg';
-const sugarCogenIndiaImg = '/assets/images/sugar_cogen_india_1792396152964.jpg';
-const thermalPowerPlantImg = '/assets/images/thermal_power_plant_1792395479982.jpg';
-const solarPowerIndiaImg = '/assets/images/solar_power_india_1792395900664.jpg';
-const industryManufacturingImg = '/assets/images/industry_manufacturing_1792227958610.jpg';
-const chemicalProcessIndiaImg = '/assets/images/chemical_process_india_1792396603576.jpg';
-const liftIrrigationInfraImg = '/assets/images/lift_irrigation_infrastructure_1792562527322.jpg';
-const epcContractorsSubstationImg = '/assets/images/epc_contractors_substation_1792562508627.jpg';
+const homeHeroSubstationImg = '/assets/images/home_hero_substation_commissioning_1792663452657.webp';
+const transformerTestingFeatureImg = '/assets/images/transformer_testing_feature_1791359094285.webp';
+import testrano600Img from '../assets/images/testrano_600_exact_1792222859595.webp';
+const omicronCpTd12Img = '/assets/images/omicron_cp_td12_exact_1791803841886.webp';
+const meggerIrTesterImg = '/assets/images/megger_ir_tester_exact_1791439976431.webp';
+const omicronCmc310Img = '/assets/images/omicron_cmc_310_1791798652001.webp';
+const metraviEarthTesterImg = '/assets/images/metravi_earth_tester_exact_1791440161077.webp';
+const flukeMultimeterImg = '/assets/images/fluke_101_multimeter_exact_1791440568335.webp';
+import equipmentInsulationTesterImg from '../assets/images/equipment_insulation_tester_1791359135647.webp';
+const projectSwitchyardImg = '/assets/images/project_switchyard_commissioning_1791359154908.webp';
+const projectSolarPowerPlantImg = '/assets/images/solar_power_plant_project_1791870045666.webp';
+const projectSolarInverterBayImg = '/assets/images/solar_substation_inverter_bay_1791870081073.webp';
+const projectNagothane400KvImg = '/assets/images/nagothane_400kv_substation_1791881140737.webp';
+const heroSubstationTestingImg = '/assets/images/hero_substation_testing_1791359079021.webp';
+const substationPss220KvImg = '/assets/images/substation_pss_220kv_1791870045948.webp';
+const projectsHeroInfrastructureImg = '/assets/images/projects_hero_infrastructure_1792663775094.webp';
+const careersHeroTeamImg = '/assets/images/careers_hero_team_1792742277660.webp';
+import solarWindHybridImg from '../assets/images/solar_wind_hybrid_1792843747111.webp';
+const transmissionGridIndiaImg = '/assets/images/transmission_grid_india_1792395685133.webp';
+import railwayTractionSubstationImg from '../assets/images/railway_traction_substation_1792837681871.webp';
+const sugarCogenIndiaImg = '/assets/images/sugar_cogen_india_1792396152964.webp';
+const thermalPowerPlantImg = '/assets/images/thermal_power_plant_1792395479982.webp';
+const solarPowerIndiaImg = '/assets/images/solar_power_india_1792395900664.webp';
+const industryManufacturingImg = '/assets/images/industry_manufacturing_1792227958610.webp';
+const chemicalProcessIndiaImg = '/assets/images/chemical_process_india_1792396603576.webp';
+const liftIrrigationInfraImg = '/assets/images/lift_irrigation_infrastructure_1792562527322.webp';
+const epcContractorsSubstationImg = '/assets/images/epc_contractors_substation_1792562508627.webp';
 
 export type ServiceCategoryKey =
   | 'transformer'
@@ -191,15 +191,15 @@ export const SITE_CONFIG = {
     heroSubstation: homeHeroSubstationImg,
     transformerFeature: transformerTestingFeatureImg,
     equipmentTestrano600: testrano600Img,
-    equipmentCmc310: '/assets/aistudio/3_phase_relay.cmc_6cb18ead.jpeg',
+    equipmentCmc310: '/assets/aistudio/3_phase_relay.cmc_6cb18ead.webp',
     equipmentCpTd12: omicronCpTd12Img,
     equipmentMeggerDelta4110: '/assets/aistudio/megger_tan_delta_db2d1ebc.jpeg',
-    equipmentCtAnalyzer: '/assets/aistudio/ct_analyzer_00bc4702.jpeg',
-    equipmentMeggerFrax99: '/assets/aistudio/sfra_frax_e53ad686.jpeg',
-    equipmentHipotSke5200: '/assets/aistudio/HI-POT_c30ed37c.jpeg',
-    equipmentKneePointSke: '/assets/aistudio/knee_abee05bb.jpeg',
-    equipmentScopeTrm104: '/assets/aistudio/TRM_8a407f0b.jpeg',
-    equipmentDcrm: '/assets/aistudio/dcrmm_03728140.jpeg',
+    equipmentCtAnalyzer: '/assets/aistudio/ct_analyzer_00bc4702.webp',
+    equipmentMeggerFrax99: '/assets/aistudio/sfra_frax_e53ad686.webp',
+    equipmentHipotSke5200: '/assets/aistudio/HI-POT_c30ed37c.webp',
+    equipmentKneePointSke: '/assets/aistudio/knee_abee05bb.webp',
+    equipmentScopeTrm104: '/assets/aistudio/TRM_8a407f0b.webp',
+    equipmentDcrm: '/assets/aistudio/dcrmm_03728140.webp',
     equipmentMeggerIrTester: meggerIrTesterImg,
     equipmentOmicronCpc100: testrano600Img,
     equipmentEarthTester: metraviEarthTesterImg,
@@ -218,17 +218,17 @@ export const SITE_CONFIG = {
     projectPss350Mw: substationPss220KvImg,
     projectsHeroInfrastructure: projectsHeroInfrastructureImg,
     careersHeroTeam: careersHeroTeamImg,
-    equipmentTimingKit: '/assets/aistudio/timing_kit_e3135a0d.jpeg',
-    equipmentCrmKit: '/assets/aistudio/CRM_d2fa59b0.jpeg',
-    equipmentMetravi1501: '/assets/aistudio/ERt.jpeg',
-    equipmentIsaRelay: '/assets/aistudio/3_isa_65b76d6e.jpeg',
+    equipmentTimingKit: '/assets/aistudio/timing_kit_e3135a0d.webp',
+    equipmentCrmKit: '/assets/aistudio/CRM_d2fa59b0.webp',
+    equipmentMetravi1501: '/assets/aistudio/ERt.webp',
+    equipmentIsaRelay: '/assets/aistudio/3_isa_65b76d6e.webp',
     categoryAllProjects: projectsHeroInfrastructureImg,
     categorySolarProjects: solarWindHybridImg,
     categorySubstationProjects: substationPss220KvImg,
     categoryMsedclProjects: transmissionGridIndiaImg,
     categoryRailwayProjects: railwayTractionSubstationImg,
     categorySugarCogenProjects: sugarCogenIndiaImg,
-    equipmentCmc500: '/assets/aistudio/images_8d408c94.jpeg',
+    equipmentCmc500: '/assets/aistudio/images_8d408c94.webp',
   },
 };
 

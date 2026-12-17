@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   Zap,
   Shield,
@@ -7,19 +7,16 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { CareersSection } from '../components/CareersSection';
-const careersHeroTeam = '/assets/images/careers_hero_team_1792742277660.jpg';
+const careersHeroTeam = '/assets/images/careers_hero_team_1792742277660.webp';
 
 export const CareersPage: React.FC = () => {
-  useEffect(() => {
-    document.title = 'Careers | Isolative Electricals Private Limited';
-  }, []);
 
   return (
     <div>
       {/* Dedicated Page Header with Breadcrumbs & Engineering Team Collaboration Background */}
       <PageHeader
         title="Careers at Isolative Electricals"
-        subtitle="Be part of an ambitious engineering team delivering precision electrical testing, diagnostics, and high-voltage commissioning across India."
+        subtitle="Browse electrical engineering and field testing vacancies and submit your application to Isolative Electricals."
         breadcrumbCurrent="Careers"
         kicker="Join Our Technical Engineering Practice"
         backgroundImage={careersHeroTeam}
@@ -30,7 +27,7 @@ export const CareersPage: React.FC = () => {
       <section className="py-14 sm:py-16 bg-white border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12">
-            <p className="text-xs font-semibold text-[#EA5B25] tracking-wider uppercase mb-2">
+            <p className="text-xs font-semibold text-[#A5370C] tracking-wider uppercase mb-2">
               Engineering Culture &amp; Growth
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
@@ -43,7 +40,7 @@ export const CareersPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="p-6 rounded-xl bg-slate-50 border border-slate-200/80">
-              <div className="w-10 h-10 rounded-lg bg-orange-100 text-[#EA5B25] flex items-center justify-center mb-4">
+              <div className="w-10 h-10 rounded-lg bg-orange-100 text-[#A5370C] flex items-center justify-center mb-4">
                 <Zap className="w-5 h-5" />
               </div>
               <h3 className="text-base font-bold text-[#0F172A] mb-2">

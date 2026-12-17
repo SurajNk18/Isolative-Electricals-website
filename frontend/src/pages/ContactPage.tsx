@@ -1,19 +1,16 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { PageHeader } from '../components/PageHeader';
 import { ContactSection } from '../components/ContactSection';
-const contactHeroSupport = '/assets/images/contact_hero_support_1792742277636.jpg';
+const contactHeroSupport = '/assets/images/contact_hero_support_1792742277636.webp';
 
 export const ContactPage: React.FC = () => {
-  useEffect(() => {
-    document.title = 'Contact Us | Isolative Electricals Private Limited';
-  }, []);
 
   return (
     <div>
       {/* Dedicated Page Header with Breadcrumbs & Engineering Team Support Background */}
       <PageHeader
         title="Contact Isolative Electricals"
-        subtitle="Reach out to our certified electrical testing and commissioning engineers for technical inquiries, urgent field mobilization, and quotation requests."
+        subtitle="Contact our team in Khandala, Satara, or request a quotation for electrical testing and commissioning at your site."
         breadcrumbCurrent="Contact Us"
         kicker="Pan-India Testing & Commissioning Support"
         backgroundImage={contactHeroSupport}

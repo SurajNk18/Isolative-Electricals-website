@@ -1,3 +1,4 @@
+import { Modal } from '../components/Modal';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
@@ -58,7 +59,7 @@ const STATUS_BADGE_MAP: Record<
 > = {
   new: {
     label: 'New',
-    badgeClass: 'bg-orange-50 text-[#EA5B25] border-orange-200',
+    badgeClass: 'bg-orange-50 text-[#A5370C] border-orange-200',
   },
   'in-review': {
     label: 'In Review',
@@ -80,7 +81,7 @@ const CAREER_STATUS_BADGE_MAP: Record<
 > = {
   new: {
     label: 'New',
-    badgeClass: 'bg-orange-50 text-[#EA5B25] border-orange-200',
+    badgeClass: 'bg-orange-50 text-[#A5370C] border-orange-200',
   },
   reviewed: {
     label: 'Reviewed',
@@ -111,7 +112,7 @@ function formatIsoTimestamp(raw: string | null | undefined): string {
 
 function escapeCsvCell(value: string): string {
   const str = String(value ?? '');
-  const guarded = /^[=@\t\r]/.test(str) ? `'${str}` : str;
+  const guarded = /^\s*[=+@-]|^[\t\r\n]/.test(str) ? `'${str}` : str;
   if (/[",\r\n]/.test(guarded)) {
     return `"${guarded.replace(/"/g, '""')}"`;
   }
@@ -156,13 +157,27 @@ export function buildReplyEmailDetails(record: ServiceEnquiryRecord): {
 
   const body = bodyLines.join('\n');
   const gmailComposeUrl = toEmail
-    ? `https://mail.google.com/mail/u/1/?view=cm&fs=1&to=${encodeURIComponent(toEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    ? `https://mail.google.com/mail/u/0/?view=cm&fs=1&to=${encodeURIComponent(toEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
     : '';
 
   return { toEmail, subject, body, gmailComposeUrl };
 }
 
 export const AdminDashboardPage: React.FC = () => {
+  const [session, setSession] = useState(0);
+  const reset = useCallback(() => setSession(value => value + 1), []);
+  useEffect(() => {
+    const expired = () => {
+      reset();
+      notifyError('Please sign in again.', 'Session expired');
+    };
+    window.addEventListener('admin-session-expired', expired);
+    return () => window.removeEventListener('admin-session-expired', expired);
+  }, [reset]);
+  return <Dashboard key={session} reset={reset} />;
+};
+
+function Dashboard({ reset }: { reset: () => void }) {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<AuthUserProfile | null>(null);
   const [loginEmail, setLoginEmail] = useState('');
@@ -210,9 +225,6 @@ export const AdminDashboardPage: React.FC = () => {
 
   const isPrimaryAdmin = Boolean(user?.primaryAdmin);
 
-  useEffect(() => {
-    document.title = 'Enquiries Admin Dashboard | Isolative Electricals Private Limited';
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -224,6 +236,7 @@ export const AdminDashboardPage: React.FC = () => {
         }
       } catch {
         if (active) {
+          setAuthError("Could not check your session. Check your connection and try again.");
           setUser(null);
         }
       } finally {
@@ -305,13 +318,11 @@ export const AdminDashboardPage: React.FC = () => {
     try {
       await logoutAdmin();
     } catch {
-      // Clear local session state even if network call fails
+      notifyError('Sign out could not be confirmed. Please retry before leaving this device.');
+      return;
     }
-    setUser(null);
-    setEnquiries([]);
-    setApplications([]);
-    setShowAdminPanel(false);
-    notifySuccess('You have signed out cleanly.', 'Signed Out');
+    reset();
+    notifySuccess('You have signed out.', 'Signed out');
   };
 
   const loadAdminsList = async () => {
@@ -650,7 +661,7 @@ export const AdminDashboardPage: React.FC = () => {
               <Lock className="w-7 h-7" />
             </div>
             <div className="space-y-1.5">
-              <p className="text-xs font-mono-tabular text-[#EA5B25] uppercase tracking-wider">
+              <p className="text-xs font-mono-tabular text-[#A5370C] uppercase tracking-wider">
                 Protected Engineering Portal
               </p>
               <h1 className="text-2xl font-bold text-[#0F172A]">
@@ -780,7 +791,7 @@ export const AdminDashboardPage: React.FC = () => {
                   ? filteredEnquiries.length === 0
                   : filteredApplications.length === 0
               }
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#EA5B25] hover:bg-[#d44d1b] disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#C2410C] hover:bg-[#9A3412] disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>
@@ -835,7 +846,7 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
                 <h2 className="text-lg font-bold text-[#0F172A] flex items-center gap-2">
-                  <UserPlus className="w-5 h-5 text-[#EA5B25]" />
+                  <UserPlus className="w-5 h-5 text-[#A5370C]" />
                   <span>Authorized Admin Users</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -846,7 +857,7 @@ export const AdminDashboardPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowAdminPanel(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 text-slate-600 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
                 aria-label="Close admin management"
               >
                 <X className="w-5 h-5" />
@@ -856,7 +867,7 @@ export const AdminDashboardPage: React.FC = () => {
             <form onSubmit={handleAddAdmin} className="grid grid-cols-1 sm:grid-cols-5 gap-3">
               <input
                 type="email"
-                placeholder="Admin Email Address *"
+                aria-label="Admin Email Address *" placeholder="Admin Email Address *"
                 value={newAdminEmail}
                 onChange={(e) => setNewAdminEmail(e.target.value)}
                 className="px-3.5 py-2.5 text-xs sm:text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-[#234075]"
@@ -864,14 +875,14 @@ export const AdminDashboardPage: React.FC = () => {
               />
               <input
                 type="text"
-                placeholder="Name / Title (Optional)"
+                aria-label="Name / Title (Optional)" placeholder="Name / Title (Optional)"
                 value={newAdminName}
                 onChange={(e) => setNewAdminName(e.target.value)}
                 className="px-3.5 py-2.5 text-xs sm:text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-[#234075]"
               />
               <input
                 type="password"
-                placeholder="Initial Password (min 8) *"
+                aria-label="Initial Password (min 8) *" placeholder="Initial Password (min 8) *"
                 value={newAdminPassword}
                 onChange={(e) => setNewAdminPassword(e.target.value)}
                 minLength={8}
@@ -963,7 +974,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                   New / Pending
                 </p>
-                <p className="text-2xl sm:text-3xl font-bold text-[#EA5B25] mt-1 tabular-nums">
+                <p className="text-2xl sm:text-3xl font-bold text-[#A5370C] mt-1 tabular-nums">
                   {stats.newCount}
                 </p>
               </div>
@@ -989,14 +1000,14 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#234075] uppercase tracking-wider">
-                  <Filter className="w-4 h-4 text-[#EA5B25]" />
+                  <Filter className="w-4 h-4 text-[#A5370C]" />
                   <span>Search &amp; Filter Enquiries</span>
                 </div>
                 {hasActiveFilters && (
                   <button
                     type="button"
                     onClick={clearAllFilters}
-                    className="text-xs font-semibold text-[#EA5B25] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-[#A5370C] hover:underline cursor-pointer"
                   >
                     Reset All Filters
                   </button>
@@ -1005,10 +1016,10 @@ export const AdminDashboardPage: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3">
                 <div className="lg:col-span-4 relative">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
-                    placeholder="Search ID, name, company, email, phone..."
+                    aria-label="Search ID, name, company, email, phone..." placeholder="Search ID, name, company, email, phone..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-[#234075]"
@@ -1128,14 +1139,14 @@ export const AdminDashboardPage: React.FC = () => {
                                 href={`mailto:${item.email}`}
                                 className="flex items-center gap-1.5 text-[#234075] hover:underline break-all"
                               >
-                                <Mail className="w-3.5 h-3.5 text-[#EA5B25] shrink-0" />
+                                <Mail className="w-3.5 h-3.5 text-[#A5370C] shrink-0" />
                                 <span>{item.email}</span>
                               </a>
                               <a
                                 href={`tel:${item.phone.replace(/\s+/g, '')}`}
                                 className="flex items-center gap-1.5 text-slate-700 hover:text-[#234075] font-mono tabular-nums"
                               >
-                                <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <Phone className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                                 <span>{item.phone}</span>
                               </a>
                             </td>
@@ -1197,7 +1208,7 @@ export const AdminDashboardPage: React.FC = () => {
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteId(item.enquiryId)}
-                                    className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                                    className="p-1.5 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                                     title="Delete enquiry"
                                     aria-label={`Delete ${item.enquiryId}`}
                                   >
@@ -1217,7 +1228,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <span>
                   Showing {filteredEnquiries.length} of {enquiries.length} stored enquiries
                 </span>
-                <span className="font-mono text-[11px] text-slate-400">
+                <span className="font-mono text-[11px] text-slate-600">
                   Spring Boot + MySQL Persistence Active
                 </span>
               </div>
@@ -1229,7 +1240,7 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#234075] uppercase tracking-wider">
-                  <Filter className="w-4 h-4 text-[#EA5B25]" />
+                  <Filter className="w-4 h-4 text-[#A5370C]" />
                   <span>Search &amp; Filter Career Applications</span>
                 </div>
                 {(careerSearchQuery.trim() || careerStatusFilter !== 'all') && (
@@ -1239,7 +1250,7 @@ export const AdminDashboardPage: React.FC = () => {
                       setCareerSearchQuery('');
                       setCareerStatusFilter('all');
                     }}
-                    className="text-xs font-semibold text-[#EA5B25] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-[#A5370C] hover:underline cursor-pointer"
                   >
                     Reset Filters
                   </button>
@@ -1248,10 +1259,10 @@ export const AdminDashboardPage: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                 <div className="md:col-span-8 relative">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
-                    placeholder="Search ID, applicant name, position, email, phone..."
+                    aria-label="Search ID, applicant name, position, email, phone..." placeholder="Search ID, applicant name, position, email, phone..."
                     value={careerSearchQuery}
                     onChange={(e) => setCareerSearchQuery(e.target.value)}
                     className="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-[#234075]"
@@ -1327,14 +1338,14 @@ export const AdminDashboardPage: React.FC = () => {
                                 href={`mailto:${app.email}`}
                                 className="flex items-center gap-1.5 text-[#234075] hover:underline break-all"
                               >
-                                <Mail className="w-3.5 h-3.5 text-[#EA5B25] shrink-0" />
+                                <Mail className="w-3.5 h-3.5 text-[#A5370C] shrink-0" />
                                 <span>{app.email}</span>
                               </a>
                               <a
                                 href={`tel:${app.phone.replace(/\s+/g, '')}`}
                                 className="flex items-center gap-1.5 text-slate-700 hover:text-[#234075] font-mono tabular-nums"
                               >
-                                <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <Phone className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                                 <span>{app.phone}</span>
                               </a>
                             </td>
@@ -1395,7 +1406,7 @@ export const AdminDashboardPage: React.FC = () => {
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteAppId(app.applicationId)}
-                                    className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                                    className="p-1.5 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                                     title="Delete application"
                                   >
                                     <Trash2 className="w-4 h-4" />
@@ -1414,7 +1425,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <span>
                   Showing {filteredApplications.length} of {applications.length} applications
                 </span>
-                <span className="font-mono text-[11px] text-slate-400">
+                <span className="font-mono text-[11px] text-slate-600">
                   Spring Boot + MySQL Persistence Active
                 </span>
               </div>
@@ -1425,12 +1436,7 @@ export const AdminDashboardPage: React.FC = () => {
 
       {/* Full Enquiry Details Modal */}
       {selectedEnquiry && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1528]/75 backdrop-blur-xs"
-          onClick={() => setSelectedEnquiry(null)}
-          role="dialog"
-          aria-modal="true"
-        >
+        <Modal label="Enquiry details" onClose={() => setSelectedEnquiry(null)}>
           <div
             className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
@@ -1510,7 +1516,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-slate-500">Status:</span>
                   <select
-                    value={selectedEnquiry.status}
+                    aria-label="Enquiry status" value={selectedEnquiry.status}
                     disabled={updatingId === selectedEnquiry.enquiryId}
                     onChange={(e) =>
                       handleStatusChange(
@@ -1541,10 +1547,14 @@ export const AdminDashboardPage: React.FC = () => {
                   </button>
                   {(() => {
                     const reply = buildReplyEmailDetails(selectedEnquiry);
-                    const handleCopyReply = () => {
-                      if (!navigator.clipboard) return;
+                    const handleCopyReply = async () => {
                       const formattedText = `To: ${reply.toEmail}\nSubject: ${reply.subject}\n\n${reply.body}`;
-                      navigator.clipboard.writeText(formattedText);
+                      try {
+                        await navigator.clipboard.writeText(formattedText);
+                      } catch {
+                        notifyError('Please select and copy the reply manually.');
+                        return;
+                      }
                       setCopiedReply(true);
                       setTimeout(() => setCopiedReply(false), 2500);
                     };
@@ -1556,13 +1566,13 @@ export const AdminDashboardPage: React.FC = () => {
                             href={reply.gmailComposeUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#EA5B25] hover:bg-[#d44d1b] rounded-lg transition-colors"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors"
                           >
                             <Mail className="w-3.5 h-3.5" />
                             <span>Reply via Email</span>
                           </a>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-400 bg-slate-100 rounded-lg cursor-not-allowed">
+                          <span className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg cursor-not-allowed">
                             <Mail className="w-3.5 h-3.5" />
                             <span>No Customer Email</span>
                           </span>
@@ -1602,17 +1612,12 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
 
       {/* Career Application Details Modal */}
       {selectedApplication && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1528]/75 backdrop-blur-xs"
-          onClick={() => setSelectedApplication(null)}
-          role="dialog"
-          aria-modal="true"
-        >
+        <Modal label="Application details" onClose={() => setSelectedApplication(null)}>
           <div
             className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
@@ -1684,7 +1689,7 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

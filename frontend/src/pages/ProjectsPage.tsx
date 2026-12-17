@@ -1,16 +1,13 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { ProjectsSection } from '../components/ProjectsSection';
-const projectsHeroBg = '/assets/images/projects_hero_infrastructure_1792663775094.jpg';
+const projectsHeroBg = '/assets/images/projects_hero_infrastructure_1792663775094.webp';
 
 export const ProjectsPage: React.FC = () => {
   const navigate = useNavigate();
 
-  useEffect(() => {
-    document.title = 'Our Projects | Isolative Electricals Private Limited';
-  }, []);
 
   const handleEnquireProject = (scopeTitle?: string) => {
     const service = scopeTitle || 'Substation Testing & Commissioning';
@@ -22,7 +19,7 @@ export const ProjectsPage: React.FC = () => {
       {/* Dedicated Page Header with Breadcrumbs & Golden-Hour Infrastructure Background */}
       <PageHeader
         title="Our Projects &amp; Track Record"
-        subtitle="Field execution highlights spanning extra-high-voltage substations, heavy industrial plants, solar power projects, and utility grid interconnections across India."
+        subtitle="Explore electrical testing projects by category, location and capacity across substations, power plants and industrial sites."
         breadcrumbCurrent="Our Projects"
         kicker="Demonstrated Field Reliability"
         backgroundImage={projectsHeroBg}
@@ -34,7 +31,7 @@ export const ProjectsPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
             <div className="text-center p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-center">
-              <p className="text-2xl sm:text-3xl font-bold text-[#EA5B25] tabular-nums">
+              <p className="text-2xl sm:text-3xl font-bold text-[#A5370C] tabular-nums">
                 150+
               </p>
               <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">
@@ -52,7 +49,7 @@ export const ProjectsPage: React.FC = () => {
             </div>
 
             <div className="text-center p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-center">
-              <p className="text-2xl sm:text-3xl font-bold text-[#EB962A] tabular-nums">
+              <p className="text-2xl sm:text-3xl font-bold text-[#9A460E] tabular-nums">
                 400 kV
               </p>
               <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">
@@ -70,7 +67,7 @@ export const ProjectsPage: React.FC = () => {
             </div>
 
             <div className="text-center p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-center col-span-2 sm:col-span-1 lg:col-span-1">
-              <p className="text-2xl sm:text-3xl font-bold text-[#0D9488] tabular-nums">
+              <p className="text-2xl sm:text-3xl font-bold text-[#09645E] tabular-nums">
                 2+ GW
               </p>
               <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">
@@ -101,7 +98,7 @@ export const ProjectsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => handleEnquireProject('Substation Testing & Commissioning')}
-              className="px-6 py-3 text-sm font-semibold text-white bg-[#EA5B25] hover:bg-[#d44d1b] rounded-lg transition-colors cursor-pointer shadow-xs inline-flex items-center gap-2"
+              className="px-6 py-3 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors cursor-pointer shadow-xs inline-flex items-center gap-2"
             >
               <span>Enquire For Your Project</span>
               <ArrowRight className="w-4 h-4" />

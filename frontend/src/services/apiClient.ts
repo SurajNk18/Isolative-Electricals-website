@@ -58,9 +58,13 @@ async function request<T>(
     });
 
     if (!response.ok) {
+      if (response.status === 401 && path.startsWith('/api/v1/admin/') && typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('admin-session-expired'));
+      }
       const errBody = await parseErrorResponse(response);
       throw new ApiRequestError(
-        errBody.message || `Request failed with status ${response.status}`,
+        response.status >= 500 ? 'The service is temporarily unavailable. Please try again later.'
+          : errBody.message || `Request failed with status ${response.status}`,
         response.status,
         errBody
       );
@@ -71,6 +75,8 @@ async function request<T>(
     if (err instanceof DOMException && err.name === 'AbortError') {
       throw new Error('request-timeout');
     }
+    if (err instanceof TypeError) throw new Error('Cannot connect to the server. Check your connection.');
+    if (err instanceof SyntaxError) throw new Error('The server returned an unexpected response.');
     throw err;
   } finally {
     globalThis.clearTimeout(timeoutId);

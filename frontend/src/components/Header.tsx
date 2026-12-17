@@ -34,6 +34,18 @@ export const Header: React.FC = () => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+        document.getElementById('menu-toggle')?.focus();
+      }
+    }
+    document.addEventListener('keydown', escape);
+    return () => document.removeEventListener('keydown', escape);
+  }, [mobileMenuOpen]);
+
   const handleGetQuote = () => {
     setMobileMenuOpen(false);
     navigate('/contact');
@@ -59,7 +71,7 @@ export const Header: React.FC = () => {
 
         {/* Zone 2: Primary Desktop Navigation Links */}
         <nav
-          className="hidden lg:flex items-center gap-4 xl:gap-6"
+          className="hidden xl:flex items-center gap-4 xl:gap-6"
           aria-label="Primary Navigation"
         >
           {NAV_ITEMS.map((item) => {
@@ -94,7 +106,7 @@ export const Header: React.FC = () => {
           <button
             type="button"
             onClick={handleGetQuote}
-            className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-[#EA5B25] hover:bg-[#d44d1b] active:bg-[#bd4215] rounded-lg shadow-xs transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234075]"
+            className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] active:bg-[#bd4215] rounded-lg shadow-xs transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234075]"
           >
             Get a Quote
           </button>
@@ -102,8 +114,8 @@ export const Header: React.FC = () => {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-[#234075] hover:bg-slate-100 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#EA5B25]"
-            aria-expanded={mobileMenuOpen}
+            className="xl:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-[#234075] hover:bg-slate-100 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#EA5B25]"
+            id="menu-toggle" aria-expanded={mobileMenuOpen} aria-controls={mobileMenuOpen ? "mobile-links" : undefined}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -113,8 +125,8 @@ export const Header: React.FC = () => {
 
       {/* Responsive Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-5 shadow-lg">
-          <nav className="flex flex-col space-y-1" aria-label="Mobile Navigation">
+        <div className="xl:hidden max-h-[75dvh] overflow-y-auto bg-white border-b border-slate-200 px-4 pt-3 pb-5 shadow-lg">
+          <nav id="mobile-links" className="flex flex-col space-y-1" aria-label="Mobile Navigation">
             {NAV_ITEMS.map((item) => {
               const isActive =
                 item.path === '/'
@@ -128,7 +140,7 @@ export const Header: React.FC = () => {
                   onClick={() => setMobileMenuOpen(false)}
                   className={`px-3.5 py-2.5 rounded-lg text-base font-medium transition-colors duration-150 ${
                     isActive
-                      ? 'bg-orange-50/80 text-[#EA5B25] font-semibold'
+                      ? 'bg-orange-50/80 text-[#A5370C] font-semibold'
                       : 'text-slate-700 hover:bg-slate-50 hover:text-[#234075]'
                   }`}
                 >
@@ -140,7 +152,7 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={handleGetQuote}
-                className="w-full py-3 px-5 text-center text-sm font-semibold text-white bg-[#EA5B25] hover:bg-[#d44d1b] rounded-lg transition-colors duration-150 cursor-pointer"
+                className="w-full py-3 px-5 text-center text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors duration-150 cursor-pointer"
               >
                 Get a Quote
               </button>
