@@ -19,7 +19,7 @@ import { CareersPage } from './pages/CareersPage';
 import { ContactPage } from './pages/ContactPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { ToastNotificationHost } from './components/ToastNotificationHost';
+import { ToastNotificationHost } from './notifications/ToastNotificationHost';
 
 export default function App() {
   return (

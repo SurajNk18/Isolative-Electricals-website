@@ -26,7 +26,7 @@ import {
   notifySuccess,
   notifyWarning,
   type NotificationDispatchResult,
-} from '../services/notificationService';
+} from '../notifications/notificationService';
 import { TurnstileWidget } from './TurnstileWidget';
 
 interface ContactSectionProps {

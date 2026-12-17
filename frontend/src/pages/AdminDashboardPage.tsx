@@ -44,7 +44,7 @@ import {
   type EnquiryStatus,
   type ServiceEnquiryRecord,
 } from '../services/enquiryService';
-import { notifyError, notifySuccess } from '../services/notificationService';
+import { notifyError, notifySuccess } from '../notifications/notificationService';
 
 const STATUS_BADGE_MAP: Record<
   EnquiryStatus,

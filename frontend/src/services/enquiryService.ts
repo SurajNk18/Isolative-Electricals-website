@@ -1,4 +1,4 @@
-import type { NotificationDispatchResult } from './notificationService';
+import type { NotificationDispatchResult } from '../notifications/notificationService';
 
 export type EnquiryStatus = 'new' | 'in-review' | 'quoted' | 'closed';
 export type CareerApplicationStatus = 'new' | 'reviewed' | 'shortlisted' | 'rejected';

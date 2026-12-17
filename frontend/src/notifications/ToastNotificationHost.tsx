@@ -5,7 +5,7 @@ import {
   subscribeToFrontendNotifications,
   type FrontendNotificationItem,
   type FrontendNotificationType,
-} from '../services/notificationService';
+} from './notificationService';
 
 const STYLE_MAP: Record<
   FrontendNotificationType,
