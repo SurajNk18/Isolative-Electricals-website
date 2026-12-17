@@ -1,0 +1,43 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:isolative_test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  mail:
+    host: localhost
+    port: 3025
+    username: test-sender@isolativeelectricals.example
+    password: test-password
+    properties:
+      mail:
+        smtp:
+          auth: false
+          ssl:
+            enable: false
+          starttls:
+            enable: false
+
+app:
+  security:
+    jwt:
+      secret: VGhpc0lzQVRlc3RPbmx5U2VjcmV0S2V5Rm9ySW50ZWdyYXRpb25UZXN0czEyMzQ1Ng==
+      expiration-ms: 3600000
+      cookie-name: iepl_admin_token
+      cookie-secure: false
+    admin-bootstrap:
+      email: rajeshwarigauri733@gmail.com
+      password: TestAdminPassword#2026
+      display-name: Primary Administrator
+  turnstile:
+    enabled: false
+  notification:
+    enabled: true
+    recipient-email: hr.isolative@gmail.com
+    from-name: Isolative Electricals Website

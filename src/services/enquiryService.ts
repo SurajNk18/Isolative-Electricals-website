@@ -1,22 +1,8 @@
-import {
-  collection,
-  deleteDoc,
-  doc,
-  getDoc,
-  getDocs,
-  onSnapshot,
-  orderBy,
-  query,
-  serverTimestamp,
-  setDoc,
-  Timestamp,
-  updateDoc,
-  writeBatch,
-  type Unsubscribe,
-} from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType, PRIMARY_ADMIN_EMAIL } from '../firebase';
+import type { NotificationDispatchResult } from './notificationService';
 
 export type EnquiryStatus = 'new' | 'in-review' | 'quoted' | 'closed';
+export type CareerApplicationStatus = 'new' | 'reviewed' | 'shortlisted' | 'rejected';
+export type AdminRole = 'PRIMARY_ADMIN' | 'ADMIN';
 
 export interface EnquiryInput {
   customerName: string;
@@ -35,21 +21,60 @@ export interface ServiceEnquiryRecord {
   phone: string;
   serviceRequired: string;
   message: string;
-  submittedAt: Timestamp | null;
+  submittedAt: string | null;
   dedupHash: string;
   status: EnquiryStatus;
+  emailDeliveryStatus?: string;
+}
+
+export interface EnquiryStats {
+  total: number;
+  newCount: number;
+  inReviewCount: number;
+  quotedCount: number;
+  closedCount: number;
+}
+
+export interface AuthUserProfile {
+  id: number;
+  email: string;
+  displayName: string;
+  role: AdminRole;
+  primaryAdmin: boolean;
 }
 
 export interface AdminUserRecord {
-  uid: string;
+  id: number;
   email: string;
   displayName?: string;
-  addedAt: Timestamp | null;
-  addedBy: string;
+  role: AdminRole;
+  enabled: boolean;
+  addedByEmail?: string;
+  createdAt: string | null;
+}
+
+export interface CareerApplicationInput {
+  position: string;
+  applicantName: string;
+  email: string;
+  phone: string;
+  qualificationSummary: string;
+  hp?: string;
+}
+
+export interface CareerApplicationRecord {
+  applicationId: string;
+  position: string;
+  applicantName: string;
+  email: string;
+  phone: string;
+  qualificationSummary: string;
+  status: CareerApplicationStatus;
+  submittedAt: string | null;
 }
 
 /**
- * Validation limits synchronized verbatim with firebase-blueprint.json and firestore.rules.
+ * Validation limits synchronized with backend Jakarta Bean Validation and MySQL schema.
  */
 export const ENQUIRY_CONSTRAINTS = {
   customerName: { minLength: 2, maxLength: 120 },
@@ -75,7 +100,10 @@ export function validateEnquiryInput(input: EnquiryInput): string | null {
   if (!name || !email || !phone || !message) {
     return 'Please complete all required fields: Name, Email, Phone, and Message.';
   }
-  if (name.length < ENQUIRY_CONSTRAINTS.customerName.minLength || name.length > ENQUIRY_CONSTRAINTS.customerName.maxLength) {
+  if (
+    name.length < ENQUIRY_CONSTRAINTS.customerName.minLength ||
+    name.length > ENQUIRY_CONSTRAINTS.customerName.maxLength
+  ) {
     return `Name must be between ${ENQUIRY_CONSTRAINTS.customerName.minLength} and ${ENQUIRY_CONSTRAINTS.customerName.maxLength} characters.`;
   }
   if (company.length > ENQUIRY_CONSTRAINTS.companyName.maxLength) {
@@ -88,236 +116,33 @@ export function validateEnquiryInput(input: EnquiryInput): string | null {
   ) {
     return 'Please provide a valid business or personal email address.';
   }
-  if (phone.length < ENQUIRY_CONSTRAINTS.phone.minLength || phone.length > ENQUIRY_CONSTRAINTS.phone.maxLength) {
+  if (
+    phone.length < ENQUIRY_CONSTRAINTS.phone.minLength ||
+    phone.length > ENQUIRY_CONSTRAINTS.phone.maxLength
+  ) {
     return `Please provide a valid phone number (${ENQUIRY_CONSTRAINTS.phone.minLength}–${ENQUIRY_CONSTRAINTS.phone.maxLength} characters).`;
   }
-  if (service.length < ENQUIRY_CONSTRAINTS.serviceRequired.minLength || service.length > ENQUIRY_CONSTRAINTS.serviceRequired.maxLength) {
+  if (
+    service.length < ENQUIRY_CONSTRAINTS.serviceRequired.minLength ||
+    service.length > ENQUIRY_CONSTRAINTS.serviceRequired.maxLength
+  ) {
     return 'Please select a valid service required.';
   }
-  if (message.length < ENQUIRY_CONSTRAINTS.message.minLength || message.length > ENQUIRY_CONSTRAINTS.message.maxLength) {
+  if (
+    message.length < ENQUIRY_CONSTRAINTS.message.minLength ||
+    message.length > ENQUIRY_CONSTRAINTS.message.maxLength
+  ) {
     return `Message must be between ${ENQUIRY_CONSTRAINTS.message.minLength} and ${ENQUIRY_CONSTRAINTS.message.maxLength} characters.`;
   }
   return null;
 }
 
-export function generateUniqueEnquiryId(): string {
-  const now = new Date();
-  const yyyy = now.getFullYear();
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const dd = String(now.getDate()).padStart(2, '0');
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let suffix = '';
-  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
-    const bytes = new Uint8Array(6);
-    crypto.getRandomValues(bytes);
-    for (let i = 0; i < 6; i++) {
-      suffix += chars[bytes[i] % chars.length];
-    }
-  } else {
-    for (let i = 0; i < 6; i++) {
-      suffix += chars[Math.floor(Math.random() * chars.length)];
-    }
-  }
-  return `IEPL-${yyyy}${mm}${dd}-${suffix}`;
-}
-
-function fallbackHexHash(str: string): string {
-  let h1 = 0xdeadbeef;
-  let h2 = 0x41c6ce57;
-  for (let i = 0; i < str.length; i++) {
-    const ch = str.charCodeAt(i);
-    h1 = Math.imul(h1 ^ ch, 2654435761);
-    h2 = Math.imul(h2 ^ ch, 1597334677);
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  const partA = (h1 >>> 0).toString(16).padStart(8, '0');
-  const partB = (h2 >>> 0).toString(16).padStart(8, '0');
-  return `${partA}${partB}${partA}${partB}`;
-}
-
-/**
- * Generates a deterministic SHA-256 hex digest for the enquiry payload within a 10-minute window
- * to guarantee duplicate submissions are blocked both client-side and server-side via Firestore rules.
- */
-export async function computeSubmissionDedupHash(input: EnquiryInput): Promise<string> {
-  const windowBucket = Math.floor(Date.now() / (10 * 60 * 1000));
-  const canonical = [
-    input.email.trim().toLowerCase(),
-    input.phone.replace(/\s+/g, '').trim(),
-    input.serviceRequired.trim(),
-    input.message.trim().replace(/\s+/g, ' ').toLowerCase(),
-    String(windowBucket),
-  ].join('|');
-
-  if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
-    try {
-      const data = new TextEncoder().encode(canonical);
-      const digest = await crypto.subtle.digest('SHA-256', data);
-      return Array.from(new Uint8Array(digest))
-        .map((b) => b.toString(16).padStart(2, '0'))
-        .join('');
-    } catch {
-      // Fallback to deterministic JS hash if subtle crypto is unavailable
-    }
-  }
-
-  return fallbackHexHash(canonical);
-}
-
 export interface SubmitEnquiryResult {
   enquiryId: string;
+  submittedAt: string;
   submittedAtDisplay: string;
   dedupHash: string;
-}
-
-const sessionSubmittedLocks = new Map<string, SubmitEnquiryResult>();
-const SESSION_LOCK_STORAGE_KEY = 'iepl_enquiry_dedup_locks_v1';
-
-function getStoredDedupLock(dedupHash: string): SubmitEnquiryResult | null {
-  if (sessionSubmittedLocks.has(dedupHash)) {
-    return sessionSubmittedLocks.get(dedupHash) ?? null;
-  }
-  if (typeof window === 'undefined') return null;
-
-  for (const storage of [window.sessionStorage, window.localStorage]) {
-    try {
-      if (!storage) continue;
-      const raw = storage.getItem(SESSION_LOCK_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Record<string, SubmitEnquiryResult>;
-        if (parsed && parsed[dedupHash]) {
-          return parsed[dedupHash];
-        }
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-  }
-  return null;
-}
-
-function saveStoredDedupLock(dedupHash: string, result: SubmitEnquiryResult): void {
-  sessionSubmittedLocks.set(dedupHash, result);
-  if (typeof window === 'undefined') return;
-
-  for (const storage of [window.sessionStorage, window.localStorage]) {
-    try {
-      if (!storage) continue;
-      const raw = storage.getItem(SESSION_LOCK_STORAGE_KEY);
-      const parsed: Record<string, SubmitEnquiryResult> = raw ? JSON.parse(raw) : {};
-      parsed[dedupHash] = result;
-      const keys = Object.keys(parsed);
-      if (keys.length > 20) {
-        for (const oldKey of keys.slice(0, keys.length - 20)) {
-          delete parsed[oldKey];
-        }
-      }
-      storage.setItem(SESSION_LOCK_STORAGE_KEY, JSON.stringify(parsed));
-    } catch {
-      // Ignore storage quota / access errors
-    }
-  }
-}
-
-export async function submitEnquiryToFirestore(
-  rawInput: EnquiryInput
-): Promise<SubmitEnquiryResult> {
-  const validationError = validateEnquiryInput(rawInput);
-  if (validationError) {
-    throw new Error(validationError);
-  }
-
-  const sanitized: EnquiryInput = {
-    customerName: rawInput.customerName.trim().slice(0, ENQUIRY_CONSTRAINTS.customerName.maxLength),
-    companyName: rawInput.companyName.trim().slice(0, ENQUIRY_CONSTRAINTS.companyName.maxLength),
-    email: rawInput.email.trim().slice(0, ENQUIRY_CONSTRAINTS.email.maxLength),
-    phone: rawInput.phone.trim().slice(0, ENQUIRY_CONSTRAINTS.phone.maxLength),
-    serviceRequired: rawInput.serviceRequired.trim().slice(0, ENQUIRY_CONSTRAINTS.serviceRequired.maxLength),
-    message: rawInput.message.trim().slice(0, ENQUIRY_CONSTRAINTS.message.maxLength),
-  };
-
-  const dedupHash = await computeSubmissionDedupHash(sanitized);
-
-  const existingLock = getStoredDedupLock(dedupHash);
-  if (existingLock) {
-    throw new DuplicateEnquiryError(
-      `This exact enquiry has already been recorded (Reference ID: ${existingLock.enquiryId}).`,
-      existingLock.enquiryId
-    );
-  }
-
-  const enquiryId = generateUniqueEnquiryId();
-  const enquiryRef = doc(db, 'enquiries', enquiryId);
-  const lockRef = doc(db, 'enquiryLocks', dedupHash);
-
-  const batch = writeBatch(db);
-  batch.set(enquiryRef, {
-    enquiryId,
-    customerName: sanitized.customerName,
-    companyName: sanitized.companyName,
-    email: sanitized.email,
-    phone: sanitized.phone,
-    serviceRequired: sanitized.serviceRequired,
-    message: sanitized.message,
-    submittedAt: serverTimestamp(),
-    dedupHash,
-    status: 'new',
-  });
-  batch.set(lockRef, {
-    enquiryId,
-    createdAt: serverTimestamp(),
-  });
-
-  try {
-    let commitTimer: ReturnType<typeof setTimeout> | undefined;
-    const commitTimeout = new Promise<never>((_, reject) => {
-      commitTimer = globalThis.setTimeout(
-        () => reject(new Error('firestore-commit-timeout')),
-        20000
-      );
-    });
-    try {
-      await Promise.race([batch.commit(), commitTimeout]);
-    } finally {
-      if (commitTimer !== undefined) {
-        globalThis.clearTimeout(commitTimer);
-      }
-    }
-  } catch (error) {
-    const errCode =
-      typeof error === 'object' && error !== null && 'code' in error
-        ? String((error as { code?: unknown }).code || '').toLowerCase()
-        : '';
-    const errMsg = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
-
-    // When enquiryLocks/{dedupHash} already exists (allow update: if false), Firestore rejects the batch
-    // with either already-exists or permission-denied despite all input schema checks passing.
-    if (
-      errCode.includes('already-exists') ||
-      errCode.includes('permission-denied') ||
-      errMsg.includes('already-exists') ||
-      errMsg.includes('already exists') ||
-      errMsg.includes('permission') ||
-      errMsg.includes('insufficient')
-    ) {
-      throw new DuplicateEnquiryError(
-        'A duplicate enquiry with identical details was already received within the last 10 minutes. Our team will reach out to you shortly.'
-      );
-    }
-    throw error;
-  }
-
-  const result: SubmitEnquiryResult = {
-    enquiryId,
-    submittedAtDisplay: new Date().toLocaleString('en-IN', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }),
-    dedupHash,
-  };
-  saveStoredDedupLock(dedupHash, result);
-  return result;
+  emailNotification: NotificationDispatchResult;
 }
 
 export class DuplicateEnquiryError extends Error {
@@ -329,134 +154,274 @@ export class DuplicateEnquiryError extends Error {
   }
 }
 
-export async function checkIsAuthorizedAdmin(uid: string, email: string | null, emailVerified: boolean): Promise<boolean> {
-  if (!emailVerified) return false;
-  if (email && email.toLowerCase() === PRIMARY_ADMIN_EMAIL.toLowerCase()) {
-    return true;
-  }
-  const path = `admins/${uid}`;
-  try {
-    const snap = await getDoc(doc(db, 'admins', uid));
-    return snap.exists();
-  } catch (error) {
-    const msg = error instanceof Error ? error.message.toLowerCase() : '';
-    if (msg.includes('permission') || msg.includes('insufficient')) {
-      return false;
-    }
-    handleFirestoreError(error, OperationType.GET, path);
+export class ApiRequestError extends Error {
+  status: number;
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = 'ApiRequestError';
+    this.status = status;
+    this.code = code;
   }
 }
 
-export function subscribeToEnquiries(
-  onData: (records: ServiceEnquiryRecord[]) => void,
-  onError: (err: Error) => void
-): Unsubscribe {
-  const path = 'enquiries';
-  const q = query(collection(db, path), orderBy('submittedAt', 'desc'));
-  return onSnapshot(
-    q,
-    (snapshot) => {
-      const items: ServiceEnquiryRecord[] = snapshot.docs.map((d) => {
-        const data = d.data();
-        return {
-          enquiryId: String(data.enquiryId || d.id),
-          customerName: String(data.customerName || ''),
-          companyName: String(data.companyName || ''),
-          email: String(data.email || ''),
-          phone: String(data.phone || ''),
-          serviceRequired: String(data.serviceRequired || ''),
-          message: String(data.message || ''),
-          submittedAt: data.submittedAt instanceof Timestamp ? data.submittedAt : null,
-          dedupHash: String(data.dedupHash || ''),
-          status: (data.status as EnquiryStatus) || 'new',
-        };
-      });
-      onData(items);
-    },
-    (error) => {
-      try {
-        handleFirestoreError(error, OperationType.LIST, path);
-      } catch (wrapped) {
-        onError(wrapped instanceof Error ? wrapped : new Error(String(wrapped)));
-      }
+const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
+
+function buildApiUrl(path: string): string {
+  return `${API_BASE_URL}${path}`;
+}
+
+interface BackendErrorBody {
+  message?: string;
+  code?: string;
+  existingEnquiryId?: string;
+}
+
+async function parseErrorResponse(response: Response): Promise<BackendErrorBody> {
+  try {
+    const text = await response.text();
+    if (text.trim().startsWith('{')) {
+      return JSON.parse(text) as BackendErrorBody;
     }
-  );
+  } catch {
+    // Ignore non-JSON error responses
+  }
+  return {};
+}
+
+async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const controller = new AbortController();
+  const timeoutId = globalThis.setTimeout(() => controller.abort(), 25000);
+
+  try {
+    const headers = new Headers(init.headers);
+    if (init.body && !headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json');
+    }
+
+    const response = await fetch(buildApiUrl(path), {
+      ...init,
+      headers,
+      credentials: 'include',
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      const errBody = await parseErrorResponse(response);
+      if (response.status === 409 && errBody.code === 'duplicate-enquiry') {
+        throw new DuplicateEnquiryError(
+          errBody.message ||
+            'A duplicate enquiry with identical details was already received within the last 10 minutes.',
+          errBody.existingEnquiryId
+        );
+      }
+      throw new ApiRequestError(
+        errBody.message || `Request failed with status ${response.status}`,
+        response.status,
+        errBody.code
+      );
+    }
+
+    if (response.status === 204) {
+      return undefined as T;
+    }
+
+    return (await response.json()) as T;
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new Error('request-timeout');
+    }
+    throw err;
+  } finally {
+    globalThis.clearTimeout(timeoutId);
+  }
+}
+
+export async function submitEnquiry(
+  rawInput: EnquiryInput,
+  captchaToken: string | null,
+  honeypot = ''
+): Promise<SubmitEnquiryResult> {
+  const validationError = validateEnquiryInput(rawInput);
+  if (validationError) {
+    throw new Error(validationError);
+  }
+
+  const sanitized = {
+    customerName: rawInput.customerName.trim().slice(0, ENQUIRY_CONSTRAINTS.customerName.maxLength),
+    companyName: rawInput.companyName.trim().slice(0, ENQUIRY_CONSTRAINTS.companyName.maxLength),
+    email: rawInput.email.trim().slice(0, ENQUIRY_CONSTRAINTS.email.maxLength),
+    phone: rawInput.phone.trim().slice(0, ENQUIRY_CONSTRAINTS.phone.maxLength),
+    serviceRequired: rawInput.serviceRequired.trim().slice(0, ENQUIRY_CONSTRAINTS.serviceRequired.maxLength),
+    message: rawInput.message.trim().slice(0, ENQUIRY_CONSTRAINTS.message.maxLength),
+    captchaToken,
+    hp: honeypot,
+  };
+
+  return apiFetch<SubmitEnquiryResult>('/api/v1/enquiries', {
+    method: 'POST',
+    body: JSON.stringify(sanitized),
+  });
+}
+
+export async function submitCareerApplication(
+  input: CareerApplicationInput
+): Promise<CareerApplicationRecord> {
+  return apiFetch<CareerApplicationRecord>('/api/v1/careers/applications', {
+    method: 'POST',
+    body: JSON.stringify({
+      position: input.position.trim(),
+      applicantName: input.applicantName.trim(),
+      email: input.email.trim(),
+      phone: input.phone.trim(),
+      qualificationSummary: input.qualificationSummary.trim(),
+      hp: input.hp || '',
+    }),
+  });
+}
+
+export async function loginAdmin(email: string, password: string): Promise<AuthUserProfile> {
+  return apiFetch<AuthUserProfile>('/api/v1/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: email.trim(), password }),
+  });
+}
+
+export async function getCurrentAdmin(): Promise<AuthUserProfile | null> {
+  try {
+    return await apiFetch<AuthUserProfile>('/api/v1/auth/me', { method: 'GET' });
+  } catch (err) {
+    if (err instanceof ApiRequestError && (err.status === 401 || err.status === 403)) {
+      return null;
+    }
+    throw err;
+  }
+}
+
+export async function logoutAdmin(): Promise<void> {
+  await apiFetch<void>('/api/v1/auth/logout', { method: 'POST' });
+}
+
+export async function fetchEnquiries(filters?: {
+  q?: string;
+  status?: string;
+  service?: string;
+  fromDate?: string;
+  toDate?: string;
+}): Promise<ServiceEnquiryRecord[]> {
+  const params = new URLSearchParams();
+  if (filters?.q?.trim()) params.set('q', filters.q.trim());
+  if (filters?.status && filters.status !== 'all') params.set('status', filters.status);
+  if (filters?.service && filters.service !== 'all') params.set('service', filters.service);
+  if (filters?.fromDate) params.set('fromDate', filters.fromDate);
+  if (filters?.toDate) params.set('toDate', filters.toDate);
+  const qs = params.toString();
+  return apiFetch<ServiceEnquiryRecord[]>(`/api/v1/admin/enquiries${qs ? `?${qs}` : ''}`);
+}
+
+export async function fetchEnquiryStats(): Promise<EnquiryStats> {
+  return apiFetch<EnquiryStats>('/api/v1/admin/enquiries/stats');
 }
 
 export async function updateEnquiryStatus(
   enquiryId: string,
   status: EnquiryStatus
-): Promise<void> {
-  const path = `enquiries/${enquiryId}`;
-  try {
-    await updateDoc(doc(db, 'enquiries', enquiryId), { status });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
-  }
+): Promise<ServiceEnquiryRecord> {
+  return apiFetch<ServiceEnquiryRecord>(
+    `/api/v1/admin/enquiries/${encodeURIComponent(enquiryId)}/status`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }
+  );
 }
 
-export async function deleteEnquiryRecord(
-  enquiryId: string,
-  dedupHash?: string
-): Promise<void> {
-  const path = `enquiries/${enquiryId}`;
-  try {
-    await deleteDoc(doc(db, 'enquiries', enquiryId));
-    if (dedupHash) {
-      await deleteDoc(doc(db, 'enquiryLocks', dedupHash)).catch(() => undefined);
+export async function deleteEnquiryRecord(enquiryId: string): Promise<void> {
+  await apiFetch<void>(`/api/v1/admin/enquiries/${encodeURIComponent(enquiryId)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function downloadEnquiryPdf(enquiryId: string): Promise<void> {
+  const response = await fetch(
+    buildApiUrl(`/api/v1/admin/enquiries/${encodeURIComponent(enquiryId)}/pdf`),
+    {
+      method: 'GET',
+      credentials: 'include',
     }
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, path);
+  );
+  if (!response.ok) {
+    throw new ApiRequestError('Unable to download enquiry PDF.', response.status);
   }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `Isolative-Enquiry-${enquiryId}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+export async function fetchCareerApplications(filters?: {
+  q?: string;
+  status?: string;
+}): Promise<CareerApplicationRecord[]> {
+  const params = new URLSearchParams();
+  if (filters?.q?.trim()) params.set('q', filters.q.trim());
+  if (filters?.status && filters.status !== 'all') params.set('status', filters.status);
+  const qs = params.toString();
+  return apiFetch<CareerApplicationRecord[]>(
+    `/api/v1/admin/careers/applications${qs ? `?${qs}` : ''}`
+  );
+}
+
+export async function updateCareerApplicationStatus(
+  applicationId: string,
+  status: CareerApplicationStatus
+): Promise<CareerApplicationRecord> {
+  return apiFetch<CareerApplicationRecord>(
+    `/api/v1/admin/careers/applications/${encodeURIComponent(applicationId)}/status`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }
+  );
+}
+
+export async function deleteCareerApplication(applicationId: string): Promise<void> {
+  await apiFetch<void>(
+    `/api/v1/admin/careers/applications/${encodeURIComponent(applicationId)}`,
+    {
+      method: 'DELETE',
+    }
+  );
 }
 
 export async function listAuthorizedAdmins(): Promise<AdminUserRecord[]> {
-  const path = 'admins';
-  try {
-    const snap = await getDocs(collection(db, path));
-    return snap.docs.map((d) => {
-      const data = d.data();
-      return {
-        uid: String(data.uid || d.id),
-        email: String(data.email || ''),
-        displayName: data.displayName ? String(data.displayName) : undefined,
-        addedAt: data.addedAt instanceof Timestamp ? data.addedAt : null,
-        addedBy: String(data.addedBy || ''),
-      };
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, path);
-  }
+  return apiFetch<AdminUserRecord[]>('/api/v1/admin/users');
 }
 
 export async function addAuthorizedAdmin(
-  uid: string,
   email: string,
   displayName: string,
-  addedByUid: string
-): Promise<void> {
-  const cleanUid = uid.trim();
-  const cleanEmail = email.trim().toLowerCase();
-  const cleanName = displayName.trim().slice(0, 120);
-  const path = `admins/${cleanUid}`;
-  try {
-    await setDoc(doc(db, 'admins', cleanUid), {
-      uid: cleanUid,
-      email: cleanEmail,
-      displayName: cleanName,
-      addedAt: serverTimestamp(),
-      addedBy: addedByUid,
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, path);
-  }
+  password: string,
+  role: AdminRole = 'ADMIN'
+): Promise<AdminUserRecord> {
+  return apiFetch<AdminUserRecord>('/api/v1/admin/users', {
+    method: 'POST',
+    body: JSON.stringify({
+      email: email.trim().toLowerCase(),
+      displayName: displayName.trim().slice(0, 120),
+      password,
+      role,
+    }),
+  });
 }
 
-export async function removeAuthorizedAdmin(uid: string): Promise<void> {
-  const path = `admins/${uid}`;
-  try {
-    await deleteDoc(doc(db, 'admins', uid));
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, path);
-  }
+export async function removeAuthorizedAdmin(adminId: number): Promise<void> {
+  await apiFetch<void>(`/api/v1/admin/users/${adminId}`, {
+    method: 'DELETE',
+  });
 }

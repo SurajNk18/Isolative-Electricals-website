@@ -1,15 +1,11 @@
-export interface AppsScriptEnquiryPayload {
-  enquiryId: string;
-  customerName: string;
-  companyName: string;
-  email: string;
-  phone: string;
-  serviceRequired: string;
+export type FrontendNotificationType = 'success' | 'error' | 'warning' | 'info';
+
+export interface FrontendNotificationItem {
+  id: string;
+  type: FrontendNotificationType;
+  title?: string;
   message: string;
-  submittedAt: string;
-  dedupHash: string;
-  captchaToken: string | null;
-  hp: string;
+  createdAt: number;
 }
 
 export interface NotificationDispatchResult {
@@ -18,94 +14,92 @@ export interface NotificationDispatchResult {
   errorCode?: string;
 }
 
-const DEFAULT_APPS_SCRIPT_WEBHOOK_URL =
-  'https://script.google.com/macros/s/AKfycbxUo1oHurWUPrFoYU0ayXA5SgsZKniNXFTVAPqfQS68Vhjhp-7Tf6yW0U_Xf3GJp5zsYA/exec';
 const DEFAULT_TURNSTILE_SITE_KEY = '0x4AAAAAAGUh6T0DhZKAqKS2';
-
-const APPS_SCRIPT_WEBHOOK_URL = (
-  import.meta.env?.VITE_APPS_SCRIPT_WEBHOOK_URL || DEFAULT_APPS_SCRIPT_WEBHOOK_URL
-).trim();
-const TURNSTILE_SITE_KEY = (
-  import.meta.env?.VITE_TURNSTILE_SITE_KEY || DEFAULT_TURNSTILE_SITE_KEY
-).trim();
-
-const dispatchedEnquiryIds = new Set<string>();
+const EXPLICIT_TURNSTILE_SITE_KEY = (import.meta.env?.VITE_TURNSTILE_SITE_KEY ?? '').trim();
 
 export function getTurnstileSiteKey(): string {
-  return TURNSTILE_SITE_KEY;
+  if (EXPLICIT_TURNSTILE_SITE_KEY) {
+    return EXPLICIT_TURNSTILE_SITE_KEY;
+  }
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return '';
+    }
+  }
+  return DEFAULT_TURNSTILE_SITE_KEY;
 }
 
-export function isAppsScriptNotificationEnabled(): boolean {
-  return Boolean(APPS_SCRIPT_WEBHOOK_URL);
+type NotificationListener = (items: FrontendNotificationItem[]) => void;
+
+const listeners = new Set<NotificationListener>();
+let activeNotifications: FrontendNotificationItem[] = [];
+const autoDismissTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+function emitNotifications(): void {
+  const snapshot = [...activeNotifications];
+  listeners.forEach((listener) => listener(snapshot));
 }
 
-/**
- * Dispatches confirmed enquiry details to the Google Apps Script Web App endpoint
- * after Cloud Firestore has already persisted the enquiry.
- * Uses text/plain to avoid CORS preflight while still reading Apps Script JSON results
- * after the 302 redirect. Failures never revert the confirmed Firestore record.
- */
-export async function notifyAppsScriptEnquiry(
-  payload: AppsScriptEnquiryPayload
-): Promise<NotificationDispatchResult> {
-  if (!APPS_SCRIPT_WEBHOOK_URL) {
-    return { delivered: false, errorCode: 'webhook-not-configured' };
+export function subscribeToFrontendNotifications(listener: NotificationListener): () => void {
+  listeners.add(listener);
+  listener([...activeNotifications]);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function dismissFrontendNotification(id: string): void {
+  const timer = autoDismissTimers.get(id);
+  if (timer !== undefined) {
+    globalThis.clearTimeout(timer);
+    autoDismissTimers.delete(id);
   }
-  if (dispatchedEnquiryIds.has(payload.enquiryId)) {
-    return { delivered: true, duplicate: true };
+  activeNotifications = activeNotifications.filter((item) => item.id !== id);
+  emitNotifications();
+}
+
+export function pushFrontendNotification(options: {
+  type: FrontendNotificationType;
+  title?: string;
+  message: string;
+  durationMs?: number;
+}): string {
+  const id = `notif-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const item: FrontendNotificationItem = {
+    id,
+    type: options.type,
+    title: options.title,
+    message: options.message,
+    createdAt: Date.now(),
+  };
+
+  activeNotifications = [item, ...activeNotifications].slice(0, 4);
+  emitNotifications();
+
+  const duration = options.durationMs ?? 5000;
+  if (duration > 0) {
+    const timer = globalThis.setTimeout(() => {
+      dismissFrontendNotification(id);
+    }, duration);
+    autoDismissTimers.set(id, timer);
   }
 
-  dispatchedEnquiryIds.add(payload.enquiryId);
+  return id;
+}
 
-  const controller = new AbortController();
-  const timeoutId = globalThis.setTimeout(() => controller.abort(), 25000);
+export function notifySuccess(message: string, title = 'Success'): string {
+  return pushFrontendNotification({ type: 'success', title, message });
+}
 
-  try {
-    const response = await fetch(APPS_SCRIPT_WEBHOOK_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8',
-      },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    });
+export function notifyError(message: string, title = 'Action Failed'): string {
+  return pushFrontendNotification({ type: 'error', title, message, durationMs: 6500 });
+}
 
-    const rawText = await response.text();
-    const trimmedText = rawText.trim();
-    if (trimmedText.startsWith('{')) {
-      try {
-        const data = JSON.parse(trimmedText) as {
-          ok?: boolean;
-          duplicate?: boolean;
-          error?: string;
-        };
-        if (data?.ok) {
-          return { delivered: true, duplicate: Boolean(data.duplicate) };
-        }
-        dispatchedEnquiryIds.delete(payload.enquiryId);
-        return {
-          delivered: false,
-          errorCode: data?.error || 'notification-rejected',
-        };
-      } catch {
-        // Fall through if JSON body was malformed
-      }
-    }
+export function notifyWarning(message: string, title = 'Notice'): string {
+  return pushFrontendNotification({ type: 'warning', title, message, durationMs: 6000 });
+}
 
-    if (response.ok && !trimmedText.startsWith('<')) {
-      return { delivered: true };
-    }
-
-    dispatchedEnquiryIds.delete(payload.enquiryId);
-    return {
-      delivered: false,
-      errorCode: response.ok ? 'unexpected-html-response' : `http-${response.status}`,
-    };
-  } catch (err) {
-    dispatchedEnquiryIds.delete(payload.enquiryId);
-    console.warn('Apps Script email notification dispatch failed (Firestore record saved):', err);
-    return { delivered: false, errorCode: 'network-or-timeout' };
-  } finally {
-    globalThis.clearTimeout(timeoutId);
-  }
+export function notifyInfo(message: string, title = 'Info'): string {
+  return pushFrontendNotification({ type: 'info', title, message });
 }

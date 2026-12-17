@@ -1,0 +1,426 @@
+package com.isolative.backend;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.icegreen.greenmail.configuration.GreenMailConfiguration;
+import com.icegreen.greenmail.junit5.GreenMailExtension;
+import com.icegreen.greenmail.util.ServerSetupTest;
+import com.isolative.backend.notification.EmailNotificationLog;
+import com.isolative.backend.notification.EmailNotificationLogRepository;
+import com.isolative.backend.notification.NotificationStatus;
+import com.isolative.backend.repository.CareerApplicationRepository;
+import com.isolative.backend.repository.EnquiryLockRepository;
+import com.isolative.backend.repository.ServiceEnquiryRepository;
+import jakarta.mail.BodyPart;
+import jakarta.mail.Multipart;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.servlet.http.Cookie;
+import java.io.InputStream;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+class IsolativeBackendIntegrationTest {
+
+    @RegisterExtension
+    static GreenMailExtension greenMail = new GreenMailExtension(ServerSetupTest.SMTP.port(3025))
+        .withConfiguration(GreenMailConfiguration.aConfig().withDisabledAuthentication())
+        .withPerMethodLifecycle(false);
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private ServiceEnquiryRepository enquiryRepository;
+
+    @Autowired
+    private EnquiryLockRepository enquiryLockRepository;
+
+    @Autowired
+    private EmailNotificationLogRepository notificationLogRepository;
+
+    @Autowired
+    private CareerApplicationRepository careerApplicationRepository;
+
+    @BeforeEach
+    void resetState() throws Exception {
+        greenMail.purgeEmailFromAllMailboxes();
+        notificationLogRepository.deleteAll();
+        enquiryLockRepository.deleteAll();
+        enquiryRepository.deleteAll();
+        careerApplicationRepository.deleteAll();
+    }
+
+    @Test
+    void endToEndEnquiryPersistenceSingleEmailPdfAndDuplicateLock() throws Exception {
+        Map<String, Object> payload = Map.of(
+            "customerName", "Rohan Deshmukh",
+            "companyName", "Maharashtra Grid Utility",
+            "email", "rohan.deshmukh@example.com",
+            "phone", "+91 98765 43210",
+            "serviceRequired", "Transformer Testing",
+            "message", "Need Tan Delta and SFRA diagnostics for 100 MVA 220 kV power transformer."
+        );
+
+        MvcResult createResult = mockMvc.perform(
+            post("/api/v1/enquiries")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(payload))
+        )
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.enquiryId").value(org.hamcrest.Matchers.matchesPattern("^IEPL-\\d{8}-[A-Z0-9]{6}$")))
+            .andExpect(jsonPath("$.emailNotification.delivered").value(true))
+            .andExpect(jsonPath("$.emailNotification.duplicate").value(false))
+            .andReturn();
+
+        JsonNode createdJson = objectMapper.readTree(createResult.getResponse().getContentAsString());
+        String enquiryId = createdJson.get("enquiryId").asText();
+
+        assertThat(enquiryRepository.findByEnquiryId(enquiryId)).isPresent();
+        assertThat(enquiryLockRepository.count()).isEqualTo(1);
+
+        EmailNotificationLog logEntry = notificationLogRepository.findByEnquiryId(enquiryId).orElseThrow();
+        assertThat(logEntry.getStatus()).isEqualTo(NotificationStatus.SENT);
+        assertThat(logEntry.getRecipient()).isEqualTo("hr.isolative@gmail.com");
+
+        // Verify strictly ONE email with PDF attachment
+        MimeMessage[] received = greenMail.getReceivedMessages();
+        assertThat(received).hasSize(1);
+        MimeMessage mail = received[0];
+        assertThat(mail.getSubject()).isEqualTo("New Service Enquiry – Isolative Electricals Pvt. Ltd.");
+        assertThat(mail.getReplyTo()[0].toString()).contains("rohan.deshmukh@example.com");
+
+        boolean foundPdf = false;
+        Multipart multipart = (Multipart) mail.getContent();
+        for (int i = 0; i < multipart.getCount(); i++) {
+            BodyPart part = multipart.getBodyPart(i);
+            if (part.getFileName() != null && part.getFileName().equals("Isolative-Enquiry-" + enquiryId + ".pdf")) {
+                try (InputStream is = part.getInputStream()) {
+                    byte[] bytes = is.readAllBytes();
+                    assertThat(new String(bytes, 0, 4)).isEqualTo("%PDF");
+                    foundPdf = true;
+                }
+            }
+        }
+        assertThat(foundPdf).isTrue();
+
+        // Duplicate submission within 10-min window must return 409 and send NO extra email
+        mockMvc.perform(
+            post("/api/v1/enquiries")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(payload))
+        )
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("duplicate-enquiry"))
+            .andExpect(jsonPath("$.existingEnquiryId").value(enquiryId));
+
+        assertThat(greenMail.getReceivedMessages()).hasSize(1);
+    }
+
+    @Test
+    void dirtyDozenSecurityInvariantsMustBeRejected() throws Exception {
+        // 1. Unauthenticated admin read/update/delete denied
+        mockMvc.perform(get("/api/v1/admin/enquiries")).andExpect(status().isUnauthorized());
+        mockMvc.perform(
+            patch("/api/v1/admin/enquiries/IEPL-20261217-AAAAAA/status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"quoted\"}")
+        ).andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/v1/admin/enquiries/IEPL-20261217-AAAAAA")).andExpect(status().isUnauthorized());
+
+        // 2. Ghost field / shadow write rejected (hasOnly parity)
+        mockMvc.perform(
+            post("/api/v1/enquiries")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                      "customerName": "Test User",
+                      "companyName": "Test Co",
+                      "email": "test@example.com",
+                      "phone": "+91 9876543210",
+                      "serviceRequired": "Transformer Testing",
+                      "message": "Testing extra field rejection.",
+                      "isAdminApproved": true
+                    }
+                    """)
+        ).andExpect(status().isBadRequest());
+
+        // 3. Pre-completed status injection rejected
+        mockMvc.perform(
+            post("/api/v1/enquiries")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                      "customerName": "Test User",
+                      "companyName": "Test Co",
+                      "email": "test@example.com",
+                      "phone": "+91 9876543210",
+                      "serviceRequired": "Transformer Testing",
+                      "message": "Testing status injection rejection.",
+                      "status": "quoted"
+                    }
+                    """)
+        ).andExpect(status().isBadRequest());
+
+        // 4. Timestamp forgery rejected
+        mockMvc.perform(
+            post("/api/v1/enquiries")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                      "customerName": "Test User",
+                      "companyName": "Test Co",
+                      "email": "test@example.com",
+                      "phone": "+91 9876543210",
+                      "serviceRequired": "Transformer Testing",
+                      "message": "Testing timestamp forgery rejection.",
+                      "submittedAt": "2020-01-01T00:00:00Z"
+                    }
+                    """)
+        ).andExpect(status().isBadRequest());
+
+        // 5. Oversized payload (> 3000 chars) rejected
+        String hugeMsg = "A".repeat(3005);
+        mockMvc.perform(
+            post("/api/v1/enquiries")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "customerName", "Test User",
+                    "companyName", "Test Co",
+                    "email", "oversized@example.com",
+                    "phone", "+91 9876543210",
+                    "serviceRequired", "Transformer Testing",
+                    "message", hugeMsg
+                )))
+        ).andExpect(status().isBadRequest());
+
+        // 6. Honeypot trap rejected
+        mockMvc.perform(
+            post("/api/v1/enquiries")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "customerName", "Test User",
+                    "companyName", "Test Co",
+                    "email", "bot@example.com",
+                    "phone", "+91 9876543210",
+                    "serviceRequired", "Transformer Testing",
+                    "message", "Bot submission test.",
+                    "hp", "filled-by-bot"
+                )))
+        ).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void adminAuthSearchStatusUpdatePdfDeleteAndRoleIsolation() throws Exception {
+        // Create an enquiry first
+        MvcResult createRes = mockMvc.perform(
+            post("/api/v1/enquiries")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "customerName", "Ananya Kulkarni",
+                    "companyName", "Solar Park Infra",
+                    "email", "ananya@solarpark.example",
+                    "phone", "+91 99887 76655",
+                    "serviceRequired", "Relay Testing",
+                    "message", "Need CMC 310 three-phase protection relay testing at 132 kV bay."
+                )))
+        ).andExpect(status().isCreated()).andReturn();
+        String enquiryId = objectMapper.readTree(createRes.getResponse().getContentAsString())
+            .get("enquiryId").asText();
+
+        // Wrong password rejected
+        mockMvc.perform(
+            post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"rajeshwarigauri733@gmail.com","password":"WrongPassword123"}
+                    """)
+        ).andExpect(status().isUnauthorized());
+
+        // Primary admin login
+        MvcResult loginResult = mockMvc.perform(
+            post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"rajeshwarigauri733@gmail.com","password":"TestAdminPassword#2026"}
+                    """)
+        )
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.primaryAdmin").value(true))
+            .andReturn();
+
+        Cookie adminCookie = loginResult.getResponse().getCookie("iepl_admin_token");
+        assertThat(adminCookie).isNotNull();
+
+        // Search & filter
+        mockMvc.perform(
+            get("/api/v1/admin/enquiries")
+                .cookie(adminCookie)
+                .param("q", "Solar Park")
+                .param("status", "new")
+        )
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].enquiryId").value(enquiryId));
+
+        // Attempt to tamper with customer PII alongside status -> rejected (400)
+        mockMvc.perform(
+            patch("/api/v1/admin/enquiries/" + enquiryId + "/status")
+                .cookie(adminCookie)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"quoted\",\"phone\":\"1111111111\"}")
+        ).andExpect(status().isBadRequest());
+
+        // Valid status update
+        mockMvc.perform(
+            patch("/api/v1/admin/enquiries/" + enquiryId + "/status")
+                .cookie(adminCookie)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"in-review\"}")
+        )
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("in-review"));
+
+        // Download PDF from backend
+        MvcResult pdfRes = mockMvc.perform(
+            get("/api/v1/admin/enquiries/" + enquiryId + "/pdf")
+                .cookie(adminCookie)
+        )
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+            .andReturn();
+        assertThat(new String(pdfRes.getResponse().getContentAsByteArray(), 0, 4)).isEqualTo("%PDF");
+
+        // Provision secondary ADMIN user
+        MvcResult addAdminRes = mockMvc.perform(
+            post("/api/v1/admin/users")
+                .cookie(adminCookie)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {
+                      "email": "engineer.admin@isolative.example",
+                      "displayName": "Testing Lead",
+                      "password": "EngineerPassword#2026",
+                      "role": "ADMIN"
+                    }
+                    """)
+        ).andExpect(status().isCreated()).andReturn();
+        long secondaryAdminId = objectMapper.readTree(addAdminRes.getResponse().getContentAsString())
+            .get("id").asLong();
+
+        // Secondary ADMIN login
+        MvcResult secLoginRes = mockMvc.perform(
+            post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"engineer.admin@isolative.example","password":"EngineerPassword#2026"}
+                    """)
+        )
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.primaryAdmin").value(false))
+            .andReturn();
+        Cookie secCookie = secLoginRes.getResponse().getCookie("iepl_admin_token");
+        assertThat(secCookie).isNotNull();
+
+        // Secondary ADMIN cannot access admin user management (403 Forbidden)
+        mockMvc.perform(get("/api/v1/admin/users").cookie(secCookie))
+            .andExpect(status().isForbidden());
+
+        // Secondary ADMIN can read enquiries
+        mockMvc.perform(get("/api/v1/admin/enquiries").cookie(secCookie))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1));
+
+        // Primary Admin deletes enquiry and revokes secondary admin
+        mockMvc.perform(delete("/api/v1/admin/enquiries/" + enquiryId).cookie(adminCookie))
+            .andExpect(status().isNoContent());
+        assertThat(enquiryRepository.findByEnquiryId(enquiryId)).isEmpty();
+        assertThat(enquiryLockRepository.count()).isZero();
+
+        mockMvc.perform(delete("/api/v1/admin/users/" + secondaryAdminId).cookie(adminCookie))
+            .andExpect(status().isNoContent());
+
+        // Revoked secondary admin token is rejected immediately
+        mockMvc.perform(get("/api/v1/admin/enquiries").cookie(secCookie))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void careerApplicationPersistenceAndAdminWorkflow() throws Exception {
+        MvcResult submitRes = mockMvc.perform(
+            post("/api/v1/careers/applications")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                    "position", "Sr. Testing Engineer",
+                    "applicantName", "Vikram Patil",
+                    "email", "vikram.patil@example.com",
+                    "phone", "+91 98220 11223",
+                    "qualificationSummary", "B.E. Electrical with 5 years experience in 220 kV substation testing."
+                )))
+        )
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.applicationId").value(org.hamcrest.Matchers.matchesPattern("^IEPL-APP-\\d{8}-[A-Z0-9]{6}$")))
+            .andExpect(jsonPath("$.status").value("new"))
+            .andReturn();
+
+        String applicationId = objectMapper.readTree(submitRes.getResponse().getContentAsString())
+            .get("applicationId").asText();
+
+        // Unauthenticated read denied
+        mockMvc.perform(get("/api/v1/admin/careers/applications"))
+            .andExpect(status().isUnauthorized());
+
+        MvcResult loginResult = mockMvc.perform(
+            post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"email":"rajeshwarigauri733@gmail.com","password":"TestAdminPassword#2026"}
+                    """)
+        ).andExpect(status().isOk()).andReturn();
+        Cookie adminCookie = loginResult.getResponse().getCookie("iepl_admin_token");
+
+        mockMvc.perform(get("/api/v1/admin/careers/applications").cookie(adminCookie))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].applicationId").value(applicationId));
+
+        mockMvc.perform(
+            patch("/api/v1/admin/careers/applications/" + applicationId + "/status")
+                .cookie(adminCookie)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"shortlisted\"}")
+        )
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("shortlisted"));
+
+        mockMvc.perform(
+            delete("/api/v1/admin/careers/applications/" + applicationId)
+                .cookie(adminCookie)
+        ).andExpect(status().isNoContent());
+
+        assertThat(careerApplicationRepository.findByApplicationId(applicationId)).isEmpty();
+    }
+}

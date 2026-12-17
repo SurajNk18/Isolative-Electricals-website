@@ -19,6 +19,7 @@ import { CareersPage } from './pages/CareersPage';
 import { ContactPage } from './pages/ContactPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { ToastNotificationHost } from './components/ToastNotificationHost';
 
 export default function App() {
   return (
@@ -54,6 +55,7 @@ export default function App() {
           {/* Consistent Corporate Footer across all pages */}
           <Footer />
         </div>
+        <ToastNotificationHost />
       </BrowserRouter>
     </ErrorBoundary>
   );

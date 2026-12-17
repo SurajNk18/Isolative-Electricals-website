@@ -1,0 +1,10 @@
+app:
+  turnstile:
+    enabled: ${TURNSTILE_ENABLED:false}
+  notification:
+    enabled: ${NOTIFICATION_ENABLED:true}
+
+logging:
+  level:
+    com.isolative.backend: DEBUG
+    org.springframework.security: INFO

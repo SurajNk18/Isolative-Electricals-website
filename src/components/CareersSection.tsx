@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowRight, ExternalLink, X, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, ExternalLink, X, CheckCircle2, Loader2 } from 'lucide-react';
 import { CAREER_OPENINGS, CareerOpening, SITE_CONFIG } from '../data/companyData';
+import { submitCareerApplication } from '../services/enquiryService';
+import { notifyError, notifySuccess } from '../services/notificationService';
 
 export const CareersSection: React.FC = () => {
   const [activeVacancy, setActiveVacancy] = useState<CareerOpening | null>(null);
@@ -9,7 +11,10 @@ export const CareersSection: React.FC = () => {
   const [applicantPhone, setApplicantPhone] = useState('');
   const [applicantPosition, setApplicantPosition] = useState('');
   const [applicantMessage, setApplicantMessage] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const [submittingApplication, setSubmittingApplication] = useState(false);
   const [submittedApplication, setSubmittedApplication] = useState(false);
+  const [submittedApplicationId, setSubmittedApplicationId] = useState('');
   const [formError, setFormError] = useState('');
 
   const openApplicationModal = (opening?: CareerOpening) => {
@@ -17,11 +22,19 @@ export const CareersSection: React.FC = () => {
     setActiveVacancy(target);
     setApplicantPosition(target.position);
     setSubmittedApplication(false);
+    setSubmittedApplicationId('');
     setFormError('');
   };
 
-  const handleApplicationSubmit = (e: React.FormEvent) => {
+  const handleApplicationSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingApplication) return;
+
+    if (honeypot.trim() !== '') {
+      setFormError('Unable to verify application submission. Please refresh and try again.');
+      return;
+    }
+
     if (!applicantName.trim() || !applicantEmail.trim() || !applicantPhone.trim()) {
       setFormError('Please provide your full name, email address, and phone number.');
       return;
@@ -31,8 +44,39 @@ export const CareersSection: React.FC = () => {
       setFormError('Please enter a valid email address.');
       return;
     }
+    const phoneDigits = applicantPhone.replace(/\D/g, '');
+    if (phoneDigits.length < 7) {
+      setFormError('Please enter a valid phone number.');
+      return;
+    }
+
     setFormError('');
-    setSubmittedApplication(true);
+    setSubmittingApplication(true);
+    try {
+      const saved = await submitCareerApplication({
+        position: applicantPosition,
+        applicantName,
+        email: applicantEmail,
+        phone: applicantPhone,
+        qualificationSummary: applicantMessage,
+        hp: honeypot,
+      });
+      setSubmittedApplicationId(saved.applicationId);
+      setSubmittedApplication(true);
+      notifySuccess(
+        `Application ${saved.applicationId} saved for ${saved.position}.`,
+        'Application Submitted'
+      );
+    } catch (err) {
+      const msg =
+        err instanceof Error && !err.message.toLowerCase().includes('failed to fetch')
+          ? err.message
+          : 'Unable to submit your application right now. Please try again shortly.';
+      setFormError(msg);
+      notifyError(msg, 'Application Failed');
+    } finally {
+      setSubmittingApplication(false);
+    }
   };
 
   return (
@@ -240,6 +284,11 @@ export const CareersSection: React.FC = () => {
                 <h4 className="text-lg font-bold text-slate-900 mb-1">
                   Application Details Recorded
                 </h4>
+                {submittedApplicationId && (
+                  <p className="text-xs font-mono font-bold text-[#234075] mb-2">
+                    Reference ID: {submittedApplicationId}
+                  </p>
+                )}
                 <p className="text-sm text-slate-600 mb-4">
                   Thank you, <strong>{applicantName}</strong>. Your interest for the{' '}
                   <strong>{applicantPosition}</strong> position has been registered. Please also
@@ -335,31 +384,44 @@ export const CareersSection: React.FC = () => {
                   />
                 </div>
 
-                <p className="text-xs text-slate-500">
-                  Note: To connect an external Jotform URL directly to all &ldquo;Apply Now&rdquo;
-                  buttons, update <code className="font-mono text-[#234075]">recruitmentJotformUrl</code> in{' '}
-                  <code className="font-mono text-[#234075]">src/data/companyData.ts</code>.
-                </p>
+                  <input
+                    type="text"
+                    name="iepl_career_hp"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                    tabIndex={-1}
+                    autoComplete="new-password"
+                    aria-hidden="true"
+                    className="sr-only"
+                  />
 
-                {formError && (
-                  <p className="text-xs font-medium text-red-600">{formError}</p>
-                )}
+                  <p className="text-xs text-slate-500">
+                    Note: To connect an external Jotform URL directly to all &ldquo;Apply Now&rdquo;
+                    buttons, update <code className="font-mono text-[#234075]">recruitmentJotformUrl</code> in{' '}
+                    <code className="font-mono text-[#234075]">src/data/companyData.ts</code>.
+                  </p>
 
-                <div className="flex items-center justify-end gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setActiveVacancy(null)}
-                    className="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-6 py-2.5 text-sm font-bold text-white bg-[#EA5B25] hover:bg-[#d44d1b] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    Submit Application
-                  </button>
-                </div>
+                  {formError && (
+                    <p className="text-xs font-medium text-red-600">{formError}</p>
+                  )}
+
+                  <div className="flex items-center justify-end gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setActiveVacancy(null)}
+                      className="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submittingApplication}
+                      className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-[#EA5B25] hover:bg-[#d44d1b] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      {submittingApplication && <Loader2 className="w-4 h-4 animate-spin" />}
+                      <span>{submittingApplication ? 'Submitting...' : 'Submit Application'}</span>
+                    </button>
+                  </div>
               </form>
             )}
           </div>

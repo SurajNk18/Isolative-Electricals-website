@@ -1,20 +1,58 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Isolative Electricals Website
 
-# Run and deploy your AI Studio app
+Full-stack corporate web application for **Isolative Electricals Private Limited** using:
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router (`src/`)
+- **Backend:** Java 21, Spring Boot, Spring Security (BCrypt + JWT), Spring Data JPA, Flyway, OpenPDF, JavaMail (`backend/`)
+- **Database:** MySQL 8.0 (`isolative_electricals`)
 
-This contains everything you need to run your app locally.
+---
 
-View your app in AI Studio: https://ai.studio/apps/55fd102b-72af-498e-ae52-f373e7ede053
+## Prerequisites
+- **Node.js** (v20+ / v24) & **npm**
+- **Java JDK 21**
+- **MySQL 8.0**
 
-## Run Locally
+---
 
-**Prerequisites:**  Node.js
+## 1. Run Backend (Spring Boot + MySQL)
 
+1. Configure environment variables (see `backend/.env.example`):
+   - `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`
+   - `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD` (required on first boot to seed primary admin)
+   - `JWT_SECRET` (required in `prod` profile; min 32 bytes)
+   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `NOTIFICATION_RECIPIENT_EMAIL`
+   - `TURNSTILE_ENABLED`, `TURNSTILE_SECRET_KEY` (optional in `dev` profile)
+
+2. Run backend tests:
+   ```powershell
+   cd backend
+   .\mvnw.cmd test
+   ```
+
+3. Start the Spring Boot server (port `8080`):
+   ```powershell
+   cd backend
+   .\mvnw.cmd spring-boot:run
+   ```
+
+---
+
+## 2. Run Frontend (React + Vite)
 
 1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+   ```powershell
+   npm install
+   ```
+
+2. Configure `.env.local` from `.env.example` if needed (Vite automatically proxies `/api/*` to `http://localhost:8080` in local dev).
+
+3. Run the development server (port `3000`):
+   ```powershell
+   npm run dev
+   ```
+
+4. Build and type-check:
+   ```powershell
+   npm run lint
+   npm run build
+   ```

@@ -1,22 +1,23 @@
-# Security Specification — Isolative Electricals Service Enquiry System
 
-## 1. Data Invariants
-1. **PII Isolation**: Customer enquiries (`/enquiries/{enquiryId}`) contain PII (`customerName`, `email`, `phone`, `companyName`, `message`). Public visitors may ONLY `create` new enquiries; `get`, `list`, `update`, and `delete` are strictly restricted to verified Admins (`isAdmin()`).
-2. **Atomic Deduplication**: Every enquiry `create` MUST be accompanied in the same write batch by a fresh `/enquiryLocks/{dedupHash}` document whose `enquiryId` matches the new enquiry (`getAfter()` cross-check in both directions). Reusing an existing lock or updating a lock is forbidden.
-3. **Immutable Customer Fields**: After creation, customer-supplied fields (`enquiryId`, `customerName`, `companyName`, `email`, `phone`, `serviceRequired`, `message`, `submittedAt`, `dedupHash`) can NEVER be altered, even by admins. Admins may only update `status` (`new` | `in-review` | `quoted` | `closed`).
-4. **Authoritative Server Timestamps**: `submittedAt` on `/enquiries`, `createdAt` on `/enquiryLocks`, and `addedAt` on `/admins` MUST equal `request.time`.
-5. **Email Verification Enforcement**: Admin checks mandate `request.auth.token.email_verified == true`. Unverified tokens matching the admin email are rejected.
+# Security Specification — Isolative Electricals Service Enquiry System (Spring Boot + MySQL)
 
-## 2. The "Dirty Dozen" Adversarial Payloads (Must All Return PERMISSION_DENIED)
-1. **Unauthenticated List Scrape**: Unauthenticated `list` on `/enquiries` -> Denied.
-2. **Non-Admin Signed-In Read**: Authenticated non-admin `get` or `list` on `/enquiries` -> Denied.
-3. **Unverified Admin Email Spoof**: Signed-in user with `email: "rajeshwarigauri733@gmail.com"` and `email_verified: false` attempting `list` on `/enquiries` -> Denied.
-4. **Ghost Field / Shadow Write**: Public `create` on `/enquiries/IEPL-20261125-AAAAAA` including extra field `isAdminApproved: true` -> Denied (`hasOnly` guard).
-5. **Pre-Completed Status Injection**: Public `create` on `/enquiries` with `status: "quoted"` instead of `"new"` -> Denied.
-6. **Client Timestamp Forgery**: Public `create` on `/enquiries` with `submittedAt` backdated to `2020-01-01` (`!= request.time`) -> Denied.
-7. **Orphaned Enquiry Without Lock**: Public `create` on `/enquiries/IEPL-20261125-BBBBBB` without creating `/enquiryLocks/{dedupHash}` in the same batch -> Denied (`getAfter` fails).
-8. **Lock Reuse / Duplicate Bypass**: Public `create` on `/enquiries/IEPL-20261125-CCCCCC` pointing `dedupHash` to an already-existing `/enquiryLocks/{existingHash}` -> Denied (`getAfter` sees old `enquiryId != 'IEPL-20261125-CCCCCC'`).
-9. **ID Poisoning**: Public `create` on `/enquiries/invalid$id..slash` or 200-char ID -> Denied (`isValidId` guard).
-10. **Denial-of-Wallet Oversized Payload**: Public `create` on `/enquiries` with `message` > 3000 chars -> Denied.
-11. **Customer Data Tampering by Admin**: Admin `update` on `/enquiries/{id}` modifying `phone` or `email` alongside `status` -> Denied (`affectedKeys().hasOnly(['status'])` and immutability checks).
-12. **Self-Admin Privilege Escalation**: Signed-in non-admin user attempting `create` on `/admins/{theirUid}` -> Denied (`isBootstrappedAdmin()` required).
+## 1. Data & Access Invariants
+1. **PII Isolation**: Customer enquiries (`service_enquiries`) and career applications (`career_applications`) contain PII (`customer_name`, `email`, `phone`, `company_name`, `message`). Public visitors may ONLY `POST` new submissions; all read, search, update, PDF export, and delete endpoints under `/api/v1/admin/**` require authenticated `ROLE_ADMIN` or `ROLE_PRIMARY_ADMIN` via Spring Security (`HttpOnly` JWT cookie or `Authorization: Bearer`).
+2. **Atomic Deduplication**: Every enquiry submission computes a server-side SHA-256 `dedup_hash` over canonical payload fields and a 10-minute time bucket, inserting both `service_enquiries` and `enquiry_locks` inside one `@Transactional` boundary. Duplicate submissions return `409 Conflict`.
+3. **Immutable Customer Fields**: Customer-supplied columns on `ServiceEnquiry` and `CareerApplication` are marked `updatable = false` at JPA level and `PATCH /api/v1/admin/enquiries/{enquiryId}/status` accepts only `{ "status": ... }` with `spring.jackson.deserialization.fail-on-unknown-properties=true`.
+4. **Authoritative Server IDs, Timestamps & Initial Status**: `enquiryId` (`IEPL-YYYYMMDD-XXXXXX`), `applicationId` (`IEPL-APP-YYYYMMDD-XXXXXX`), `submittedAt`, and initial `status` (`NEW`) are always generated server-side.
+5. **Single Authoritative Notification Pipeline**: Only the Spring Boot backend notification module (`EmailNotificationService`) sends HR emails with PDF attachments, guarded by unique `enquiry_id` and `dedup_hash` constraints in `email_notification_logs`.
+6. **Admin Provisioning Isolation**: `/api/v1/admin/users/**` is strictly restricted to `ROLE_PRIMARY_ADMIN`. Passwords are hashed with BCrypt (`strength = 12`).
+
+## 2. Adversarial Security Verification (Verified in `IsolativeBackendIntegrationTest`)
+1. Unauthenticated `GET`, `PATCH`, `DELETE` on `/api/v1/admin/**` -> `401 Unauthorized`.
+2. Non-primary `ROLE_ADMIN` calling `/api/v1/admin/users/**` -> `403 Forbidden`.
+3. Invalid admin password on `/api/v1/auth/login` -> `401 Unauthorized`.
+4. Ghost/extra JSON properties (`isAdminApproved: true`) -> `400 Bad Request`.
+5. Pre-completed `status` injection on `POST /api/v1/enquiries` -> `400 Bad Request`.
+6. Client `submittedAt` forgery on `POST /api/v1/enquiries` -> `400 Bad Request`.
+7. Duplicate submission within 10-minute window -> `409 Conflict` (zero duplicate emails).
+8. Oversized message (`> 3000` chars) -> `400 Bad Request`.
+9. Honeypot (`hp`) populated -> `400 Bad Request`.
+10. Admin PII tampering alongside status `PATCH` -> `400 Bad Request`.
+11. Revoked admin token reuse -> immediately denied (`401 Unauthorized`).

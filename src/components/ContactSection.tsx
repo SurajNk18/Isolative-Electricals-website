@@ -16,13 +16,15 @@ import {
 import { SITE_CONFIG, SERVICES_LIST } from '../data/companyData';
 import {
   DuplicateEnquiryError,
-  submitEnquiryToFirestore,
+  submitEnquiry,
   validateEnquiryInput,
   type SubmitEnquiryResult,
 } from '../services/enquiryService';
 import {
   getTurnstileSiteKey,
-  notifyAppsScriptEnquiry,
+  notifyError,
+  notifySuccess,
+  notifyWarning,
   type NotificationDispatchResult,
 } from '../services/notificationService';
 import { TurnstileWidget } from './TurnstileWidget';
@@ -152,39 +154,46 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
     setSubmissionStep('saving');
 
     try {
-      const result = await submitEnquiryToFirestore(payload);
-      setSubmissionStep('notifying');
-      const notifyOutcome = await notifyAppsScriptEnquiry({
-        enquiryId: result.enquiryId,
-        customerName: name.trim(),
-        companyName: company.trim(),
-        email: email.trim(),
-        phone: phone.trim(),
-        serviceRequired: serviceRequired.trim(),
-        message: message.trim(),
-        submittedAt: result.submittedAtDisplay,
-        dedupHash: result.dedupHash,
-        captchaToken: activeCaptchaToken,
-        hp: honeypot,
-      });
+      const result = await submitEnquiry(payload, activeCaptchaToken, honeypot);
+      const notifyOutcome: NotificationDispatchResult = result.emailNotification ?? {
+        delivered: false,
+        errorCode: 'unknown',
+      };
       setEmailStatus(notifyOutcome);
       setSubmissionResult(result);
       setSubmitted(true);
+      if (notifyOutcome.delivered) {
+        notifySuccess(
+          `Enquiry ${result.enquiryId} saved and sent to HR.`,
+          'Enquiry Submitted'
+        );
+      } else {
+        notifyWarning(
+          `Enquiry ${result.enquiryId} saved in database (email alert pending).`,
+          'Enquiry Saved'
+        );
+      }
     } catch (error) {
       console.error('Service enquiry submission error:', error);
       if (error instanceof DuplicateEnquiryError) {
         setIsDuplicateWarning(true);
         setErrorMsg(error.message);
+        notifyWarning(error.message, 'Duplicate Enquiry');
       } else {
-        const msg = error instanceof Error ? error.message.toLowerCase() : '';
-        if (msg.includes('timeout')) {
-          setErrorMsg(
-            'Saving your enquiry timed out due to a slow network connection. Please check your internet connection and tap Submit Enquiry again.'
-          );
+        const msg = error instanceof Error ? error.message : '';
+        const lower = msg.toLowerCase();
+        if (lower.includes('timeout')) {
+          const timeoutMsg =
+            'Saving your enquiry timed out due to a slow network connection. Please check your internet connection and tap Submit Enquiry again.';
+          setErrorMsg(timeoutMsg);
+          notifyError(timeoutMsg, 'Submission Timed Out');
         } else {
-          setErrorMsg(
-            'Unable to save your enquiry right now. Please check your internet connection and try again, or contact us directly by phone or email.'
-          );
+          const fallbackMsg =
+            msg && !lower.includes('failed to fetch')
+              ? msg
+              : 'Unable to save your enquiry right now. Please check your internet connection and try again, or contact us directly by phone or email.';
+          setErrorMsg(fallbackMsg);
+          notifyError(fallbackMsg, 'Submission Failed');
         }
       }
     } finally {
