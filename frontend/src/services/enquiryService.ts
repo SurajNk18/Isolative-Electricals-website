@@ -1,8 +1,8 @@
+import { apiFetch, ApiRequestError, fetchPdf } from './apiClient.ts';
+
 import type { NotificationDispatchResult } from '../notifications/notificationService';
 
 export type EnquiryStatus = 'new' | 'in-review' | 'quoted' | 'closed';
-export type CareerApplicationStatus = 'new' | 'reviewed' | 'shortlisted' | 'rejected';
-export type AdminRole = 'PRIMARY_ADMIN' | 'ADMIN';
 
 export interface EnquiryInput {
   customerName: string;
@@ -33,44 +33,6 @@ export interface EnquiryStats {
   inReviewCount: number;
   quotedCount: number;
   closedCount: number;
-}
-
-export interface AuthUserProfile {
-  id: number;
-  email: string;
-  displayName: string;
-  role: AdminRole;
-  primaryAdmin: boolean;
-}
-
-export interface AdminUserRecord {
-  id: number;
-  email: string;
-  displayName?: string;
-  role: AdminRole;
-  enabled: boolean;
-  addedByEmail?: string;
-  createdAt: string | null;
-}
-
-export interface CareerApplicationInput {
-  position: string;
-  applicantName: string;
-  email: string;
-  phone: string;
-  qualificationSummary: string;
-  hp?: string;
-}
-
-export interface CareerApplicationRecord {
-  applicationId: string;
-  position: string;
-  applicantName: string;
-  email: string;
-  phone: string;
-  qualificationSummary: string;
-  status: CareerApplicationStatus;
-  submittedAt: string | null;
 }
 
 /**
@@ -154,89 +116,6 @@ export class DuplicateEnquiryError extends Error {
   }
 }
 
-export class ApiRequestError extends Error {
-  status: number;
-  code?: string;
-  constructor(message: string, status: number, code?: string) {
-    super(message);
-    this.name = 'ApiRequestError';
-    this.status = status;
-    this.code = code;
-  }
-}
-
-const API_BASE_URL = (import.meta.env?.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
-
-function buildApiUrl(path: string): string {
-  return `${API_BASE_URL}${path}`;
-}
-
-interface BackendErrorBody {
-  message?: string;
-  code?: string;
-  existingEnquiryId?: string;
-}
-
-async function parseErrorResponse(response: Response): Promise<BackendErrorBody> {
-  try {
-    const text = await response.text();
-    if (text.trim().startsWith('{')) {
-      return JSON.parse(text) as BackendErrorBody;
-    }
-  } catch {
-    // Ignore non-JSON error responses
-  }
-  return {};
-}
-
-async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const controller = new AbortController();
-  const timeoutId = globalThis.setTimeout(() => controller.abort(), 25000);
-
-  try {
-    const headers = new Headers(init.headers);
-    if (init.body && !headers.has('Content-Type')) {
-      headers.set('Content-Type', 'application/json');
-    }
-
-    const response = await fetch(buildApiUrl(path), {
-      ...init,
-      headers,
-      credentials: 'include',
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      const errBody = await parseErrorResponse(response);
-      if (response.status === 409 && errBody.code === 'duplicate-enquiry') {
-        throw new DuplicateEnquiryError(
-          errBody.message ||
-            'A duplicate enquiry with identical details was already received within the last 10 minutes.',
-          errBody.existingEnquiryId
-        );
-      }
-      throw new ApiRequestError(
-        errBody.message || `Request failed with status ${response.status}`,
-        response.status,
-        errBody.code
-      );
-    }
-
-    if (response.status === 204) {
-      return undefined as T;
-    }
-
-    return (await response.json()) as T;
-  } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') {
-      throw new Error('request-timeout');
-    }
-    throw err;
-  } finally {
-    globalThis.clearTimeout(timeoutId);
-  }
-}
-
 export async function submitEnquiry(
   rawInput: EnquiryInput,
   captchaToken: string | null,
@@ -258,48 +137,17 @@ export async function submitEnquiry(
     hp: honeypot,
   };
 
-  return apiFetch<SubmitEnquiryResult>('/api/v1/enquiries', {
-    method: 'POST',
-    body: JSON.stringify(sanitized),
-  });
-}
-
-export async function submitCareerApplication(
-  input: CareerApplicationInput
-): Promise<CareerApplicationRecord> {
-  return apiFetch<CareerApplicationRecord>('/api/v1/careers/applications', {
-    method: 'POST',
-    body: JSON.stringify({
-      position: input.position.trim(),
-      applicantName: input.applicantName.trim(),
-      email: input.email.trim(),
-      phone: input.phone.trim(),
-      qualificationSummary: input.qualificationSummary.trim(),
-      hp: input.hp || '',
-    }),
-  });
-}
-
-export async function loginAdmin(email: string, password: string): Promise<AuthUserProfile> {
-  return apiFetch<AuthUserProfile>('/api/v1/auth/login', {
-    method: 'POST',
-    body: JSON.stringify({ email: email.trim(), password }),
-  });
-}
-
-export async function getCurrentAdmin(): Promise<AuthUserProfile | null> {
   try {
-    return await apiFetch<AuthUserProfile>('/api/v1/auth/me', { method: 'GET' });
-  } catch (err) {
-    if (err instanceof ApiRequestError && (err.status === 401 || err.status === 403)) {
-      return null;
+    return await apiFetch<SubmitEnquiryResult>('/api/v1/enquiries', {
+      method: 'POST',
+      body: JSON.stringify(sanitized),
+    });
+  } catch (error) {
+    if (error instanceof ApiRequestError && error.status === 409 && error.code === 'duplicate-enquiry') {
+      throw new DuplicateEnquiryError(error.message, error.details?.existingEnquiryId);
     }
-    throw err;
+    throw error;
   }
-}
-
-export async function logoutAdmin(): Promise<void> {
-  await apiFetch<void>('/api/v1/auth/logout', { method: 'POST' });
 }
 
 export async function fetchEnquiries(filters?: {
@@ -343,17 +191,7 @@ export async function deleteEnquiryRecord(enquiryId: string): Promise<void> {
 }
 
 export async function downloadEnquiryPdf(enquiryId: string): Promise<void> {
-  const response = await fetch(
-    buildApiUrl(`/api/v1/admin/enquiries/${encodeURIComponent(enquiryId)}/pdf`),
-    {
-      method: 'GET',
-      credentials: 'include',
-    }
-  );
-  if (!response.ok) {
-    throw new ApiRequestError('Unable to download enquiry PDF.', response.status);
-  }
-  const blob = await response.blob();
+  const blob = await fetchPdf(`/api/v1/admin/enquiries/${encodeURIComponent(enquiryId)}/pdf`);
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -362,66 +200,4 @@ export async function downloadEnquiryPdf(enquiryId: string): Promise<void> {
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
-}
-
-export async function fetchCareerApplications(filters?: {
-  q?: string;
-  status?: string;
-}): Promise<CareerApplicationRecord[]> {
-  const params = new URLSearchParams();
-  if (filters?.q?.trim()) params.set('q', filters.q.trim());
-  if (filters?.status && filters.status !== 'all') params.set('status', filters.status);
-  const qs = params.toString();
-  return apiFetch<CareerApplicationRecord[]>(
-    `/api/v1/admin/careers/applications${qs ? `?${qs}` : ''}`
-  );
-}
-
-export async function updateCareerApplicationStatus(
-  applicationId: string,
-  status: CareerApplicationStatus
-): Promise<CareerApplicationRecord> {
-  return apiFetch<CareerApplicationRecord>(
-    `/api/v1/admin/careers/applications/${encodeURIComponent(applicationId)}/status`,
-    {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
-    }
-  );
-}
-
-export async function deleteCareerApplication(applicationId: string): Promise<void> {
-  await apiFetch<void>(
-    `/api/v1/admin/careers/applications/${encodeURIComponent(applicationId)}`,
-    {
-      method: 'DELETE',
-    }
-  );
-}
-
-export async function listAuthorizedAdmins(): Promise<AdminUserRecord[]> {
-  return apiFetch<AdminUserRecord[]>('/api/v1/admin/users');
-}
-
-export async function addAuthorizedAdmin(
-  email: string,
-  displayName: string,
-  password: string,
-  role: AdminRole = 'ADMIN'
-): Promise<AdminUserRecord> {
-  return apiFetch<AdminUserRecord>('/api/v1/admin/users', {
-    method: 'POST',
-    body: JSON.stringify({
-      email: email.trim().toLowerCase(),
-      displayName: displayName.trim().slice(0, 120),
-      password,
-      role,
-    }),
-  });
-}
-
-export async function removeAuthorizedAdmin(adminId: number): Promise<void> {
-  await apiFetch<void>(`/api/v1/admin/users/${adminId}`, {
-    method: 'DELETE',
-  });
 }

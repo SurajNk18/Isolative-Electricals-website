@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, ExternalLink, X, CheckCircle2, Loader2 } from 'lucide-react';
 import { CAREER_OPENINGS, CareerOpening, SITE_CONFIG } from '../data/companyData';
-import { submitCareerApplication } from '../services/enquiryService';
+import { submitCareerApplication } from '../services/careerService';
 import { notifyError, notifySuccess } from '../notifications/notificationService';
 
 export const CareersSection: React.FC = () => {

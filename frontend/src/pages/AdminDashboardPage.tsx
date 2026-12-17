@@ -24,23 +24,29 @@ import {
 } from 'lucide-react';
 import {
   addAuthorizedAdmin,
-  deleteCareerApplication,
-  deleteEnquiryRecord,
-  downloadEnquiryPdf,
-  fetchCareerApplications,
-  fetchEnquiries,
-  getCurrentAdmin,
   listAuthorizedAdmins,
+  removeAuthorizedAdmin,
+  type AdminUserRecord,
+} from '../services/adminService';
+import {
+  getCurrentAdmin,
   loginAdmin,
   logoutAdmin,
-  removeAuthorizedAdmin,
-  updateCareerApplicationStatus,
-  updateEnquiryStatus,
   type AdminRole,
-  type AdminUserRecord,
   type AuthUserProfile,
+} from '../services/authService';
+import {
+  deleteCareerApplication,
+  fetchCareerApplications,
+  updateCareerApplicationStatus,
   type CareerApplicationRecord,
   type CareerApplicationStatus,
+} from '../services/careerService';
+import {
+  deleteEnquiryRecord,
+  downloadEnquiryPdf,
+  fetchEnquiries,
+  updateEnquiryStatus,
   type EnquiryStatus,
   type ServiceEnquiryRecord,
 } from '../services/enquiryService';
