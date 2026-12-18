@@ -1,3 +1,5 @@
+import { WorkPanel } from '../components/WorkPanel';
+import { customerKey, fetchActivity, money, summary, type Activity } from '../services/work';
 import { Modal } from '../components/Modal';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -188,6 +190,9 @@ function Dashboard({ reset }: { reset: () => void }) {
 
   const [activeTab, setActiveTab] = useState<'enquiries' | 'careers'>('enquiries');
 
+  const [activity, setActivity] = useState<Activity[]>([]);
+  const [customer, setCustomer] = useState('');
+  const [stageFilter, setStageFilter] = useState('');
   const [enquiries, setEnquiries] = useState<ServiceEnquiryRecord[]>([]);
   const [loadingEnquiries, setLoadingEnquiries] = useState(false);
   const [dataError, setDataError] = useState('');
@@ -259,7 +264,8 @@ function Dashboard({ reset }: { reset: () => void }) {
     setLoadingEnquiries(true);
     setDataError('');
     try {
-      const records = await fetchEnquiries();
+      const [records, history] = await Promise.all([fetchEnquiries(), fetchActivity()]);
+      setActivity(history);
       setEnquiries(records);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Unable to load enquiries.';
@@ -395,8 +401,36 @@ function Dashboard({ reset }: { reset: () => void }) {
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [enquiries]);
 
+  const history = useMemo(() => {
+    const groups = new Map<string, Activity[]>();
+    for (const event of activity) {
+      const list = groups.get(event.enquiryId) ?? [];
+      list.push(event);
+      groups.set(event.enquiryId, list);
+    }
+    return groups;
+  }, [activity]);
+
+  const customers = useMemo(() => {
+    const groups = new Map<string, ServiceEnquiryRecord[]>();
+    for (const item of enquiries) {
+      const key = customerKey(item);
+      const list = groups.get(key) ?? [];
+      list.push(item);
+      groups.set(key, list);
+    }
+    return groups;
+  }, [enquiries]);
+
+  const jobs = [...history.values()].map(summary);
+  const selectedHistory = selectedEnquiry ? history.get(selectedEnquiry.enquiryId) ?? [] : [];
   const filteredEnquiries = useMemo(() => {
     return enquiries.filter((item) => {
+      if (customer && customerKey(item) !== customer) return false;
+      const job = summary(history.get(item.enquiryId) ?? []);
+      if (stageFilter === 'Overdue invoices') {
+        if (!job.invoice?.date || job.invoice.date >= today || !job.balance) return false;
+      } else if (stageFilter && job.stage !== stageFilter) return false;
       if (dueOnly && (!item.followUpOn || item.followUpOn > today || item.status === 'closed')) return false;
       if (statusFilter !== 'all' && item.status !== statusFilter) return false;
       if (serviceFilter !== 'all' && item.serviceRequired !== serviceFilter) return false;
@@ -422,7 +456,7 @@ function Dashboard({ reset }: { reset: () => void }) {
         item.message.toLowerCase().includes(q)
       );
     });
-  }, [enquiries, dueOnly, today, statusFilter, serviceFilter, fromDate, toDate, searchQuery]);
+  }, [enquiries, customer, history, stageFilter, dueOnly, today, statusFilter, serviceFilter, fromDate, toDate, searchQuery]);
 
   const filteredApplications = useMemo(() => {
     return applications.filter((app) => {
@@ -651,6 +685,8 @@ function Dashboard({ reset }: { reset: () => void }) {
   };
 
   const clearAllFilters = () => {
+    setCustomer('');
+    setStageFilter('');
     setDueOnly(false);
     setSearchQuery('');
     setStatusFilter('all');
@@ -659,7 +695,7 @@ function Dashboard({ reset }: { reset: () => void }) {
     setToDate('');
   };
 
-  const hasActiveFilters = dueOnly ||
+  const hasActiveFilters = Boolean(customer || stageFilter) || dueOnly ||
     Boolean(searchQuery.trim()) ||
     statusFilter !== 'all' ||
     serviceFilter !== 'all' ||
@@ -1021,6 +1057,16 @@ function Dashboard({ reset }: { reset: () => void }) {
               </div>
             </div>
 
+            <section aria-label="Service accounts" className="bg-[#122747] text-white rounded-xl p-5 space-y-4">
+              <h2 className="font-bold">Service accounts · All enquiries</h2>
+              <dl className="grid grid-cols-2 lg:grid-cols-5 gap-4 text-sm">
+                <div><dt>Customers</dt><dd className="font-bold">{customers.size}</dd></div>
+                <div><dt>Scheduled visits</dt><dd className="font-bold">{jobs.filter(j => j.stage === 'Scheduled').length}</dd></div>
+                <div><dt>Invoiced</dt><dd className="font-bold break-all">{money(jobs.reduce((n,j) => n + (j.invoice ? j.total : 0),0))}</dd></div>
+                <div><dt>Collected</dt><dd className="font-bold break-all">{money(jobs.reduce((n,j) => n + j.paid,0))}</dd></div>
+                <div><dt>Outstanding</dt><dd className="font-bold break-all">{money(jobs.reduce((n,j) => n + j.balance,0))}</dd></div>
+              </dl>
+            </section>
             {/* Search & Multi-Faceted Filter Bar */}
             <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
               <div className="flex items-center justify-between gap-2">
@@ -1039,6 +1085,25 @@ function Dashboard({ reset }: { reset: () => void }) {
                 )}
               </div>
 
+              <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                <label>Customer history
+                  <select value={customer} onChange={e => setCustomer(e.target.value)}
+                    className="block border rounded-lg w-full p-2 mt-1">
+                    <option value="">All customers</option>
+                    {[...customers].map(([key,rows]) => <option key={key} value={key}>
+                      {rows[0].customerName} · {rows[0].email} · {rows[0].phone} ({rows.length})
+                    </option>)}
+                  </select>
+                </label>
+                <label>Service stage
+                  <select value={stageFilter} onChange={e => setStageFilter(e.target.value)}
+                    className="block border rounded-lg w-full p-2 mt-1">
+                    <option value="">All stages</option>
+                    {[...new Set(jobs.map(j => j.stage)), 'Overdue invoices'].map(stage =>
+                      <option key={stage}>{stage}</option>)}
+                  </select>
+                </label>
+              </div>
               <label className="flex gap-2 items-center text-sm font-semibold text-slate-800">
                 <input type="checkbox" checked={dueOnly} onChange={e => setDueOnly(e.target.checked)} />
                 Follow-ups due today or overdue (India time)
@@ -1148,6 +1213,13 @@ function Dashboard({ reset }: { reset: () => void }) {
                               <span className="inline-block font-mono text-xs font-bold text-[#234075] bg-slate-100 border border-slate-200 px-2.5 py-1 rounded">
                                 {item.enquiryId}
                               </span>
+                              {history.has(item.enquiryId) && (() => {
+                                const job = summary(history.get(item.enquiryId)!);
+                                return <p className="text-xs font-semibold text-[#234075]">{job.stage}
+                                  {job.stage === 'Scheduled' && <span className="block">{job.visit?.date} · {job.visit?.engineer}</span>}
+                                  {job.balance > 0 && <span className="block">{money(job.balance)} due {job.invoice?.date}</span>}
+                                </p>;
+                              })()}
                               {item.followUpOn && (
                                 <span className="block text-xs font-semibold text-slate-800">
                                   {item.followUpOn < today ? 'Overdue' : item.followUpOn === today ? 'Due today' : 'Follow up'} · {item.followUpOn}
@@ -1196,7 +1268,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                               <select
                                 aria-label={`Status for ${item.enquiryId}`}
                                 value={item.status}
-                                disabled={updatingId === item.enquiryId}
+                                disabled={history.has(item.enquiryId) || updatingId === item.enquiryId}
                                 onChange={(e) =>
                                   handleStatusChange(item.enquiryId, e.target.value as EnquiryStatus)
                                 }
@@ -1241,6 +1313,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                                 ) : (
                                   <button
                                     type="button"
+                                    disabled={history.has(item.enquiryId)}
                                     onClick={() => setConfirmDeleteId(item.enquiryId)}
                                     className="p-1.5 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                                     title="Delete enquiry"
@@ -1546,6 +1619,14 @@ function Dashboard({ reset }: { reset: () => void }) {
                 </div>
               </div>
 
+              <WorkPanel key={selectedEnquiry.enquiryId + '-' + selectedHistory.length}
+                item={selectedEnquiry} events={selectedHistory} primary={isPrimaryAdmin} today={today}
+                refresh={async () => {
+                  const [rows, updates] = await Promise.all([fetchEnquiries(), fetchActivity()]);
+                  setActivity(updates);
+                  setEnquiries(rows);
+                  setSelectedEnquiry(prev => rows.find(row => row.enquiryId === prev?.enquiryId) ?? null);
+                }} />
               <form key={selectedEnquiry.followUpRevision} onSubmit={e => handleFollowUp(e, selectedEnquiry)}
                 className="space-y-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-800">
                 <label className="block font-semibold">Internal note (admins only)
@@ -1572,7 +1653,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                   <span className="text-xs font-semibold text-slate-500">Status:</span>
                   <select
                     aria-label="Enquiry status" value={selectedEnquiry.status}
-                    disabled={updatingId === selectedEnquiry.enquiryId}
+                    disabled={selectedHistory.length > 0 || updatingId === selectedEnquiry.enquiryId}
                     onChange={(e) =>
                       handleStatusChange(
                         selectedEnquiry.enquiryId,

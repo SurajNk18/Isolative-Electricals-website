@@ -11,3 +11,6 @@ backend/target/
 backend/.mvn/wrapper/maven-wrapper.jar
 
 .aistudio/
+*.sql.partial
+*.sql.sha256
+isolative_electricals-*.sql

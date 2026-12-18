@@ -46,6 +46,7 @@ async function request<T>(
 
   try {
     const headers = new Headers(init.headers);
+    if (init.method && init.method !== 'GET') headers.set('X-Requested-With', 'XMLHttpRequest');
     if (init.body && !headers.has('Content-Type')) {
       headers.set('Content-Type', 'application/json');
     }

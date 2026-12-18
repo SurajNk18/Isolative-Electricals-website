@@ -11,6 +11,7 @@ function stub(t, reply) {
   const calls = [];
   t.mock.method(globalThis, 'fetch', async (url, init) => {
     assert.equal(init.credentials, 'include');
+    if (init.method && init.method !== 'GET') assert.equal(init.headers.get('X-Requested-With'), 'XMLHttpRequest');
     assert.ok(init.signal instanceof AbortSignal);
     if (init.body) assert.equal(init.headers.get('Content-Type'), 'application/json');
     calls.push([init.method || 'GET', url, init.body && JSON.parse(init.body)]);

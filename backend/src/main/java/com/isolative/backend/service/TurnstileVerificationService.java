@@ -76,8 +76,8 @@ public class TurnstileVerificationService {
         }
 
         List<String> allowedHosts = cfg.getAllowedHostnames();
-        if (allowedHosts != null && !allowedHosts.isEmpty() && response.hostname() != null) {
-            String host = response.hostname().trim().toLowerCase(Locale.ROOT);
+        if (allowedHosts != null && !allowedHosts.isEmpty()) {
+            String host = response.hostname() == null ? "" : response.hostname().trim().toLowerCase(Locale.ROOT);
             boolean permitted = allowedHosts.stream()
                 .filter(h -> h != null && !h.isBlank())
                 .map(h -> h.trim().toLowerCase(Locale.ROOT))

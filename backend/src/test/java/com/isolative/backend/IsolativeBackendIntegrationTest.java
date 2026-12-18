@@ -37,7 +37,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-@SpringBootTest
+@SpringBootTest(properties = "WORKFLOW_ALERT_EMAIL=operations@example.org")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class IsolativeBackendIntegrationTest {
@@ -65,9 +65,13 @@ class IsolativeBackendIntegrationTest {
     @Autowired
     private CareerApplicationRepository careerApplicationRepository;
 
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
     @BeforeEach
     void resetState() throws Exception {
         greenMail.purgeEmailFromAllMailboxes();
+        jdbc.update("DELETE FROM service_activity");
         notificationLogRepository.deleteAll();
         enquiryLockRepository.deleteAll();
         enquiryRepository.deleteAll();
@@ -450,5 +454,53 @@ class IsolativeBackendIntegrationTest {
         ).andExpect(status().isNoContent());
 
         assertThat(careerApplicationRepository.findByApplicationId(applicationId)).isEmpty();
+    }
+
+    private org.springframework.test.web.servlet.ResultActions work(String role, String action, int revision,
+            String detail, String fields) throws Exception {
+        return mockMvc.perform(post("/api/v1/admin/work/IEPL-20260101-ABC123")
+            .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                .user("operator@example.org").roles(role))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {"action":"%s","revision":%d,"detail":"%s"%s}
+                """.formatted(action, revision, detail, fields)));
+    }
+
+    @Test
+    void workLifecycle() throws Exception {
+        String admin = "ADMIN";
+        String owner = "PRIMARY_ADMIN";
+        String date = ",\"date\":\"" + java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")) + "\"";
+        String quote = date + ",\"amount\":1200.50";
+        var enquiry = new com.isolative.backend.entity.ServiceEnquiry();
+        enquiry.setEnquiryId("IEPL-20260101-ABC123");
+        enquiry.setCustomerName("Test customer");
+        enquiry.setCompanyName("Plant");
+        enquiry.setEmail("plant@example.org");
+        enquiry.setPhone("1234567890");
+        enquiry.setServiceRequired("Testing");
+        enquiry.setMessage("Please call back");
+        enquiry.setDedupHash("a".repeat(64));
+        enquiryRepository.saveAndFlush(enquiry);
+        mockMvc.perform(get("/api/v1/admin/work")).andExpect(status().isUnauthorized());
+        work(admin, "ACCEPT", 0, "premature", "").andExpect(status().isBadRequest());
+        work(admin, "QUOTE", 0, "Relay test", quote).andExpect(status().isNoContent());
+        work(admin, "QUOTE", 0, "Stale", quote).andExpect(status().isConflict());
+        work(admin, "DECLINE", 1, "Price", "").andExpect(status().isNoContent());
+        work(admin, "QUOTE", 2, "Revised scope", quote).andExpect(status().isNoContent());
+        work(admin, "ACCEPT", 3, "PO 12", "").andExpect(status().isNoContent());
+        work(admin, "SCHEDULE", 4, "Plant A", date + ",\"engineer\":\"Kiran\"").andExpect(status().isNoContent());
+        work(admin, "COMPLETE", 5, "Passed", "").andExpect(status().isNoContent());
+        work(admin, "INVOICE", 6, "Terms", date).andExpect(status().isForbidden());
+        work(owner, "INVOICE", 6, "Terms", date).andExpect(status().isNoContent());
+        work(owner, "PAYMENT", 7, "Bank 1", ",\"amount\":1200").andExpect(status().isNoContent());
+        work(owner, "PAYMENT", 8, "Bank 1", ",\"amount\":0.50").andExpect(status().isBadRequest());
+        work(owner, "PAYMENT", 8, "Bank 2", ",\"amount\":0.51").andExpect(status().isBadRequest());
+        work(owner, "PAYMENT", 8, "Bank 2", ",\"amount\":0.50").andExpect(status().isNoContent());
+        assertThat(enquiryRepository.findByEnquiryId(enquiry.getEnquiryId()).orElseThrow().getStatus().name()).isEqualTo("CLOSED");
+        assertThat(greenMail.getReceivedMessages()).hasSize(9);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM service_activity WHERE mail_state='SENT'", Integer.class)).isEqualTo(9);
+        jdbc.update("DELETE FROM service_activity");
     }
 }

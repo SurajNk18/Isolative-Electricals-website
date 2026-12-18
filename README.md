@@ -74,3 +74,7 @@ In Admin → Enquiries, open **View**, record the agreed next action and choose 
 Use **Follow-ups due today or overdue** to prepare the call list. Dates use India time. The filter works with the existing status and search filters. Refresh for changes from other staff. After calling, update the note and move the date or clear it and save. Closing a case removes the date and retains its note. Reopening requires scheduling a new date. This is a manual queue with no outbound reminders.
 
 Deploy the backend first. Flyway V3 adds two nullable fields and a revision counter to service_enquiries. Existing rows begin with no follow-up. Back up the database before upgrading. The admin-only PATCH endpoint at /api/v1/admin/enquiries/{enquiryId}/follow-up accepts followUpOn (ISO date or null), internalNote (up to 1000 characters) and followUpRevision from the last read. On a 409 conflict, copy any unsaved text, refresh, and reconcile changes before saving.
+
+## Service operations
+
+[Operator guide, deployment and backup](backend/OPERATIONS.md) covers the workflow added in migration V4. Run the frontend and backend from the same branch. Review the backup instructions before starting the upgraded backend on an existing database.
