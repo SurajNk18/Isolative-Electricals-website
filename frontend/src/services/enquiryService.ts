@@ -24,6 +24,9 @@ export interface ServiceEnquiryRecord {
   submittedAt: string | null;
   dedupHash: string;
   status: EnquiryStatus;
+  followUpOn?: string | null;
+  internalNote?: string | null;
+  followUpRevision: number;
   emailDeliveryStatus?: string;
 }
 
@@ -200,4 +203,14 @@ export async function downloadEnquiryPdf(enquiryId: string): Promise<void> {
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
+}
+
+export function saveFollowUp(item: ServiceEnquiryRecord, followUpOn: string | null, internalNote: string) {
+  return apiFetch<ServiceEnquiryRecord>(
+    `/api/v1/admin/enquiries/${encodeURIComponent(item.enquiryId)}/follow-up`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ followUpOn, internalNote, followUpRevision: item.followUpRevision }),
+    }
+  );
 }

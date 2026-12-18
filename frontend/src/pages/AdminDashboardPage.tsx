@@ -47,6 +47,7 @@ import {
   deleteEnquiryRecord,
   downloadEnquiryPdf,
   fetchEnquiries,
+  saveFollowUp,
   updateEnquiryStatus,
   type EnquiryStatus,
   type ServiceEnquiryRecord,
@@ -193,6 +194,9 @@ function Dashboard({ reset }: { reset: () => void }) {
 
   // Enquiries Search & Filter states
   const [searchQuery, setSearchQuery] = useState('');
+  const [dueOnly, setDueOnly] = useState(false);
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  const [followUpError, setFollowUpError] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [serviceFilter, setServiceFilter] = useState<string>('all');
   const [fromDate, setFromDate] = useState('');
@@ -393,6 +397,7 @@ function Dashboard({ reset }: { reset: () => void }) {
 
   const filteredEnquiries = useMemo(() => {
     return enquiries.filter((item) => {
+      if (dueOnly && (!item.followUpOn || item.followUpOn > today || item.status === 'closed')) return false;
       if (statusFilter !== 'all' && item.status !== statusFilter) return false;
       if (serviceFilter !== 'all' && item.serviceRequired !== serviceFilter) return false;
 
@@ -417,7 +422,7 @@ function Dashboard({ reset }: { reset: () => void }) {
         item.message.toLowerCase().includes(q)
       );
     });
-  }, [enquiries, statusFilter, serviceFilter, fromDate, toDate, searchQuery]);
+  }, [enquiries, dueOnly, today, statusFilter, serviceFilter, fromDate, toDate, searchQuery]);
 
   const filteredApplications = useMemo(() => {
     return applications.filter((app) => {
@@ -444,7 +449,26 @@ function Dashboard({ reset }: { reset: () => void }) {
     };
   }, [enquiries]);
 
+  const handleFollowUp = async (event: React.FormEvent<HTMLFormElement>, item: ServiceEnquiryRecord) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setUpdatingId(item.enquiryId);
+    setFollowUpError('');
+    try {
+      const updated = await saveFollowUp(item, String(data.get('date') || '') || null, String(data.get('note') || ''));
+      setEnquiries(prev => prev.map(row => row.enquiryId === item.enquiryId ? updated : row));
+      setSelectedEnquiry(prev => prev?.enquiryId === item.enquiryId ? updated : prev);
+      notifySuccess('Follow-up saved.');
+    } catch (error) {
+      setFollowUpError(error instanceof Error ? error.message : 'Could not save follow-up.');
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
   const handleStatusChange = async (enquiryId: string, nextStatus: EnquiryStatus) => {
+    if (nextStatus === 'closed' && enquiries.find(e => e.enquiryId === enquiryId)?.followUpOn &&
+        !window.confirm('Closing this enquiry clears its scheduled follow-up. Keep the note and close?')) return;
     setUpdatingId(enquiryId);
     try {
       const updated = await updateEnquiryStatus(enquiryId, nextStatus);
@@ -627,6 +651,7 @@ function Dashboard({ reset }: { reset: () => void }) {
   };
 
   const clearAllFilters = () => {
+    setDueOnly(false);
     setSearchQuery('');
     setStatusFilter('all');
     setServiceFilter('all');
@@ -634,7 +659,7 @@ function Dashboard({ reset }: { reset: () => void }) {
     setToDate('');
   };
 
-  const hasActiveFilters =
+  const hasActiveFilters = dueOnly ||
     Boolean(searchQuery.trim()) ||
     statusFilter !== 'all' ||
     serviceFilter !== 'all' ||
@@ -1014,6 +1039,10 @@ function Dashboard({ reset }: { reset: () => void }) {
                 )}
               </div>
 
+              <label className="flex gap-2 items-center text-sm font-semibold text-slate-800">
+                <input type="checkbox" checked={dueOnly} onChange={e => setDueOnly(e.target.checked)} />
+                Follow-ups due today or overdue (India time)
+              </label>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3">
                 <div className="lg:col-span-4 relative">
                   <Search className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -1119,6 +1148,11 @@ function Dashboard({ reset }: { reset: () => void }) {
                               <span className="inline-block font-mono text-xs font-bold text-[#234075] bg-slate-100 border border-slate-200 px-2.5 py-1 rounded">
                                 {item.enquiryId}
                               </span>
+                              {item.followUpOn && (
+                                <span className="block text-xs font-semibold text-slate-800">
+                                  {item.followUpOn < today ? 'Overdue' : item.followUpOn === today ? 'Due today' : 'Follow up'} · {item.followUpOn}
+                                </span>
+                              )}
                               {item.emailDeliveryStatus && (
                                 <span className="block text-[10px] font-mono uppercase text-slate-500">
                                   Alert: {item.emailDeliveryStatus}
@@ -1178,7 +1212,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                               <div className="inline-flex items-center gap-1.5">
                                 <button
                                   type="button"
-                                  onClick={() => setSelectedEnquiry(item)}
+                                  onClick={() => { setFollowUpError(''); setSelectedEnquiry(item); }}
                                   className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#234075] bg-blue-50 hover:bg-[#234075] hover:text-white border border-blue-200 rounded-lg transition-colors cursor-pointer"
                                   title="View full enquiry details"
                                 >
@@ -1511,6 +1545,27 @@ function Dashboard({ reset }: { reset: () => void }) {
                   {selectedEnquiry.message}
                 </div>
               </div>
+
+              <form key={selectedEnquiry.followUpRevision} onSubmit={e => handleFollowUp(e, selectedEnquiry)}
+                className="space-y-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-800">
+                <label className="block font-semibold">Internal note (admins only)
+                  <textarea name="note" maxLength={1000} rows={3} defaultValue={selectedEnquiry.internalNote || ''}
+                    placeholder="What was agreed? What should happen next?"
+                    className="mt-2 block w-full rounded-lg border bg-white p-3 font-normal" />
+                </label>
+                {selectedEnquiry.status !== 'closed' && (
+                  <label className="block">Next follow-up (India time)
+                    <input type="date" name="date" defaultValue={selectedEnquiry.followUpOn || ''}
+                      className="mt-1 block max-w-full rounded-lg border bg-white p-2" />
+                    <span className="text-xs">Clear the date and save to complete a follow-up.</span>
+                  </label>
+                )}
+                {followUpError && <p role="alert" className="text-red-800">{followUpError}</p>}
+                <button type="submit" disabled={updatingId !== null}
+                  className="rounded-lg bg-[#234075] px-4 py-2 text-white disabled:opacity-60">
+                  {selectedEnquiry.status === 'closed' ? 'Save note' : 'Save follow-up'}
+                </button>
+              </form>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
                 <div className="flex items-center gap-2">

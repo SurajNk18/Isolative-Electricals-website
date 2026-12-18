@@ -1,3 +1,4 @@
+import { checkFollowUp } from "./followUp.mjs";
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
@@ -51,6 +52,7 @@ try {
     await page.waitForSelector('dialog', {state:'detached'});
     assert.ok(await trigger.evaluate(button => document.activeElement === button));
   }
+  await checkFollowUp(page);
   assert.deepEqual(errors, []);
 } finally {
   await browser?.close();

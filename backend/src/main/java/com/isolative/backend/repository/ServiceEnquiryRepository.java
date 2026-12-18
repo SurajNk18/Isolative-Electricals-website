@@ -2,6 +2,8 @@ package com.isolative.backend.repository;
 
 import com.isolative.backend.entity.EnquiryStatus;
 import com.isolative.backend.entity.ServiceEnquiry;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,6 +14,9 @@ public interface ServiceEnquiryRepository
     extends JpaRepository<ServiceEnquiry, Long>, JpaSpecificationExecutor<ServiceEnquiry> {
 
     Optional<ServiceEnquiry> findByEnquiryId(String enquiryId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<ServiceEnquiry> findForUpdateByEnquiryId(String enquiryId);
 
     boolean existsByEnquiryId(String enquiryId);
 

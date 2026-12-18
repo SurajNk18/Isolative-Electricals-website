@@ -11,10 +11,30 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "service_enquiries")
 public class ServiceEnquiry {
+
+    @Column(name = "follow_up_on")
+    private LocalDate followUpOn;
+
+    @Column(name = "internal_note", length = 1000)
+    private String internalNote;
+
+    @Column(name = "follow_up_revision", nullable = false)
+    private long followUpRevision;
+
+    public LocalDate getFollowUpOn() { return followUpOn; }
+    public String getInternalNote() { return internalNote; }
+    public long getFollowUpRevision() { return followUpRevision; }
+
+    public void recordFollowUp(LocalDate date, String note) {
+        followUpOn = date;
+        internalNote = note;
+        followUpRevision++;
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

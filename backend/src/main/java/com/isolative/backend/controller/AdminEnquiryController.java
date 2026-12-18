@@ -1,6 +1,7 @@
 package com.isolative.backend.controller;
 
 import com.isolative.backend.dto.EnquiryResponse;
+import com.isolative.backend.dto.FollowUpRequest;
 import com.isolative.backend.dto.EnquiryStatsResponse;
 import com.isolative.backend.dto.EnquiryStatusUpdateRequest;
 import com.isolative.backend.entity.EnquiryStatus;
@@ -67,6 +68,13 @@ public class AdminEnquiryController {
         @Valid @RequestBody EnquiryStatusUpdateRequest request
     ) {
         return ResponseEntity.ok(enquiryService.updateStatus(enquiryId, request.status()));
+    }
+
+    @PatchMapping("/{enquiryId}/follow-up")
+    public EnquiryResponse saveFollowUp(
+        @PathVariable String enquiryId, @Valid @RequestBody FollowUpRequest request
+    ) {
+        return enquiryService.saveFollowUp(enquiryId, request);
     }
 
     @DeleteMapping("/{enquiryId}")

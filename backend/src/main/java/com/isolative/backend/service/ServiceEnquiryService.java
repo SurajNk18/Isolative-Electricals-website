@@ -2,6 +2,7 @@ package com.isolative.backend.service;
 
 import com.isolative.backend.dto.EnquiryCreateRequest;
 import com.isolative.backend.dto.EnquiryResponse;
+import com.isolative.backend.dto.FollowUpRequest;
 import com.isolative.backend.dto.EnquiryStatsResponse;
 import com.isolative.backend.dto.EnquirySubmitResponse;
 import com.isolative.backend.entity.EnquiryStatus;
@@ -25,6 +26,8 @@ public interface ServiceEnquiryService {
     List<String> getDistinctServices();
 
     EnquiryResponse updateStatus(String enquiryId, EnquiryStatus status);
+
+    EnquiryResponse saveFollowUp(String enquiryId, FollowUpRequest request);
 
     void deleteEnquiry(String enquiryId);
 

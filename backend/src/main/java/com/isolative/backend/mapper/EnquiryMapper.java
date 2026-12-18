@@ -19,6 +19,9 @@ public class EnquiryMapper {
             entity.getSubmittedAt(),
             entity.getDedupHash(),
             entity.getStatus(),
+            entity.getFollowUpOn(),
+            entity.getInternalNote(),
+            entity.getFollowUpRevision(),
             emailDeliveryStatus
         );
     }

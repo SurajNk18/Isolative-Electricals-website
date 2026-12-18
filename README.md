@@ -66,3 +66,11 @@ set the frontend root to `frontend` and the output directory to `dist`.
 
 REST requests live in `frontend/src/services/`. Toast events and their display
 component live in `frontend/src/notifications/`.
+
+## Following up on an enquiry
+
+In Admin → Enquiries, open **View**, record the agreed next action and choose a callback date. Select **Save follow-up**. A date alone is enough. The note is visible to signed-in admins and stays out of customer replies, PDFs and CSV files. Keep passwords and sensitive personal information out of notes.
+
+Use **Follow-ups due today or overdue** to prepare the call list. Dates use India time. The filter works with the existing status and search filters. Refresh for changes from other staff. After calling, update the note and move the date or clear it and save. Closing a case removes the date and retains its note. Reopening requires scheduling a new date. This is a manual queue with no outbound reminders.
+
+Deploy the backend first. Flyway V3 adds two nullable fields and a revision counter to service_enquiries. Existing rows begin with no follow-up. Back up the database before upgrading. The admin-only PATCH endpoint at /api/v1/admin/enquiries/{enquiryId}/follow-up accepts followUpOn (ISO date or null), internalNote (up to 1000 characters) and followUpRevision from the last read. On a 409 conflict, copy any unsaved text, refresh, and reconcile changes before saving.

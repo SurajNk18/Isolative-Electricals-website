@@ -2,6 +2,8 @@ package com.isolative.backend.service;
 
 import com.isolative.backend.dto.EnquiryCreateRequest;
 import com.isolative.backend.dto.EnquiryResponse;
+import com.isolative.backend.dto.FollowUpRequest;
+import com.isolative.backend.exception.ConflictException;
 import com.isolative.backend.dto.EnquiryStatsResponse;
 import com.isolative.backend.dto.EnquirySubmitResponse;
 import com.isolative.backend.entity.EnquiryStatus;
@@ -219,12 +221,33 @@ public class ServiceEnquiryServiceImpl implements ServiceEnquiryService {
     @Override
     @Transactional
     public EnquiryResponse updateStatus(String enquiryId, EnquiryStatus status) {
-        ServiceEnquiry entity = enquiryRepository.findByEnquiryId(enquiryId)
-            .orElseThrow(() -> new ResourceNotFoundException("Enquiry not found: " + enquiryId));
+        ServiceEnquiry entity = lockEnquiry(enquiryId);
+        if (status == EnquiryStatus.CLOSED && entity.getFollowUpOn() != null) {
+            entity.recordFollowUp(null, entity.getInternalNote());
+        }
         entity.setStatus(status);
         ServiceEnquiry updated = enquiryRepository.save(entity);
         String deliveryStatus = notificationDispatcher.getDeliveryStatusOrPending(enquiryId);
         return enquiryMapper.toResponse(updated, deliveryStatus);
+    }
+
+    private ServiceEnquiry lockEnquiry(String enquiryId) {
+        return enquiryRepository.findForUpdateByEnquiryId(enquiryId)
+            .orElseThrow(() -> new ResourceNotFoundException("Enquiry not found: " + enquiryId));
+    }
+
+    @Override
+    @Transactional
+    public EnquiryResponse saveFollowUp(String enquiryId, FollowUpRequest request) {
+        ServiceEnquiry entity = lockEnquiry(enquiryId);
+        if (request.followUpRevision() != entity.getFollowUpRevision()) {
+            throw new ConflictException("stale-follow-up", "Another update was saved. Copy your note and refresh before editing.");
+        }
+        if (entity.getStatus() == EnquiryStatus.CLOSED && request.followUpOn() != null) {
+            throw new ConflictException("closed-enquiry", "Reopen the enquiry before scheduling a follow-up.");
+        }
+        entity.recordFollowUp(request.followUpOn(), request.internalNote().strip());
+        return enquiryMapper.toResponse(entity, notificationDispatcher.getDeliveryStatusOrPending(enquiryId));
     }
 
     @Override

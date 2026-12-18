@@ -275,6 +275,20 @@ class IsolativeBackendIntegrationTest {
         Cookie adminCookie = loginResult.getResponse().getCookie("iepl_admin_token");
         assertThat(adminCookie).isNotNull();
 
+        String followUp = "/api/v1/admin/enquiries/" + enquiryId + "/follow-up";
+        String plan = """
+            {"followUpOn":"2030-01-15","internalNote":" Call site manager ","followUpRevision":0}
+            """;
+        mockMvc.perform(patch(followUp).contentType(MediaType.APPLICATION_JSON).content(plan))
+            .andExpect(status().isUnauthorized());
+        mockMvc.perform(patch(followUp).cookie(adminCookie).contentType(MediaType.APPLICATION_JSON)
+            .content(plan.replace("Call site manager", "a".repeat(1001))))
+            .andExpect(status().isBadRequest());
+        mockMvc.perform(patch(followUp).cookie(adminCookie).contentType(MediaType.APPLICATION_JSON).content(plan))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.followUpRevision").value(1));
+        mockMvc.perform(patch(followUp).cookie(adminCookie).contentType(MediaType.APPLICATION_JSON).content(plan))
+            .andExpect(status().isConflict());
+
         // Search & filter
         mockMvc.perform(
             get("/api/v1/admin/enquiries")
@@ -284,6 +298,8 @@ class IsolativeBackendIntegrationTest {
         )
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].internalNote").value("Call site manager"))
+            .andExpect(jsonPath("$[0].followUpOn").value("2030-01-15"))
             .andExpect(jsonPath("$[0].enquiryId").value(enquiryId));
 
         // Attempt to tamper with customer PII alongside status -> rejected (400)
@@ -303,6 +319,18 @@ class IsolativeBackendIntegrationTest {
         )
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("in-review"));
+
+        mockMvc.perform(patch("/api/v1/admin/enquiries/" + enquiryId + "/status")
+            .cookie(adminCookie).contentType(MediaType.APPLICATION_JSON)
+            .content("{\"status\":\"closed\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.followUpOn").doesNotExist())
+            .andExpect(jsonPath("$.internalNote").value("Call site manager"))
+            .andExpect(jsonPath("$.followUpRevision").value(2));
+        mockMvc.perform(patch(followUp).cookie(adminCookie).contentType(MediaType.APPLICATION_JSON)
+            .content(plan.replace(":0}", ":2}")))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("closed-enquiry"));
 
         // Download PDF from backend
         MvcResult pdfRes = mockMvc.perform(
