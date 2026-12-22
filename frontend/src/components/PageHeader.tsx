@@ -1,3 +1,4 @@
+import { useSite } from '../data/site';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
@@ -15,10 +16,11 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   title,
   subtitle,
   breadcrumbCurrent,
-  kicker = 'Isolative Electricals Private Limited',
+  kicker,
   backgroundImage,
   backgroundOverlayOpacity = 0.6,
 }) => {
+  const { SITE_CONFIG, PAGE_TEXT: { PageHeader: copy } } = useSite();
   return (
     <section
       className="relative bg-[#0B1528] text-white overflow-hidden border-b border-slate-800 bg-cover bg-center bg-no-repeat"
@@ -90,15 +92,13 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 lg:py-20">
         {/* Breadcrumb Navigation */}
         <nav
-          aria-label="Breadcrumb"
+          aria-label={copy.Breadcrumb}
           className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-400 mb-4"
         >
           <Link
             to="/"
             className="hover:text-white transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#EA5B25] rounded"
-          >
-            Home
-          </Link>
+          >{copy.Home}</Link>
           <ChevronRight className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true" />
           <span className="text-[#EB962A] font-medium" aria-current="page">
             {breadcrumbCurrent}
@@ -107,7 +107,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
 
         {/* Corporate Kicker */}
         <p className="text-xs font-semibold text-orange-200 tracking-wider uppercase mb-2">
-          {kicker}
+          {kicker ?? SITE_CONFIG.companyName}
         </p>
 
         {/* Page Title */}

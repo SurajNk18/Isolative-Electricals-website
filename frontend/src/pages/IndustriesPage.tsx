@@ -1,3 +1,4 @@
+import { useSite } from '../data/site';
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
@@ -12,30 +13,14 @@ import {
   Layers,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
-import { INDUSTRIES_LIST, IndustryItem } from '../data/companyData';
+import { IndustryItem } from '../data/companyData';
 
-const powerGenImg = '/assets/images/thermal_power_plant_1792395479982.webp';
-const transmissionImg = '/assets/images/transmission_grid_india_1792395685133.webp';
-const solarImg = '/assets/images/solar_power_india_1792395900664.webp';
-const sugarImg = '/assets/images/sugar_cogen_india_1792396152964.webp';
-const manufacturingImg = '/assets/images/industry_manufacturing_1792227958610.webp';
-const pharmaImg = '/assets/images/chemical_process_india_1792396603576.webp';
-const infrastructureImg = '/assets/images/lift_irrigation_infrastructure_1792562527322.webp';
-const epcContractorsImg = '/assets/images/epc_contractors_substation_1792562508627.webp';
-const industriesHeroPanoramic = '/assets/images/industries_hero_panoramic.webp';
 
-const INDUSTRY_IMAGE_MAP: Record<string, string> = {
-  'power-generation': powerGenImg,
-  'transmission-distribution': transmissionImg,
-  'renewable-energy-solar': solarImg,
-  'sugar-cogeneration': sugarImg,
-  'manufacturing-heavy-industries': manufacturingImg,
-  'chemical-pharma-process': pharmaImg,
-  'infrastructure-commercial': infrastructureImg,
-  'epc-electrical-contractors': epcContractorsImg,
-};
+
+
 
 export const IndustriesPage: React.FC = () => {
+  const { INDUSTRIES_LIST, SITE_CONFIG, PAGE_TEXT: { IndustriesPage: copy }, PAGE_IMAGES: { industriesHeroPanoramic } } = useSite();
   const navigate = useNavigate();
   const [selectedIndustry, setSelectedIndustry] = useState<string>('all');
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
@@ -54,10 +39,10 @@ export const IndustriesPage: React.FC = () => {
     <div className="bg-[#F8FAFC]">
       {/* 1. Page Header with Breadcrumbs and Corporate Branding & Panoramic Multi-Industry Background */}
       <PageHeader
-        title="Industries We Serve"
-        subtitle="Explore testing and commissioning work for utilities, renewable energy, railways and industrial plants."
-        breadcrumbCurrent="Industries"
-        kicker="Isolative Electricals Private Limited"
+        title={copy.Industries_We_Serve}
+        subtitle={copy.Explore_testing_and_commissioning_work}
+        breadcrumbCurrent={copy.Industries}
+        kicker={copy.Isolative_Electricals_Private_Limited}
         backgroundImage={industriesHeroPanoramic}
         backgroundOverlayOpacity={0.18}
       />
@@ -68,42 +53,27 @@ export const IndustriesPage: React.FC = () => {
           <div className="max-w-4xl mx-auto text-center space-y-6">
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#09645E]">
               <ShieldCheck className="w-4 h-4 text-[#A5370C]" />
-              <span>Multi-Sector Technical Expertise</span>
+              <span>{copy.MultiSector_Technical_Expertise}</span>
             </div>
 
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0F172A] leading-tight">
-              Specialized High-Voltage Testing & Commissioning for Critical Power Systems
-            </h2>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0F172A] leading-tight">{copy.Specialized_HighVoltage_Testing_Commissioning_for}</h2>
 
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed text-justify sm:text-center">
-              Isolative Electricals Pvt. Ltd. provides electrical testing, commissioning,
-              inspection, and maintenance support for a wide range of industrial and infrastructure
-              projects. Our work spans power generation, transmission and distribution, renewable
-              energy, manufacturing, process industries, and commercial infrastructure. We focus
-              on electrical system reliability, operational safety, and dependable project
-              execution.
-            </p>
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed text-justify sm:text-center">{copy.Isolative_Electricals_Pvt_Ltd_provides}</p>
 
             {/* Quiet Metric Separators (Zero Pill Discipline) */}
             <div className="pt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-slate-500">
               <span className="flex items-center gap-1.5 text-slate-700">
-                <CheckCircle2 className="w-4 h-4 text-[#09645E]" />
-                Up to 400 kV Class Capability
-              </span>
+                <CheckCircle2 className="w-4 h-4 text-[#09645E]" />{copy.Up_to_400_kV_Class}</span>
               <span aria-hidden="true" className="text-slate-300 hidden sm:inline">
                 ·
               </span>
               <span className="flex items-center gap-1.5 text-slate-700">
-                <FileCheck className="w-4 h-4 text-[#09645E]" />
-                CEIG & CEA Statutory Compliance
-              </span>
+                <FileCheck className="w-4 h-4 text-[#09645E]" />{copy.CEIG_CEA_Statutory_Compliance}</span>
               <span aria-hidden="true" className="text-slate-300 hidden sm:inline">
                 ·
               </span>
               <span className="flex items-center gap-1.5 text-slate-700">
-                <Building className="w-4 h-4 text-[#09645E]" />
-                OEM-Calibrated Precision Test Sets
-              </span>
+                <Building className="w-4 h-4 text-[#09645E]" />{copy.OEMCalibrated_Precision_Test_Sets}</span>
             </div>
           </div>
         </div>
@@ -114,7 +84,7 @@ export const IndustriesPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 overflow-x-auto scrollbar-none">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 shrink-0">
             <SlidersHorizontal className="w-4 h-4 text-[#09645E]" />
-            <span className="uppercase tracking-wider">Filter Sector:</span>
+            <span className="uppercase tracking-wider">{copy.Filter_Sector}</span>
           </div>
 
           <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto scrollbar-none">
@@ -126,9 +96,7 @@ export const IndustriesPage: React.FC = () => {
                   ? 'bg-[#234075] text-white shadow-2xs'
                   : 'bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200'
               }`}
-            >
-              All Sectors
-            </button>
+            >{copy.All_Sectors}</button>
             {INDUSTRIES_LIST.map((ind) => (
               <button
                 key={ind.id}
@@ -153,7 +121,7 @@ export const IndustriesPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {filteredIndustries.map((industry: IndustryItem, index: number) => {
             const hasFailed = failedImages[industry.id];
-            const imageSrc = INDUSTRY_IMAGE_MAP[industry.id] || industry.image;
+            const imageSrc = industry.image;
 
             return (
               <article
@@ -199,7 +167,7 @@ export const IndustriesPage: React.FC = () => {
                   <div className="absolute bottom-2.5 right-3">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider text-[#EB962A] bg-[#0B1528]/85 backdrop-blur-xs border border-[#EB962A]/30 shadow-xs">
                       <Layers className="w-3.5 h-3.5 text-[#EB962A]" />
-                      <span>SECTOR FOCUS</span>
+                      <span>{copy.SECTOR_FOCUS}</span>
                     </span>
                   </div>
                 </div>
@@ -210,9 +178,7 @@ export const IndustriesPage: React.FC = () => {
                     {/* Header: Orange/Yellow Sector Focus & Subtitle */}
                     <div>
                       <div className="flex items-center gap-2 mb-1.5">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#9A460E]">
-                          SECTOR FOCUS
-                        </span>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#9A460E]">{copy.SECTOR_FOCUS}</span>
                         <span className="text-slate-300">·</span>
                         <span className="text-[11px] font-semibold uppercase tracking-wider text-[#09645E] truncate max-w-[200px]">
                           {industry.tagline}
@@ -231,15 +197,13 @@ export const IndustriesPage: React.FC = () => {
 
                     {/* Voltage Scope Row */}
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-mono">
-                      <span className="font-semibold text-slate-700">Voltage Range:</span>
+                      <span className="font-semibold text-slate-700">{copy.Voltage_Range}</span>
                       <span className="text-[#234075] font-semibold">{industry.voltageLevels}</span>
                     </div>
 
                     {/* Equipment Tested */}
                     <div className="space-y-1.5 pt-1">
-                      <p className="text-[11px] font-bold text-slate-800 uppercase tracking-wider">
-                        Key Equipment Tested:
-                      </p>
+                      <p className="text-[11px] font-bold text-slate-800 uppercase tracking-wider">{copy.Key_Equipment_Tested}</p>
                       <div className="flex flex-wrap gap-x-2 gap-y-1 text-xs text-slate-500">
                         {industry.equipmentTested.map((eq, i) => (
                           <span key={i} className="inline-flex items-center">
@@ -262,7 +226,7 @@ export const IndustriesPage: React.FC = () => {
                       onClick={() => handleEnquireIndustry(industry.name)}
                       className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold text-white bg-[#234075] hover:bg-[#1a3159] active:bg-[#12223f] transition-colors cursor-pointer group/btn focus-visible:outline-2 focus-visible:outline-[#EA5B25]"
                     >
-                      <span>Request Quotation for {industry.name}</span>
+                      <span>{copy.Request_Quotation_for} {industry.name}</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform text-[#EB962A]" />
                     </button>
                   </div>
@@ -289,25 +253,19 @@ export const IndustriesPage: React.FC = () => {
             <div className="lg:col-span-8 space-y-4">
               <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#09645E] uppercase tracking-wider">
                 <Zap className="w-4 h-4 text-[#A5370C]" />
-                <span>Statutory Testing & Commissioning Experts</span>
+                <span>{copy.Statutory_Testing_Commissioning_Experts}</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-tight">
-                Planning an Electrical Testing or Commissioning Project in Your Industry?
-              </h2>
-              <p className="text-base text-slate-300 leading-relaxed max-w-2xl">
-                Our certified testing engineers bring calibrated Omicron, Megger, Scope, and Metravi
-                test systems directly to your site. From planned shutdowns to greenfield
-                substation commissioning, we guarantee comprehensive test reporting and compliance.
-              </p>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-tight">{copy.Planning_an_Electrical_Testing_or}</h2>
+              <p className="text-base text-slate-300 leading-relaxed max-w-2xl">{copy.Our_certified_testing_engineers_bring}</p>
 
               <div className="pt-2 flex flex-wrap gap-4 text-xs sm:text-sm text-slate-300">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#09645E]" />
-                  <span>Prompt On-Site Mobilization Across India</span>
+                  <span>{copy.Prompt_OnSite_Mobilization_Across_India}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#09645E]" />
-                  <span>CEIG Inspection Assistance &amp; NABL Standards</span>
+                  <span>{copy.CEIG_Inspection_Assistance_amp_NABL}</span>
                 </div>
               </div>
             </div>
@@ -317,21 +275,21 @@ export const IndustriesPage: React.FC = () => {
                 to="/contact"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors shadow-xs"
               >
-                <span>Request Technical Proposal</span>
+                <span>{copy.Request_Technical_Proposal}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/services"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/20 rounded-lg transition-colors"
               >
-                <span>Explore Testing Services</span>
+                <span>{copy.Explore_Testing_Services}</span>
               </Link>
               <a
-                href="tel:+919860688626"
+                href={`tel:${SITE_CONFIG.contact.phonePrimary.replace(/\s+/g, "")}`}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-300 hover:text-white transition-colors"
               >
                 <PhoneCall className="w-3.5 h-3.5 text-[#EB962A]" />
-                <span>Immediate Inquiry: +91 98606 88626</span>
+                <span>{copy.Immediate_Inquiry} {SITE_CONFIG.contact.phonePrimary}</span>
               </a>
             </div>
           </div>

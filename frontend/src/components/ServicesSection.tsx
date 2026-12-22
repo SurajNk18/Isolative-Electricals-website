@@ -1,3 +1,4 @@
+import { useSite } from '../data/site';
 import { Modal } from '../components/Modal';
 import React, { useState } from 'react';
 import {
@@ -9,11 +10,7 @@ import {
   Zap,
   Info,
 } from 'lucide-react';
-import {
-  SERVICES_LIST,
-  ServiceItem,
-  ServiceCategoryKey,
-} from '../data/companyData';
+import { ServiceItem, ServiceCategoryKey } from '../data/companyData';
 import { ServiceElectricalIcon } from './ElectricalIcons';
 
 interface ServicesSectionProps {
@@ -22,24 +19,14 @@ interface ServicesSectionProps {
 
 type CategoryFilter = 'all' | ServiceCategoryKey;
 
-interface FilterTab {
-  id: CategoryFilter;
-  label: string;
-  shortLabel: string;
-}
 
-const FILTER_TABS: FilterTab[] = [
-  { id: 'all', label: 'All Services', shortLabel: 'All' },
-  { id: 'transformer', label: 'Transformer Testing', shortLabel: 'Transformer' },
-  { id: 'protection', label: 'CT, PT & Protection Relay Testing', shortLabel: 'CT, PT & Protection' },
-  { id: 'switchgear', label: 'Circuit Breaker & Switchgear Testing', shortLabel: 'Switchgear' },
-  { id: 'advanced', label: 'Advanced Testing Services', shortLabel: 'Advanced Testing' },
-  { id: 'solar', label: 'Solar Power Plant Testing & Commissioning', shortLabel: 'Solar Projects' },
-];
+
 
 export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServiceQuote }) => {
+  const { SERVICES_LIST, FILTER_TABS, PAGE_TEXT: { ServicesSection: copy } } = useSite();
   const [activeFilter, setActiveFilter] = useState<CategoryFilter>('all');
-  const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
+  const [selection, setSelectedService] = useState<ServiceItem | null>(null);
+  const selectedService = SERVICES_LIST.find(row => row.id === selection?.id);
 
   const filteredServices =
     activeFilter === 'all'
@@ -58,18 +45,13 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0D9488]/10 text-[#09645E] text-xs font-semibold uppercase tracking-wider mb-3">
               <Zap className="w-3.5 h-3.5" />
-              <span>Field Engineering &amp; Commissioning Capabilities</span>
+              <span>{copy.Field_Engineering_amp_Commissioning_Capabilities}</span>
             </div>
             <h2
               id="services-main-heading"
               className="text-3xl sm:text-4xl font-bold text-[#234075] tracking-tight"
-            >
-              Our Electrical Testing &amp; Commissioning Services
-            </h2>
-            <p className="mt-3 text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-              Reliable electrical testing, inspection and commissioning services for transformers,
-              protection systems, switchgear and solar power projects.
-            </p>
+            >{copy.Our_Electrical_Testing_amp_Commissioning}</h2>
+            <p className="mt-3 text-base sm:text-lg text-slate-600 leading-relaxed font-normal">{copy.Reliable_electrical_testing_inspection_and}</p>
             <div className="mt-4 w-20 h-1 bg-gradient-to-r from-[#234075] via-[#0D9488] to-[#EA5B25] rounded-full" />
           </div>
 
@@ -79,8 +61,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
               {SERVICES_LIST.length}
             </div>
             <div className="text-xs">
-              <p className="font-bold text-[#0F172A]">Core Testing Capabilities</p>
-              <p className="text-slate-500">Adhering to IEEE, IEC &amp; IS Standards</p>
+              <p className="font-bold text-[#0F172A]">{copy.Core_Testing_Capabilities}</p>
+              <p className="text-slate-500">{copy.Adhering_to_IEEE_IEC_amp}</p>
             </div>
           </div>
         </div>
@@ -89,13 +71,13 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
         <div className="mb-10">
           <div className="flex items-center gap-2 mb-3 sm:hidden text-xs font-semibold text-slate-500 uppercase tracking-wider">
             <SlidersHorizontal className="w-3.5 h-3.5 text-[#09645E]" />
-            <span>Filter by Category:</span>
+            <span>{copy.Filter_by_Category}</span>
           </div>
 
           <div
             className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none"
             role="group"
-            aria-label="Filter services by category"
+            aria-label={copy.Filter_services_by_category}
           >
             {FILTER_TABS.map((tab) => {
               const isActive = activeFilter === tab.id;
@@ -140,6 +122,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
               className="group bg-white rounded-2xl border border-slate-200/90 hover:border-[#0D9488]/70 shadow-2xs hover:shadow-md p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 h-full"
             >
               <div>
+                {service.imageUrl && <img src={service.imageUrl} alt={service.imageAlt || service.title} loading="lazy" className="mb-5 aspect-video w-full rounded-xl object-cover" />}
                 {/* Card Header: Technical Electrical Icon & Service Index / Category Badge */}
                 <div className="flex items-start justify-between gap-4 mb-4">
                   <div className="w-12 h-12 rounded-xl bg-[#234075]/8 group-hover:bg-[#09645E] text-[#234075] group-hover:text-white flex items-center justify-center transition-colors duration-200 shrink-0">
@@ -175,7 +158,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                   className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#234075] hover:text-[#09645E] transition-colors cursor-pointer group/link"
                 >
                   <Info className="w-3.5 h-3.5 text-[#09645E]" />
-                  <span>Learn More</span>
+                  <span>{copy.Learn_More}</span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover/link:translate-x-0.5" />
                 </button>
 
@@ -184,7 +167,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                   onClick={() => onSelectServiceQuote(service.title)}
                   className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-[#09645E] text-[#09645E] hover:text-white text-xs font-semibold transition-all duration-150 cursor-pointer border border-[#0D9488]/20 hover:border-transparent"
                 >
-                  <span>Enquire Service</span>
+                  <span>{copy.Enquire_Service}</span>
                 </button>
               </div>
             </article>
@@ -196,14 +179,10 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-xs text-[#2DD4BF] text-xs font-semibold uppercase tracking-wider mb-3">
               <PhoneCall className="w-3.5 h-3.5" />
-              <span>Project Testing &amp; Commissioning Inquiries</span>
+              <span>{copy.Project_Testing_amp_Commissioning_Inquiries}</span>
             </div>
-            <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              Need Electrical Testing Services for Your Project?
-            </h3>
-            <p className="mt-2.5 text-sm sm:text-base text-slate-200 leading-relaxed font-normal">
-              Contact Isolative Electricals Pvt. Ltd. to discuss your project requirements.
-            </p>
+            <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">{copy.Need_Electrical_Testing_Services_for}</h3>
+            <p className="mt-2.5 text-sm sm:text-base text-slate-200 leading-relaxed font-normal">{copy.Contact_Isolative_Electricals_Pvt_Ltd}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -212,7 +191,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
               onClick={() => onSelectServiceQuote('General Testing Requirement')}
               className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-bold text-white bg-[#C2410C] hover:bg-[#9A3412] active:bg-[#bd4215] rounded-xl shadow-xs transition-all duration-150 whitespace-nowrap cursor-pointer"
             >
-              <span>Contact Our Team</span>
+              <span>{copy.Contact_Our_Team}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -221,7 +200,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
 
       {/* Service Detail Modal (Learn More) */}
       {selectedService && (
-        <Modal label="Service details" onClose={() => setSelectedService(null)}>
+        <Modal label={copy.Service_details} onClose={() => setSelectedService(null)}>
           <div
             className="bg-white rounded-2xl max-w-xl w-full p-6 sm:p-8 border border-slate-200 shadow-xl max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
@@ -249,17 +228,16 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                 type="button"
                 onClick={() => setSelectedService(null)}
                 className="p-2 rounded-lg text-slate-600 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-                aria-label="Close service details"
+                aria-label={copy.Close_service_details}
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
+            {selectedService.imageUrl && <img src={selectedService.imageUrl} alt={selectedService.imageAlt || selectedService.title} className="mb-5 max-h-72 w-full rounded-xl object-contain" />}
             {/* Why This Test is Important */}
             <div className="mb-5 p-3.5 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs sm:text-sm">
-              <span className="font-bold text-[#09645E] block text-[11px] uppercase tracking-wider mb-1">
-                Why This Test Is Important
-              </span>
+              <span className="font-bold text-[#09645E] block text-[11px] uppercase tracking-wider mb-1">{copy.Why_This_Test_Is_Important}</span>
               <p className="text-slate-700 font-medium leading-relaxed">
                 {selectedService.importance}
               </p>
@@ -267,9 +245,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
 
             {/* Detailed Overview */}
             <div className="mb-6">
-              <h4 className="text-xs font-semibold text-[#234075] uppercase tracking-wider mb-2">
-                Engineering Overview
-              </h4>
+              <h4 className="text-xs font-semibold text-[#234075] uppercase tracking-wider mb-2">{copy.Engineering_Overview}</h4>
               <p className="text-sm text-slate-600 leading-relaxed font-normal">
                 {selectedService.detailedOverview}
               </p>
@@ -277,9 +253,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
 
             {/* Scope & Key Diagnostic Activities */}
             <div className="bg-[#F8FAFC] rounded-xl p-5 border border-slate-200/80 mb-6">
-              <h4 className="text-xs font-semibold text-[#234075] tracking-wider uppercase mb-3">
-                Typical Scope &amp; Diagnostic Activities
-              </h4>
+              <h4 className="text-xs font-semibold text-[#234075] tracking-wider uppercase mb-3">{copy.Typical_Scope_amp_Diagnostic_Activities}</h4>
               <ul className="space-y-2.5">
                 {selectedService.keyActivities.map((activity, idx) => (
                   <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
@@ -296,9 +270,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                 type="button"
                 onClick={() => setSelectedService(null)}
                 className="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
-              >
-                Close
-              </button>
+              >{copy.Close}</button>
 
               <button
                 type="button"
@@ -309,7 +281,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
                 }}
                 className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors whitespace-nowrap cursor-pointer shadow-xs"
               >
-                <span>Enquire About This Service</span>
+                <span>{copy.Enquire_About_This_Service}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

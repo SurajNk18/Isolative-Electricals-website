@@ -1,12 +1,14 @@
+import { useSite } from '../data/site';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { CLIENTS_LIST, ClientItem } from '../data/companyData';
+import { ClientItem } from '../data/companyData';
 
 /**
  * Renders faithful vector brand lockups matching each of the 29 clients,
  * preserving original aspect ratio, colors, and styling without cropping.
  */
 export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => {
+  const { PAGE_TEXT: { ClientsSection: copy } } = useSite();
   if (client.logoUrl) {
     return (
       <img loading="lazy" decoding="async"
@@ -27,8 +29,8 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
             <path d="M12 14 C 22 10, 38 10, 48 14 L 45 18 C 37 15, 23 15, 15 18 Z" />
             <rect x="27" y="13" width="6" height="15" rx="1" />
           </svg>
-          <span className="text-[10px] sm:text-[11px] font-extrabold tracking-widest leading-none">TATA</span>
-          <span className="text-[11px] sm:text-xs font-extrabold tracking-wider mt-0.5">TATA POWER</span>
+          <span className="text-[10px] sm:text-[11px] font-extrabold tracking-widest leading-none">{copy.TATA}</span>
+          <span className="text-[11px] sm:text-xs font-extrabold tracking-wider mt-0.5">{copy.TATA_POWER}</span>
         </div>
       );
 
@@ -36,19 +38,18 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
       return (
         <div className="flex flex-col items-center justify-center select-none">
           <div className="relative flex items-center">
-            <span className="text-xl sm:text-2xl font-black italic tracking-tight text-[#1B4EA0]">JSW</span>
+            <span className="text-xl sm:text-2xl font-black italic tracking-tight text-[#1B4EA0]">{copy.JSW}</span>
             <span className="w-3.5 h-1.5 bg-[#E31E24] rounded-full -ml-2 -mt-3.5 rotate-[-18deg]" />
           </div>
-          <span className="text-xs sm:text-sm font-bold text-[#1B4EA0] -mt-1">Energy</span>
+          <span className="text-xs sm:text-sm font-bold text-[#1B4EA0] -mt-1">{copy.Energy}</span>
         </div>
       );
 
     case 'toshiba':
       return (
         <div className="flex flex-col items-center justify-center select-none">
-          <span className="text-lg sm:text-xl font-black tracking-tight text-[#E60012]">TOSHIBA</span>
-          <span className="text-[9px] sm:text-[10px] font-bold text-slate-800 tracking-tight flex items-center gap-0.5">
-            Leading Innovation <span className="text-[#E60012] font-black">&gt;&gt;&gt;</span>
+          <span className="text-lg sm:text-xl font-black tracking-tight text-[#E60012]">{copy.TOSHIBA}</span>
+          <span className="text-[9px] sm:text-[10px] font-bold text-slate-800 tracking-tight flex items-center gap-0.5">{copy.Leading_Innovation} <span className="text-[#E60012] font-black">{copy.gtgtgt}</span>
           </span>
         </div>
       );
@@ -56,10 +57,8 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
     case 'acg':
       return (
         <div className="flex flex-col items-center justify-center select-none">
-          <div className="px-3.5 py-1 rounded-full bg-[#E31837] text-white font-black text-sm sm:text-base tracking-wider italic">
-            ACG
-          </div>
-          <span className="text-[9.5px] sm:text-[10px] font-semibold text-[#E31837] mt-1">Make it better.</span>
+          <div className="px-3.5 py-1 rounded-full bg-[#E31837] text-white font-black text-sm sm:text-base tracking-wider italic">{copy.ACG}</div>
+          <span className="text-[9.5px] sm:text-[10px] font-semibold text-[#E31837] mt-1">{copy.Make_it_better}</span>
         </div>
       );
 
@@ -71,27 +70,23 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
             <span className="w-1.5 h-1.5 bg-amber-400 rotate-45 inline-block" />
             <span className="w-1.5 h-1.5 bg-orange-500 rotate-45 inline-block" />
           </div>
-          <span className="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">Schreiber.</span>
+          <span className="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">{copy.Schreiber}</span>
         </div>
       );
 
     case 'schneider-electric':
       return (
         <div className="flex flex-col items-center justify-center text-[#009530] select-none">
-          <span className="text-lg sm:text-xl font-extrabold tracking-tight leading-none">Schneider</span>
-          <span className="text-[11px] sm:text-xs font-semibold tracking-wider self-end">Electric</span>
+          <span className="text-lg sm:text-xl font-extrabold tracking-tight leading-none">{copy.Schneider}</span>
+          <span className="text-[11px] sm:text-xs font-semibold tracking-wider self-end">{copy.Electric}</span>
         </div>
       );
 
     case 'kirloskar-electric':
       return (
         <div className="flex flex-col items-center justify-center select-none">
-          <div className="w-8 h-8 rounded bg-[#1F6E7A] flex items-center justify-center text-white text-[9px] font-serif italic font-bold mb-1">
-            Kirloskar
-          </div>
-          <span className="text-[9px] font-extrabold text-slate-800 tracking-wider">
-            KIRLOSKAR ELECTRIC
-          </span>
+          <div className="w-8 h-8 rounded bg-[#1F6E7A] flex items-center justify-center text-white text-[9px] font-serif italic font-bold mb-1">{copy.Kirloskar}</div>
+          <span className="text-[9px] font-extrabold text-slate-800 tracking-wider">{copy.KIRLOSKAR_ELECTRIC}</span>
         </div>
       );
 
@@ -113,10 +108,8 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
             />
           </svg>
           <div className="text-left">
-            <span className="block text-sm sm:text-base font-black text-[#004098] leading-none">NIPRO</span>
-            <span className="block text-[8px] sm:text-[8.5px] font-semibold text-[#004098] mt-0.5">
-              Live Longer. Live Better.
-            </span>
+            <span className="block text-sm sm:text-base font-black text-[#004098] leading-none">{copy.NIPRO}</span>
+            <span className="block text-[8px] sm:text-[8.5px] font-semibold text-[#004098] mt-0.5">{copy.Live_Longer_Live_Better}</span>
           </div>
         </div>
       );
@@ -124,9 +117,7 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
     case 'sterling-and-wilson':
       return (
         <div className="flex items-center gap-1.5 select-none">
-          <span className="text-[10px] sm:text-[11px] font-bold text-slate-700 tracking-wider border-b-2 border-[#EA5B25] pb-0.5">
-            STERLING &amp; WILSON
-          </span>
+          <span className="text-[10px] sm:text-[11px] font-bold text-slate-700 tracking-wider border-b-2 border-[#EA5B25] pb-0.5">{copy.STERLING_amp_WILSON}</span>
           <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#A5370C] shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
             <polygon points="12 2 22 12 12 22 2 12" />
           </svg>
@@ -136,50 +127,34 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
     case 'hoganas':
       return (
         <div className="flex items-center gap-2 select-none">
-          <span className="text-base sm:text-lg font-extrabold text-[#12284C] tracking-tight">Höganäs</span>
-          <div className="w-5 h-5.5 rounded-xs bg-[#12284C] text-white text-[10px] font-bold flex items-center justify-center">
-            H
-          </div>
+          <span className="text-base sm:text-lg font-extrabold text-[#12284C] tracking-tight">{copy.Hgans}</span>
+          <div className="w-5 h-5.5 rounded-xs bg-[#12284C] text-white text-[10px] font-bold flex items-center justify-center">{copy.H}</div>
         </div>
       );
 
     case 'kraft-powercon':
       return (
         <div className="flex flex-col items-start justify-center select-none">
-          <span className="text-[11px] sm:text-xs font-black text-slate-900 tracking-tight leading-none">
-            KRAFT
-          </span>
-          <span className="text-xs sm:text-sm font-black text-slate-900 tracking-tight leading-tight">
-            POWERCON
-          </span>
+          <span className="text-[11px] sm:text-xs font-black text-slate-900 tracking-tight leading-none">{copy.KRAFT}</span>
+          <span className="text-xs sm:text-sm font-black text-slate-900 tracking-tight leading-tight">{copy.POWERCON}</span>
         </div>
       );
 
     case 'esskay':
       return (
         <div className="flex items-center gap-2 select-none">
-          <div className="w-5 h-5 sm:w-6 sm:h-6 bg-[#0095D9] text-white font-bold text-xs flex items-center justify-center rounded-xs">
-            1
-          </div>
-          <span className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
-            Ess<span className="text-[#0095D9]">k</span>ay
-          </span>
+          <div className="w-5 h-5 sm:w-6 sm:h-6 bg-[#0095D9] text-white font-bold text-xs flex items-center justify-center rounded-xs">{copy.text_1}</div>
+          <span className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">{copy.Ess}<span className="text-[#0095D9]">{copy.k}</span>{copy.ay}</span>
         </div>
       );
 
     case 'lnt-construction':
       return (
         <div className="flex items-center gap-2 select-none">
-          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 border-slate-700 flex items-center justify-center text-[9px] sm:text-[10px] font-black text-slate-800 shrink-0">
-            L&amp;T
-          </div>
+          <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full border-2 border-slate-700 flex items-center justify-center text-[9px] sm:text-[10px] font-black text-slate-800 shrink-0">{copy.LampT}</div>
           <div className="text-left">
-            <span className="block text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">
-              L&amp;T Construction
-            </span>
-            <span className="block text-[7.5px] sm:text-[8px] italic text-slate-500">
-              Water &amp; Effluent Treatment
-            </span>
+            <span className="block text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">{copy.LampT_Construction}</span>
+            <span className="block text-[7.5px] sm:text-[8px] italic text-slate-500">{copy.Water_amp_Effluent_Treatment}</span>
           </div>
         </div>
       );
@@ -187,8 +162,8 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
     case 'skyfri-energy':
       return (
         <div className="flex items-baseline gap-1 select-none">
-          <span className="text-lg sm:text-xl font-extrabold text-[#0F172A] tracking-tight">Skyfri</span>
-          <span className="text-xs font-semibold text-[#0284C7]">Energy</span>
+          <span className="text-lg sm:text-xl font-extrabold text-[#0F172A] tracking-tight">{copy.Skyfri}</span>
+          <span className="text-xs font-semibold text-[#0284C7]">{copy.Energy}</span>
         </div>
       );
 
@@ -199,11 +174,9 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
             <span className="w-4 h-4 rounded-full border-2 border-[#A61C5C] flex items-center justify-center text-[9px] text-[#A61C5C] font-bold">
               ✦
             </span>
-            <span className="text-base sm:text-lg font-bold text-[#A61C5C] tracking-tight">inspire</span>
+            <span className="text-base sm:text-lg font-bold text-[#A61C5C] tracking-tight">{copy.inspire}</span>
           </div>
-          <span className="text-[8px] sm:text-[9px] font-semibold text-slate-500 tracking-widest uppercase">
-            CLEAN ENERGY
-          </span>
+          <span className="text-[8px] sm:text-[9px] font-semibold text-slate-500 tracking-widest uppercase">{copy.CLEAN_ENERGY}</span>
         </div>
       );
 
@@ -212,21 +185,17 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
         <div className="flex flex-col items-center justify-center select-none">
           <div className="flex items-center gap-1.5">
             <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#E31E24] via-amber-400 to-[#1B4EA0] inline-block" />
-            <span className="text-sm sm:text-base font-black text-[#12284C] tracking-wide">SUDHIR</span>
+            <span className="text-sm sm:text-base font-black text-[#12284C] tracking-wide">{copy.SUDHIR}</span>
           </div>
-          <span className="text-[8px] text-slate-500 font-medium">Powering The Future</span>
+          <span className="text-[8px] text-slate-500 font-medium">{copy.Powering_The_Future}</span>
         </div>
       );
 
     case 'kec-international':
       return (
         <div className="flex flex-col items-center justify-center select-none">
-          <span className="text-xl sm:text-2xl font-black text-[#1B3F8B] tracking-tight leading-none">
-            KEC
-          </span>
-          <span className="text-[7px] sm:text-[7.5px] font-semibold text-slate-600 tracking-wider mt-0.5">
-            KEC INTERNATIONAL LIMITED
-          </span>
+          <span className="text-xl sm:text-2xl font-black text-[#1B3F8B] tracking-tight leading-none">{copy.KEC}</span>
+          <span className="text-[7px] sm:text-[7.5px] font-semibold text-slate-600 tracking-wider mt-0.5">{copy.KEC_INTERNATIONAL_LIMITED}</span>
         </div>
       );
 
@@ -235,9 +204,9 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
         <div className="flex items-center gap-2 select-none">
           <span className="text-xl sm:text-2xl font-black text-[#4EA63B] leading-none">श्री</span>
           <div className="text-left leading-none">
-            <span className="block text-[9px] sm:text-[10px] font-bold text-[#4EA63B]">SHREE</span>
-            <span className="block text-[9px] sm:text-[10px] font-bold text-[#4EA63B]">RENUKA</span>
-            <span className="block text-[9px] sm:text-[10px] font-extrabold text-[#1E5631]">SUGARS</span>
+            <span className="block text-[9px] sm:text-[10px] font-bold text-[#4EA63B]">{copy.SHREE}</span>
+            <span className="block text-[9px] sm:text-[10px] font-bold text-[#4EA63B]">{copy.RENUKA}</span>
+            <span className="block text-[9px] sm:text-[10px] font-extrabold text-[#1E5631]">{copy.SUGARS}</span>
           </div>
         </div>
       );
@@ -245,27 +214,17 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
     case 'bhageria-industries':
       return (
         <div className="flex flex-col items-center justify-center select-none">
-          <div className="w-6 h-7 rounded-r-full bg-[#D9232A] text-white font-black text-sm sm:text-base flex items-center justify-center">
-            B
-          </div>
-          <span className="text-[8.5px] sm:text-[9px] font-bold text-[#D9232A] mt-1">
-            Bhageria Industries Limited
-          </span>
+          <div className="w-6 h-7 rounded-r-full bg-[#D9232A] text-white font-black text-sm sm:text-base flex items-center justify-center">{copy.B}</div>
+          <span className="text-[8.5px] sm:text-[9px] font-bold text-[#D9232A] mt-1">{copy.Bhageria_Industries_Limited}</span>
         </div>
       );
 
     case 'volt-age-energy':
       return (
         <div className="flex flex-col items-center justify-center select-none">
-          <div className="w-6 h-6 rounded-full bg-amber-300 border-2 border-emerald-600 flex items-center justify-center text-[#1B3F8B] font-black text-xs">
-            V
-          </div>
-          <span className="text-[9px] sm:text-[10px] font-extrabold text-[#1B3F8B] tracking-wider mt-0.5">
-            VOLT-AGE
-          </span>
-          <span className="text-[7px] font-semibold text-emerald-700 tracking-wider">
-            ENERGY PVT. LTD.
-          </span>
+          <div className="w-6 h-6 rounded-full bg-amber-300 border-2 border-emerald-600 flex items-center justify-center text-[#1B3F8B] font-black text-xs">{copy.V}</div>
+          <span className="text-[9px] sm:text-[10px] font-extrabold text-[#1B3F8B] tracking-wider mt-0.5">{copy.VOLTAGE}</span>
+          <span className="text-[7px] font-semibold text-emerald-700 tracking-wider">{copy.ENERGY_PVT_LTD}</span>
         </div>
       );
 
@@ -273,12 +232,12 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
       return (
         <div className="flex items-center gap-2 select-none">
           <div className="w-8 h-8 bg-[#004B87] text-white flex flex-col items-center justify-center rounded-xs shrink-0">
-            <span className="text-[11px] font-black leading-none">M⁺</span>
-            <span className="text-[6.5px] tracking-wider text-amber-400 font-bold mt-0.5">SOLAR</span>
+            <span className="text-[11px] font-black leading-none">{copy.M}</span>
+            <span className="text-[6.5px] tracking-wider text-amber-400 font-bold mt-0.5">{copy.SOLAR}</span>
           </div>
           <div className="text-left leading-tight">
-            <span className="block text-[9.5px] sm:text-[10px] font-extrabold text-[#004B87]">AMPLUS SOLAR</span>
-            <span className="block text-[7px] text-slate-500">A member of Gentari group</span>
+            <span className="block text-[9.5px] sm:text-[10px] font-extrabold text-[#004B87]">{copy.AMPLUS_SOLAR}</span>
+            <span className="block text-[7px] text-slate-500">{copy.A_member_of_Gentari_group}</span>
           </div>
         </div>
       );
@@ -287,20 +246,16 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
       return (
         <div className="flex flex-col items-center justify-center select-none">
           <div className="w-6 h-4.5 rounded-t-full bg-gradient-to-r from-[#005CAB] via-amber-300 to-emerald-500 mb-1" />
-          <span className="text-[10px] sm:text-[11px] font-extrabold italic text-[#004B87] leading-none">
-            JUBILANT
-          </span>
-          <span className="text-[9px] sm:text-[10px] font-bold text-[#12284C] tracking-wider">INGREVIA</span>
+          <span className="text-[10px] sm:text-[11px] font-extrabold italic text-[#004B87] leading-none">{copy.JUBILANT}</span>
+          <span className="text-[9px] sm:text-[10px] font-bold text-[#12284C] tracking-wider">{copy.INGREVIA}</span>
         </div>
       );
 
     case 'meil':
       return (
         <div className="flex items-center gap-2 select-none">
-          <div className="w-6 h-6 bg-[#E31E24] text-white font-black text-xs sm:text-sm flex items-center justify-center rounded-xs">
-            M
-          </div>
-          <span className="text-xl sm:text-2xl font-black text-[#004B87] tracking-tight">meil</span>
+          <div className="w-6 h-6 bg-[#E31E24] text-white font-black text-xs sm:text-sm flex items-center justify-center rounded-xs">{copy.M_}</div>
+          <span className="text-xl sm:text-2xl font-black text-[#004B87] tracking-tight">{copy.meil}</span>
         </div>
       );
 
@@ -309,13 +264,9 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
         <div className="flex flex-col items-center justify-center select-none">
           <div className="flex items-center gap-1">
             <span className="text-[#0095D9] font-black text-sm">❖</span>
-            <span className="text-xs sm:text-sm font-extrabold text-[#0066B3]">
-              Shr<span className="text-[#E31E24]">ee</span>Tech
-            </span>
+            <span className="text-xs sm:text-sm font-extrabold text-[#0066B3]">{copy.Shr}<span className="text-[#E31E24]">{copy.ee}</span>{copy.Tech}</span>
           </div>
-          <span className="text-[7.5px] font-semibold text-[#0066B3]">
-            We Engineer Infinite Possibilities
-          </span>
+          <span className="text-[7.5px] font-semibold text-[#0066B3]">{copy.We_Engineer_Infinite_Possibilities}</span>
         </div>
       );
 
@@ -324,12 +275,8 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
         <div className="flex items-center gap-2 select-none">
           <div className="w-5 h-5 bg-[#29A8DF] rounded-xs shrink-0" />
           <div className="text-left leading-tight">
-            <span className="block text-[11px] sm:text-xs font-black text-slate-800 tracking-tight">
-              KALPA-TARU
-            </span>
-            <span className="block text-[7px] font-bold text-slate-600">
-              POWER TRANSMISSION LIMITED
-            </span>
+            <span className="block text-[11px] sm:text-xs font-black text-slate-800 tracking-tight">{copy.KALPATARU}</span>
+            <span className="block text-[7px] font-bold text-slate-600">{copy.POWER_TRANSMISSION_LIMITED}</span>
           </div>
         </div>
       );
@@ -338,12 +285,10 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
       return (
         <div className="flex flex-col items-center justify-center select-none">
           <span className="text-base sm:text-lg font-bold tracking-tight">
-            <span className="text-[#58A618]">Clean</span>
-            <span className="text-slate-600">Max</span>
+            <span className="text-[#58A618]">{copy.Clean}</span>
+            <span className="text-slate-600">{copy.Max}</span>
           </span>
-          <span className="px-1.5 py-0.5 bg-[#58A618] text-white text-[6.5px] font-bold tracking-widest uppercase">
-            POWERING SUSTAINABILITY
-          </span>
+          <span className="px-1.5 py-0.5 bg-[#58A618] text-white text-[6.5px] font-bold tracking-widest uppercase">{copy.POWERING_SUSTAINABILITY}</span>
         </div>
       );
 
@@ -354,10 +299,8 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
             ⚡
           </div>
           <div className="text-left leading-none">
-            <span className="block text-base sm:text-lg font-extrabold text-[#12284C]">onix</span>
-            <span className="block text-[7.5px] font-semibold text-slate-500">
-              Renewable Limited
-            </span>
+            <span className="block text-base sm:text-lg font-extrabold text-[#12284C]">{copy.onix}</span>
+            <span className="block text-[7.5px] font-semibold text-slate-500">{copy.Renewable_Limited}</span>
           </div>
         </div>
       );
@@ -367,25 +310,21 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
         <div className="flex flex-col items-center justify-center select-none">
           <div className="flex items-center gap-1.5">
             <span className="text-amber-500 font-black text-xs">▲</span>
-            <span className="text-base sm:text-lg font-black text-[#4A3B32] tracking-tight">L&amp;W</span>
+            <span className="text-base sm:text-lg font-black text-[#4A3B32] tracking-tight">{copy.LampW}</span>
           </div>
-          <span className="text-[7px] font-bold text-slate-500 tracking-wider">
-            BUILDING WITH INTEGRITY
-          </span>
+          <span className="text-[7px] font-bold text-slate-500 tracking-wider">{copy.BUILDING_WITH_INTEGRITY}</span>
         </div>
       );
 
+    default: return <span className="font-semibold text-[#234075]">{client.name}</span>;
     case 'paranjape-autocast':
-    default:
       return (
         <div className="flex items-center gap-2 select-none">
-          <div className="w-6 h-7 rounded-b-full border-2 border-slate-900 flex items-center justify-center text-[9px] font-black text-[#D9232A]">
-            PA
-          </div>
+          <div className="w-6 h-7 rounded-b-full border-2 border-slate-900 flex items-center justify-center text-[9px] font-black text-[#D9232A]">{copy.PA}</div>
           <div className="text-left leading-tight">
-            <span className="block text-[9px] font-black text-[#B91C1C]">PARANJAPE</span>
-            <span className="block text-[9px] font-black text-[#B91C1C]">AUTOCAST</span>
-            <span className="block text-[8px] font-extrabold text-[#B91C1C]">PVT. LTD.</span>
+            <span className="block text-[9px] font-black text-[#B91C1C]">{copy.PARANJAPE}</span>
+            <span className="block text-[9px] font-black text-[#B91C1C]">{copy.AUTOCAST}</span>
+            <span className="block text-[8px] font-extrabold text-[#B91C1C]">{copy.PVT_LTD}</span>
           </div>
         </div>
       );
@@ -393,6 +332,12 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
 };
 
 export const ClientsSection: React.FC = () => {
+  const { CLIENTS_LIST } = useSite();
+  return CLIENTS_LIST.length ? <Carousel key={CLIENTS_LIST.length} /> : null;
+};
+
+const Carousel: React.FC = () => {
+  const { CLIENTS_LIST, PAGE_TEXT: { ClientsSection: copy } } = useSite();
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [visibleCount, setVisibleCount] = useState<number>(5);
   const [containerWidth, setContainerWidth] = useState<number>(() => {
@@ -415,7 +360,7 @@ export const ClientsSection: React.FC = () => {
   // Programmatically duplicate the client logo sequence 3 times for a seamless, continuous infinite loop
   const duplicatedClients = useMemo(() => {
     return [...CLIENTS_LIST, ...CLIENTS_LIST, ...CLIENTS_LIST];
-  }, []);
+  }, [CLIENTS_LIST]);
 
   // Check reduced-motion preference
   useEffect(() => {
@@ -600,16 +545,9 @@ export const ClientsSection: React.FC = () => {
         {/* Section Heading & Controls — Tightened vertical space */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
           <div>
-            <p className="text-xs font-semibold text-[#A5370C] tracking-wider uppercase mb-1.5">
-              Our Trusted Clients &nbsp;·&nbsp; Power &amp; Industrial Partners
-            </p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight">
-              Trusted by Leading Industrial &amp; Power Organizations
-            </h2>
-            <p className="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
-              Serving premier utilities, energy developers, multinational industrial plants,
-              and EPC contractors across India.
-            </p>
+            <p className="text-xs font-semibold text-[#A5370C] tracking-wider uppercase mb-1.5">{copy.Our_Trusted_Clients_nbspnbsp_Power}</p>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight">{copy.Trusted_by_Leading_Industrial_amp}</h2>
+            <p className="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">{copy.Serving_premier_utilities_energy_developers}</p>
           </div>
 
           {/* Interactive Navigation Controls & Status Indicator */}
@@ -620,20 +558,19 @@ export const ClientsSection: React.FC = () => {
               <span>
                 {displayIndex} / {totalOriginal}
               </span>
-              {isHovered && <span className="text-[10px] text-amber-600 font-sans ml-1">(Paused)</span>}
+              {isHovered && <span className="text-[10px] text-amber-600 font-sans ml-1">{copy.Paused}</span>}
             </div>
 
             {!prefersReducedMotion && (
             <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#234075]"
               onClick={() => setPaused(value => !value)}>
-              {paused ? 'Resume' : 'Pause'} carousel
-            </button>
+              {paused ? 'Resume' : 'Pause'} {copy.carousel}</button>
           )}
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={slidePrev}
-                aria-label="Slide to previous logo"
+                aria-label={copy.Slide_to_previous_logo}
                 className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white border border-slate-200 text-[#234075] hover:text-[#EA5B25] hover:border-[#EA5B25]/50 hover:bg-orange-50/40 flex items-center justify-center transition-all duration-150 cursor-pointer shadow-2xs focus-visible:outline-2 focus-visible:outline-[#EA5B25]"
               >
                 <ChevronLeft className="w-5 h-5" />
@@ -642,7 +579,7 @@ export const ClientsSection: React.FC = () => {
               <button
                 type="button"
                 onClick={slideNext}
-                aria-label="Slide to next logo"
+                aria-label={copy.Slide_to_next_logo}
                 className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white border border-slate-200 text-[#234075] hover:text-[#EA5B25] hover:border-[#EA5B25]/50 hover:bg-orange-50/40 flex items-center justify-center transition-all duration-150 cursor-pointer shadow-2xs focus-visible:outline-2 focus-visible:outline-[#EA5B25]"
               >
                 <ChevronRight className="w-5 h-5" />

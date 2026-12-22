@@ -68,9 +68,13 @@ class IsolativeBackendIntegrationTest {
     @Autowired
     private org.springframework.jdbc.core.JdbcTemplate jdbc;
 
+    @Autowired
+    private com.isolative.backend.notification.VisitorReceipts receipts;
+
     @BeforeEach
     void resetState() throws Exception {
         greenMail.purgeEmailFromAllMailboxes();
+        jdbc.update("DELETE FROM visitor_receipt");
         jdbc.update("DELETE FROM service_activity");
         notificationLogRepository.deleteAll();
         enquiryLockRepository.deleteAll();
@@ -142,6 +146,13 @@ class IsolativeBackendIntegrationTest {
             .andExpect(jsonPath("$.existingEnquiryId").value(enquiryId));
 
         assertThat(greenMail.getReceivedMessages()).hasSize(1);
+        receipts.deliverPending();
+        receipts.deliverPending();
+        assertThat(greenMail.getReceivedMessages()).hasSize(2);
+        var confirmation = greenMail.getReceivedMessages()[1];
+        assertThat(confirmation.getAllRecipients()[0].toString()).isEqualTo("rohan.deshmukh@example.com");
+        assertThat(confirmation.getContent().toString()).contains("Transformer Testing",enquiryId);
+
     }
 
     @Test
@@ -421,6 +432,11 @@ class IsolativeBackendIntegrationTest {
         String applicationId = objectMapper.readTree(submitRes.getResponse().getContentAsString())
             .get("applicationId").asText();
 
+        receipts.deliverPending();
+        assertThat(greenMail.getReceivedMessages()).hasSize(1);
+        var receipt = greenMail.getReceivedMessages()[0];
+        assertThat(receipt.getAllRecipients()[0].toString()).isEqualTo("vikram.patil@example.com");
+        assertThat(receipt.getContent().toString()).contains("Sr. Testing Engineer", applicationId);
         // Unauthenticated read denied
         mockMvc.perform(get("/api/v1/admin/careers/applications"))
             .andExpect(status().isUnauthorized());
@@ -502,5 +518,33 @@ class IsolativeBackendIntegrationTest {
         assertThat(greenMail.getReceivedMessages()).hasSize(9);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM service_activity WHERE mail_state='SENT'", Integer.class)).isEqualTo(9);
         jdbc.update("DELETE FROM service_activity");
+    }
+
+    @Test
+    void sitePublishing() throws Exception {
+        var admin = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+            .user("editor@example.org").roles("ADMIN");
+        var result = mockMvc.perform(get("/api/v1/site")).andExpect(status().isOk()).andReturn();
+        var doc = objectMapper.readTree(result.getResponse().getContentAsByteArray());
+        var contact = (com.fasterxml.jackson.databind.node.ObjectNode)doc.at("/content/SITE_CONFIG/contact");
+        var jobs = (com.fasterxml.jackson.databind.node.ArrayNode)doc.at("/content/CAREER_OPENINGS");
+        jobs.removeAll();
+        contact.put("linkedInUrl","javascript:invalid");
+        mockMvc.perform(patch("/api/v1/admin/site").contentType(MediaType.APPLICATION_JSON)
+            .content(doc.toString())).andExpect(status().isUnauthorized());
+        mockMvc.perform(patch("/api/v1/admin/site").with(admin).contentType(MediaType.APPLICATION_JSON)
+            .content(doc.toString())).andExpect(status().isBadRequest());
+        contact.put("linkedInUrl","https://example.org/");
+        mockMvc.perform(patch("/api/v1/admin/site").with(admin).contentType(MediaType.APPLICATION_JSON)
+            .content(doc.toString())).andExpect(status().isOk());
+        mockMvc.perform(patch("/api/v1/admin/site").with(admin).contentType(MediaType.APPLICATION_JSON)
+            .content(doc.toString())).andExpect(status().isConflict());
+        mockMvc.perform(get("/api/v1/site?after=1")).andExpect(status().isNoContent());
+        mockMvc.perform(post("/api/v1/careers/applications").contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(Map.of("position","Sr. Testing Engineer","applicantName","Example",
+                "phone","1234567890","email","test@example.org")))).andExpect(status().isConflict());
+        mockMvc.perform(post("/api/v1/admin/site/images").with(admin).contentType(MediaType.IMAGE_PNG)
+            .content("invalid")).andExpect(status().isBadRequest());
+        jdbc.update("UPDATE site_publication SET document=NULL,revision=0");
     }
 }

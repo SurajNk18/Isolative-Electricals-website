@@ -1,13 +1,15 @@
+import { useSite } from '../data/site';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import routes from '../routes.json';
 
 export function RouteMetadata() {
   const { pathname } = useLocation();
+  const { SEO } = useSite();
   useEffect(() => {
     const path = pathname.replace(/\/+$/, '').toLowerCase() || '/';
     const key = Object.hasOwn(routes, path) ? path as keyof typeof routes : '/404';
-    const [title, description] = routes[key];
+    const [title, description] = key === '/admin' ? routes[key] : [SEO[key].title, SEO[key].description];
     document.title = title + ' | Isolative Electricals';
     const canonical = new URL(key, location.origin).href;
     const values = {
@@ -20,6 +22,6 @@ export function RouteMetadata() {
     }
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonical);
     document.querySelector<HTMLElement>('#main-content')?.focus({ preventScroll: true });
-  }, [pathname]);
+  }, [pathname, SEO]);
   return null;
 }

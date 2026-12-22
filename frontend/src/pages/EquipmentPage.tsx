@@ -1,3 +1,4 @@
+import { useSite } from '../data/site';
 import { Modal } from '../components/Modal';
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
@@ -13,27 +14,20 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
-import { EQUIPMENT_LIST, EquipmentItem } from '../data/companyData';
-import equipmentHeroSubstation from '../assets/images/equipment_hero_substation_golden_hour_1792663159734.webp';
+import { EquipmentItem } from '../data/companyData';
+
 
 export const EquipmentPage: React.FC = () => {
+  const { EQUIPMENT_LIST, categories, PAGE_TEXT: { EquipmentPage: copy }, PAGE_IMAGES: { equipmentHeroSubstation } } = useSite();
   const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [activeModalItem, setActiveModalItem] = useState<EquipmentItem | null>(null);
+  const [selection, setActiveModalItem] = useState<EquipmentItem | null>(null);
+  const activeModalItem = EQUIPMENT_LIST.find(row => row.id === selection?.id);
 
 
   // Filter categories
-  const categories = [
-    { id: 'all', label: 'All Equipment' },
-    { id: 'transformer', label: 'Transformer Diagnostics' },
-    { id: 'breaker', label: 'Circuit Breaker & DCRM' },
-    { id: 'insulation', label: 'Insulation & Tan Delta' },
-    { id: 'ct', label: 'Current Transformer (CT)' },
-    { id: 'protection', label: 'Protection & Relay' },
-    { id: 'grounding', label: 'Earthing & Grounding' },
-    { id: 'withstand', label: 'High-Voltage Withstand' },
-  ];
+
 
   const filteredEquipment = EQUIPMENT_LIST.filter((item) => {
     // Search query match
@@ -47,44 +41,7 @@ export const EquipmentPage: React.FC = () => {
     if (!matchesSearch) return false;
 
     if (selectedCategory === 'all') return true;
-    if (selectedCategory === 'transformer') {
-      return (
-        item.id === 'omicron-testrano-600' ||
-        item.id === 'megger-frax99' ||
-        item.id === 'scope-trm-104'
-      );
-    }
-    if (selectedCategory === 'breaker') {
-      return (
-        item.id === 'dcrm-test-kit' ||
-        item.id === 'time-interval-meter' ||
-        item.id === 'crm-contact-resistance-kit'
-      );
-    }
-    if (selectedCategory === 'insulation') {
-      return (
-        item.id === 'omicron-cp-td12' ||
-        item.id === 'megger-delta-4110' ||
-        item.id === '5kv-10kv-insulation-tester'
-      );
-    }
-    if (selectedCategory === 'ct') {
-      return item.id === 'omicron-ct-analyzer' || item.id === 'ske-5200-knee-point';
-    }
-    if (selectedCategory === 'protection') {
-      return (
-        item.id === 'omicron-cmc-310' ||
-        item.id === 'isa-3-phase-relay-kit' ||
-        item.id === 'omicron-cmc-500'
-      );
-    }
-    if (selectedCategory === 'grounding') {
-      return item.id === 'ert-metravi-1501';
-    }
-    if (selectedCategory === 'withstand') {
-      return item.id === 'hi-pot-test-kit';
-    }
-    return true;
+    return item.group === selectedCategory;
   });
 
   const handleEnquire = (equipmentName: string) => {
@@ -96,10 +53,10 @@ export const EquipmentPage: React.FC = () => {
     <div>
       {/* 1. Dedicated Page Header with Breadcrumbs & Testing Instruments Substation Background */}
       <PageHeader
-        title="Our Testing Equipment"
-        subtitle="Browse the test instruments we use for transformer diagnostics, protection testing and substation commissioning."
-        breadcrumbCurrent="Our Equipment"
-        kicker="Tier-1 Precision Diagnostic Fleet"
+        title={copy.Our_Testing_Equipment}
+        subtitle={copy.Browse_the_test_instruments_we}
+        breadcrumbCurrent={copy.Our_Equipment}
+        kicker={copy.Tier1_Precision_Diagnostic_Fleet}
         backgroundImage={equipmentHeroSubstation}
         backgroundOverlayOpacity={0.15}
       />
@@ -113,8 +70,8 @@ export const EquipmentPage: React.FC = () => {
                 <FileCheck2 className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-sm font-bold text-[#0F172A]">Annual Traceable Calibration</p>
-                <p className="text-xs text-slate-500">Every test set is certified with NABL-traceable calibration</p>
+                <p className="text-sm font-bold text-[#0F172A]">{copy.Annual_Traceable_Calibration}</p>
+                <p className="text-xs text-slate-500">{copy.Every_test_set_is_certified}</p>
               </div>
             </div>
 
@@ -123,8 +80,8 @@ export const EquipmentPage: React.FC = () => {
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-sm font-bold text-[#0F172A]">Global Tier-1 Manufacturers</p>
-                <p className="text-xs text-slate-500">Authentic OMICRON, Megger, Scope, and specialized test sets</p>
+                <p className="text-sm font-bold text-[#0F172A]">{copy.Global_Tier1_Manufacturers}</p>
+                <p className="text-xs text-slate-500">{copy.Authentic_OMICRON_Megger_Scope_and}</p>
               </div>
             </div>
 
@@ -133,8 +90,8 @@ export const EquipmentPage: React.FC = () => {
                 <Wrench className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-sm font-bold text-[#0F172A]">Pan-India Rapid Mobilization</p>
-                <p className="text-xs text-slate-500">Field-ready transit cases ready for immediate emergency testing</p>
+                <p className="text-sm font-bold text-[#0F172A]">{copy.PanIndia_Rapid_Mobilization}</p>
+                <p className="text-xs text-slate-500">{copy.Fieldready_transit_cases_ready_for}</p>
               </div>
             </div>
           </div>
@@ -147,16 +104,9 @@ export const EquipmentPage: React.FC = () => {
           {/* Section Heading & Category Filter Controls */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div>
-              <p className="text-xs font-semibold text-[#A5370C] tracking-wider uppercase mb-1.5">
-                Technical Instrumentation Fleet
-              </p>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight">
-                High-Precision Test Kits
-              </h2>
-              <p className="mt-2 text-slate-600 text-sm sm:text-base max-w-2xl">
-                Explore our dedicated testing equipment deployed by certified testing engineers
-                across power utilities, industrial switchyards, and solar substations.
-              </p>
+              <p className="text-xs font-semibold text-[#A5370C] tracking-wider uppercase mb-1.5">{copy.Technical_Instrumentation_Fleet}</p>
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight">{copy.HighPrecision_Test_Kits}</h2>
+              <p className="mt-2 text-slate-600 text-sm sm:text-base max-w-2xl">{copy.Explore_our_dedicated_testing_equipment}</p>
             </div>
 
             {/* Quick Search Input */}
@@ -164,7 +114,7 @@ export const EquipmentPage: React.FC = () => {
               <Search className="w-4 h-4 text-slate-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
-                aria-label="Search equipment or brand..." placeholder="Search equipment or brand..."
+                aria-label={copy.Search_equipment_or_brand} placeholder={copy.Search_equipment_or_brand}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#EA5B25] focus:ring-1 focus:ring-[#EA5B25] transition-all"
@@ -174,9 +124,7 @@ export const EquipmentPage: React.FC = () => {
                   type="button"
                   onClick={() => setSearchQuery('')}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-600 text-xs"
-                >
-                  Clear
-                </button>
+                >{copy.Clear}</button>
               )}
             </div>
           </div>
@@ -271,9 +219,7 @@ export const EquipmentPage: React.FC = () => {
 
                       {/* Key Application Highlights (Top 3 items) */}
                       <div className="pt-2">
-                        <p className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                          Key Diagnostics:
-                        </p>
+                        <p className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">{copy.Key_Diagnostics}</p>
                         <ul className="space-y-1">
                           {equipment.applications.slice(0, 3).map((app, idx) => (
                             <li key={idx} className="flex items-center gap-1.5 text-xs text-slate-600">
@@ -293,7 +239,7 @@ export const EquipmentPage: React.FC = () => {
                       onClick={() => setActiveModalItem(equipment)}
                       className="text-xs font-semibold text-[#234075] hover:text-[#EA5B25] transition-colors inline-flex items-center gap-1 cursor-pointer py-1.5"
                     >
-                      <span>Technical Specs</span>
+                      <span>{copy.Technical_Specs}</span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
 
@@ -301,18 +247,14 @@ export const EquipmentPage: React.FC = () => {
                       type="button"
                       onClick={() => handleEnquire(equipment.name)}
                       className="text-xs font-semibold px-3 py-1.5 rounded-md bg-[#C2410C] hover:bg-[#9A3412] text-white transition-colors cursor-pointer"
-                    >
-                      Enquire Kit
-                    </button>
+                    >{copy.Enquire_Kit}</button>
                   </div>
                 </article>
               ))}
             </div>
           ) : (
             <div className="bg-white rounded-xl p-12 text-center border border-slate-200">
-              <p className="text-slate-600 text-sm">
-                No equipment matched your search &ldquo;{searchQuery}&rdquo;.
-              </p>
+              <p className="text-slate-600 text-sm">{copy.No_equipment_matched_your_search}{searchQuery}{copy.rdquo}</p>
               <button
                 type="button"
                 onClick={() => {
@@ -320,9 +262,7 @@ export const EquipmentPage: React.FC = () => {
                   setSelectedCategory('all');
                 }}
                 className="mt-3 text-xs font-semibold text-[#A5370C] hover:underline"
-              >
-                Reset Filters
-              </button>
+              >{copy.Reset_Filters}</button>
             </div>
           )}
         </div>
@@ -330,13 +270,12 @@ export const EquipmentPage: React.FC = () => {
 
       {/* 4. Equipment Technical Details Modal */}
       {activeModalItem && (
-        <Modal label="Equipment details" onClose={() => setActiveModalItem(null)}>
+        <Modal label={copy.Equipment_details} onClose={() => setActiveModalItem(null)}>
           <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
             {/* Modal Header */}
             <div className="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between z-10">
               <div>
-                <span className="text-xs font-mono font-semibold text-[#A5370C]">
-                  Equipment #{activeModalItem.number}
+                <span className="text-xs font-mono font-semibold text-[#A5370C]">{copy.Equipment}{activeModalItem.number}
                 </span>
                 <h3 className="text-xl font-bold text-[#0F172A]">
                   {activeModalItem.name}
@@ -351,7 +290,7 @@ export const EquipmentPage: React.FC = () => {
                 type="button"
                 onClick={() => setActiveModalItem(null)}
                 className="p-1.5 rounded-lg text-slate-600 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-                aria-label="Close modal"
+                aria-label={copy.Close_modal}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -371,17 +310,13 @@ export const EquipmentPage: React.FC = () => {
               {/* Manufacturer & Category Grid */}
               <div className="grid grid-cols-2 gap-4 text-xs">
                 <div className="p-3 rounded-lg bg-slate-50 border border-slate-100">
-                  <span className="text-slate-600 uppercase tracking-wider block font-semibold mb-0.5">
-                    Manufacturer / Brand
-                  </span>
+                  <span className="text-slate-600 uppercase tracking-wider block font-semibold mb-0.5">{copy.Manufacturer_Brand}</span>
                   <span className="text-sm font-bold text-[#234075]">
                     {activeModalItem.manufacturer}
                   </span>
                 </div>
                 <div className="p-3 rounded-lg bg-slate-50 border border-slate-100">
-                  <span className="text-slate-600 uppercase tracking-wider block font-semibold mb-0.5">
-                    Testing Category
-                  </span>
+                  <span className="text-slate-600 uppercase tracking-wider block font-semibold mb-0.5">{copy.Testing_Category}</span>
                   <span className="text-sm font-bold text-[#0F172A]">
                     {activeModalItem.category}
                   </span>
@@ -390,9 +325,7 @@ export const EquipmentPage: React.FC = () => {
 
               {/* Detailed Usage */}
               <div>
-                <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">
-                  Detailed Operational Scope
-                </h4>
+                <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">{copy.Detailed_Operational_Scope}</h4>
                 <p className="text-sm text-slate-600 leading-relaxed">
                   {activeModalItem.detailedUsage || activeModalItem.shortPurpose}
                 </p>
@@ -401,9 +334,7 @@ export const EquipmentPage: React.FC = () => {
               {/* Supported Tests */}
               {activeModalItem.supportedTests && (
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">
-                    Supported Diagnostic Procedures
-                  </h4>
+                  <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">{copy.Supported_Diagnostic_Procedures}</h4>
                   <ul className="space-y-1.5">
                     {activeModalItem.supportedTests.map((test, idx) => (
                       <li key={idx} className="flex items-start gap-2 text-xs text-slate-700">
@@ -417,9 +348,7 @@ export const EquipmentPage: React.FC = () => {
 
               {/* Supported Apparatus */}
               <div>
-                <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">
-                  Applicable Substation Assets
-                </h4>
+                <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">{copy.Applicable_Substation_Assets}</h4>
                 <div className="flex flex-wrap gap-1.5">
                   {activeModalItem.applications.map((app, idx) => (
                     <span
@@ -437,7 +366,7 @@ export const EquipmentPage: React.FC = () => {
                 <div className="p-3.5 rounded-lg bg-amber-50/70 border border-amber-200/80 text-xs text-amber-900">
                   <div className="font-semibold mb-0.5 flex items-center gap-1.5">
                     <AlertCircle className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                    <span>Technical Standard Note</span>
+                    <span>{copy.Technical_Standard_Note}</span>
                   </div>
                   <p className="leading-relaxed">{activeModalItem.technicalNotes}</p>
                 </div>
@@ -450,17 +379,13 @@ export const EquipmentPage: React.FC = () => {
                 type="button"
                 onClick={() => setActiveModalItem(null)}
                 className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
-              >
-                Close
-              </button>
+              >{copy.Close}</button>
 
               <button
                 type="button"
                 onClick={() => handleEnquire(activeModalItem.name)}
                 className="px-5 py-2 text-xs font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors cursor-pointer shadow-xs"
-              >
-                Request Testing With This Kit
-              </button>
+              >{copy.Request_Testing_With_This_Kit}</button>
             </div>
           </div>
         </Modal>
@@ -469,22 +394,15 @@ export const EquipmentPage: React.FC = () => {
       {/* 5. Bottom Consultation Banner */}
       <section className="bg-gradient-to-r from-[#0B1528] via-[#16294C] to-[#234075] text-white py-16 px-4">
         <div className="max-w-4xl mx-auto text-center space-y-4">
-          <p className="text-xs font-semibold text-[#EB962A] tracking-wider uppercase">
-            Custom Diagnostic Testing &amp; Commissioning
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-bold">
-            Need Testing With Our Advanced Instrumentation Fleet?
-          </h2>
-          <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
-            Our certified testing engineers mobilize with our calibrated test fleet pan-India to
-            support routine testing, pre-commissioning verification, and emergency breakdown diagnostics.
-          </p>
+          <p className="text-xs font-semibold text-[#EB962A] tracking-wider uppercase">{copy.Custom_Diagnostic_Testing_amp_Commissioning}</p>
+          <h2 className="text-2xl sm:text-3xl font-bold">{copy.Need_Testing_With_Our_Advanced}</h2>
+          <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">{copy.Our_certified_testing_engineers_mobilize}</p>
           <div className="pt-2 flex flex-wrap justify-center gap-4">
             <Link
               to="/contact"
               className="px-6 py-3 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors cursor-pointer shadow-xs inline-flex items-center gap-2"
             >
-              <span>Request Equipment Consultation</span>
+              <span>{copy.Request_Equipment_Consultation}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

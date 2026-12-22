@@ -2,6 +2,7 @@ package com.isolative.backend.service;
 
 import com.isolative.backend.dto.CareerApplicationRequest;
 import com.isolative.backend.dto.CareerApplicationResponse;
+import com.isolative.backend.notification.VisitorReceipts;
 import com.isolative.backend.entity.CareerApplication;
 import com.isolative.backend.entity.CareerApplicationStatus;
 import com.isolative.backend.exception.ResourceNotFoundException;
@@ -35,11 +36,21 @@ public class CareerApplicationServiceImpl implements CareerApplicationService {
     private final RateLimitService rateLimitService;
     private final CareerApplicationMapper mapper;
 
+    private final VisitorReceipts receipts;
+    private final SiteService site;
+    private final TurnstileVerificationService captcha;
+
     public CareerApplicationServiceImpl(
+        VisitorReceipts receipts,
+        SiteService site,
+        TurnstileVerificationService captcha,
         CareerApplicationRepository repository,
         RateLimitService rateLimitService,
         CareerApplicationMapper mapper
     ) {
+        this.receipts = receipts;
+        this.site = site;
+        this.captcha = captcha;
         this.repository = repository;
         this.rateLimitService = rateLimitService;
         this.mapper = mapper;
@@ -76,6 +87,8 @@ public class CareerApplicationServiceImpl implements CareerApplicationService {
             throw new ValidationException("invalid-summary", "Qualification summary must not exceed 3000 characters.");
         }
 
+        captcha.verify(request.captchaToken());
+        site.checkOpening(position);
         rateLimitService.checkAndConsume(email);
 
         CareerApplication entity = new CareerApplication();
@@ -88,6 +101,7 @@ public class CareerApplicationServiceImpl implements CareerApplicationService {
         entity.setStatus(CareerApplicationStatus.NEW);
 
         CareerApplication saved = repository.save(entity);
+        receipts.enqueue(saved.getApplicationId(), "CAREER");
         return mapper.toResponse(saved);
     }
 

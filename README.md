@@ -78,3 +78,11 @@ Deploy the backend first. Flyway V3 adds two nullable fields and a revision coun
 ## Service operations
 
 [Operator guide, deployment and backup](backend/OPERATIONS.md) covers the workflow added in migration V4. Run the frontend and backend from the same branch. Review the backup instructions before starting the upgraded backend on an existing database.
+
+## Publishing website changes
+
+Sign in to Admin and choose **Edit website**. Use **Section** to edit company details, jobs, services, photos, page copy, navigation, projects, clients and search metadata. Add or remove entries and reorder them before choosing **Publish changes**. This publishes all edits together. Drafts live only in the open editor. If another admin publishes first, copy your unsaved changes and reopen the editor to reconcile them.
+
+Use distinct service titles and job positions. Add an image description when uploading a service photo. Use **Footer services** to choose which links to promote separately. Changing a job title or removing an opening stops applications under its previous title. Previously received applications keep their original position and reference.
+
+Open visitor tabs check for changes every five seconds and on return to the tab. Build from a full checkout of both folders. The frontend bundles the default content in backend/src/main/resources/site.json for initial display and offline fallback. Keep the backend running to see published edits and accept submissions. See [operations](backend/OPERATIONS.md) for V5 and SMTP setup.

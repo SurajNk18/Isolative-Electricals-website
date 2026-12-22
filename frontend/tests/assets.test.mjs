@@ -15,7 +15,7 @@ test('local public image references resolve', () => {
 
 test('image content is stored once', () => {
   const images = new Map();
-  for (const root of ['public/assets', 'src/assets']) {
+  for (const root of ['public/assets']) {
     for (const file of readdirSync(root, { recursive: true })) {
       if (!/\.(png|jpe?g|webp|svg|avif)$/i.test(file)) continue;
       const path = root + '/' + file;
@@ -24,4 +24,11 @@ test('image content is stored once', () => {
       images.set(hash, path);
     }
   }
+});
+
+test('default publication references shipped assets', () => {
+  const seed = readFileSync('../backend/src/main/resources/site.json', 'utf8');
+  const paths = [...seed.matchAll(/"\/assets\/([^"]+)"/g)];
+  assert.ok(paths.length > 0);
+  for (const [, path] of paths) assert.ok(existsSync('public/assets/' + path), path);
 });

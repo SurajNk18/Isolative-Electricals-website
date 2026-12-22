@@ -1,5 +1,6 @@
+import { useSite } from '../data/site';
 import React from 'react';
-import { SITE_CONFIG } from '../data/companyData';
+
 
 interface BrandLogoProps {
   className?: string;
@@ -15,11 +16,12 @@ interface BrandLogoProps {
  * If `SITE_CONFIG.customLogoUrl` is set in `src/data/companyData.ts`, it renders that image file directly.
  */
 export const BrandLogo: React.FC<BrandLogoProps> = ({ className = 'h-12', compact = false }) => {
+  const { SITE_CONFIG, PAGE_TEXT: { BrandLogo: copy } } = useSite();
   if (SITE_CONFIG.customLogoUrl) {
     return (
       <img
         src={SITE_CONFIG.customLogoUrl}
-        alt="Isolative Electricals Private Limited Logo"
+        alt={copy.Isolative_Electricals_Private_Limited_Logo}
         className={`${className} w-auto object-contain select-none`}
         referrerPolicy="no-referrer"
       />
@@ -33,7 +35,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ className = 'h-12', compac
       xmlns="http://www.w3.org/2000/svg"
       className={`${className} w-auto select-none transition-all duration-200`}
       role="img"
-      aria-label="Isolative Electricals Pvt. Ltd. - Isolating Problems, Delivering Solutions."
+      aria-label={copy.Isolative_Electricals_Pvt_Ltd_Isolating}
     >
       <defs>
         {/* Exact two-tone wave split across İSOLATİVE wordmark matching the uploaded RGB logo */}
@@ -98,9 +100,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ className = 'h-12', compac
             fontWeight="800"
             fontSize="74"
             letterSpacing="1.5"
-          >
-            ISOLATIVE
-          </text>
+          >{copy.ISOLATIVE}</text>
         </g>
 
         {/* Bottom Wave Layer (Golden Amber #EB962A) of İSOLATİVE */}
@@ -112,9 +112,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ className = 'h-12', compac
             fontWeight="800"
             fontSize="74"
             letterSpacing="1.5"
-          >
-            ISOLATIVE
-          </text>
+          >{copy.ISOLATIVE}</text>
         </g>
 
         {/* Second Line: ELECTRICALS PVT. LTD. in Dark Navy Blue (#234075) */}
@@ -126,9 +124,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ className = 'h-12', compac
           fontWeight="800"
           fontSize="35.5"
           letterSpacing="1.8"
-        >
-          ELECTRICALS PVT. LTD.
-        </text>
+        >{copy.ELECTRICALS_PVT_LTD}</text>
 
         {/* Third Line: Tagline in Warm Grey (#807976) */}
         {!compact && (
@@ -140,9 +136,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ className = 'h-12', compac
             fontWeight="600"
             fontSize="17.5"
             letterSpacing="1.65"
-          >
-            Isolating Problems, Delivering Solutions.
-          </text>
+          >{copy.Isolating_Problems_Delivering_Solutions}</text>
         )}
       </g>
     </svg>

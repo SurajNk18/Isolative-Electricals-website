@@ -18,6 +18,7 @@ export default defineConfig(() => {
       },
     },
     server: {
+      fs: { allow: [__dirname, path.resolve(__dirname, "../backend/src/main/resources/site.json")] },
       port: 3000,
       host: '127.0.0.1',
       proxy: {

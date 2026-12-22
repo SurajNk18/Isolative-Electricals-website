@@ -1,3 +1,4 @@
+import { SiteEditor } from "../components/SiteEditor";
 import { WorkPanel } from '../components/WorkPanel';
 import { customerKey, fetchActivity, money, summary, type Activity } from '../services/work';
 import { Modal } from '../components/Modal';
@@ -834,6 +835,7 @@ function Dashboard({ reset }: { reset: () => void }) {
               <RefreshCw className="w-4 h-4 text-[#EB962A]" />
               <span>Refresh</span>
             </button>
+            <SiteEditor />
             {isPrimaryAdmin && (
               <button
                 type="button"

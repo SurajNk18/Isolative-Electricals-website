@@ -1,3 +1,4 @@
+import { useSite } from '../data/site';
 import { Modal } from '../components/Modal';
 import React, { useState, useMemo } from 'react';
 import {
@@ -17,14 +18,7 @@ import {
   ChevronDown,
   Info,
 } from 'lucide-react';
-import {
-  PROJECTS_LIST,
-  PROJECTS_SECTION_CONFIG,
-  CATEGORY_INTRO_CONFIG,
-  ProjectItem,
-  PublicProjectCategoryTab,
-  getNormalizedCapacity,
-} from '../data/companyData';
+import { ProjectItem, PublicProjectCategoryTab, getNormalizedCapacity } from '../data/companyData';
 
 interface ProjectsSectionProps {
   onEnquireSimilarProject: (scopeTitle: string) => void;
@@ -51,11 +45,13 @@ const CATEGORY_TABS: CategoryTabConfig[] = [
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   onEnquireSimilarProject,
 }) => {
+  const { CATEGORY_INTRO_CONFIG, PROJECTS_LIST, PROJECTS_SECTION_CONFIG, PAGE_TEXT: { ProjectsSection: copy } } = useSite();
   const [activeTab, setActiveTab] = useState<PublicProjectCategoryTab>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortField, setSortField] = useState<SortField>('capacity');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [selection, setSelectedProject] = useState<ProjectItem | null>(null);
+  const selectedProject = PROJECTS_LIST.find(row => row.id === selection?.id);
 
   // Category counts based on total list
   const categoryCounts = useMemo(() => {
@@ -68,7 +64,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
       'sugar-cogen': PROJECTS_LIST.filter((p) => p.category === 'sugar-cogen').length,
     };
     return counts;
-  }, []);
+  }, [PROJECTS_LIST]);
 
   // Filter projects by category and search
   const filteredProjects = useMemo(() => {
@@ -90,7 +86,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
       return inName || inLocation || inCapVolt || inScope || inClient || inAssoc;
     });
-  }, [activeTab, searchQuery]);
+  }, [activeTab, searchQuery, PROJECTS_LIST]);
 
   // Sort projects
   const sortedProjects = useMemo(() => {
@@ -140,9 +136,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         {/* Section Heading & Introduction */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10">
           <div className="max-w-3xl">
-            <p className="text-xs font-semibold text-[#09645E] tracking-wider uppercase mb-2.5">
-              Field Execution Track Record &nbsp;·&nbsp; Power Infrastructure
-            </p>
+            <p className="text-xs font-semibold text-[#09645E] tracking-wider uppercase mb-2.5">{copy.Field_Execution_Track_Record_nbspnbsp}</p>
             <h2
               id="our-projects-heading"
               className="text-3xl sm:text-4xl font-bold text-[#234075] tracking-tight"
@@ -164,8 +158,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               {PROJECTS_LIST.length}
             </div>
             <div className="text-xs">
-              <p className="font-bold text-[#0F172A]">Verified Projects</p>
-              <p className="text-slate-500">Up to 400 KV Substation &amp; 250 MW</p>
+              <p className="font-bold text-[#0F172A]">{copy.Verified_Projects}</p>
+              <p className="text-slate-500">{copy.Up_to_400_KV_Substation}</p>
             </div>
           </div>
         </div>
@@ -175,7 +169,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           <div
             className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none"
             role="group"
-            aria-label="Filter projects by category"
+            aria-label={copy.Filter_projects_by_category}
           >
             {CATEGORY_TABS.map((tab) => {
               const isActive = activeTab === tab.id;
@@ -201,7 +195,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       isActive ? 'text-[#2DD4BF]' : 'text-slate-500'
                     }`}
                   />
-                  <span>{tab.label}</span>
+                  <span>{CATEGORY_INTRO_CONFIG[tab.id].tabLabel}</span>
                   <span
                     className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                       isActive
@@ -237,8 +231,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     <span>{currentCategoryIntro.tabLabel}</span>
                   </span>
                   <span className="text-[11px] text-slate-200 font-medium hidden sm:inline">
-                    {categoryCounts[activeTab]} Verified Records
-                  </span>
+                    {categoryCounts[activeTab]} {copy.Verified_Records}</span>
                 </div>
               </div>
             </div>
@@ -247,11 +240,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             <div className="lg:col-span-6 space-y-4">
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-teal-50 text-[#09645E] font-bold text-xs uppercase tracking-wider border border-teal-100">
-                  <span>Category Overview</span>
+                  <span>{copy.Category_Overview}</span>
                 </span>
                 <span className="text-xs text-slate-500 font-medium">
-                  • {categoryCounts[activeTab]} Projects Listed
-                </span>
+                  • {categoryCounts[activeTab]} {copy.Projects_Listed}</span>
               </div>
 
               <h3 className="text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight leading-tight">
@@ -264,9 +256,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
               {/* Verified Category Highlights */}
               <div className="pt-2">
-                <h4 className="text-xs font-bold text-[#234075] uppercase tracking-wider mb-2.5">
-                  Verified Technical Highlights
-                </h4>
+                <h4 className="text-xs font-bold text-[#234075] uppercase tracking-wider mb-2.5">{copy.Verified_Technical_Highlights}</h4>
                 <ul className="space-y-2">
                   {currentCategoryIntro.highlights.map((highlight, idx) => (
                     <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-normal">
@@ -286,18 +276,13 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2 border-b border-slate-200">
             <div>
               <div className="flex items-center gap-3">
-                <h3 className="text-2xl sm:text-3xl font-bold text-[#234075]">
-                  Project List
-                </h3>
+                <h3 className="text-2xl sm:text-3xl font-bold text-[#234075]">{copy.Project_List}</h3>
                 <span className="px-3 py-1 rounded-full bg-[#234075] text-white text-xs font-bold shadow-2xs">
                   {sortedProjects.length} {sortedProjects.length === 1 ? 'Project' : 'Projects'}
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                Showing {sortedProjects.length} verified{' '}
-                {activeTab === 'all' ? 'electrical' : currentCategoryIntro.tabLabel.toLowerCase()}{' '}
-                assignments.
-              </p>
+              <p className="text-xs sm:text-sm text-slate-500 mt-1">{copy.Showing} {sortedProjects.length} {copy.verified}{' '}
+                {activeTab === 'all' ? 'electrical' : currentCategoryIntro.tabLabel.toLowerCase()}{' '}{copy.assignments}</p>
             </div>
 
             {/* Search and Sort Tool Controls */}
@@ -307,7 +292,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 <Search className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
-                  aria-label="Search project, location, capacity..." placeholder="Search project, location, capacity..."
+                  aria-label={copy.Search_project_location_capacity} placeholder={copy.Search_project_location_capacity}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-[#234075] focus:ring-1 focus:ring-[#234075] transition-all"
@@ -317,7 +302,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     type="button"
                     onClick={() => setSearchQuery('')}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-600 text-xs p-1"
-                    aria-label="Clear search"
+                    aria-label={copy.Clear_search}
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -326,9 +311,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
               {/* Sort Order Selector */}
               <div className="flex items-center gap-2 shrink-0">
-                <label htmlFor="project-sort-select" className="text-xs font-medium text-slate-500 whitespace-nowrap">
-                  Sort:
-                </label>
+                <label htmlFor="project-sort-select" className="text-xs font-medium text-slate-500 whitespace-nowrap">{copy.Sort}</label>
                 <select
                   id="project-sort-select"
                   value={`${sortField}-${sortOrder}`}
@@ -339,11 +322,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   }}
                   className="text-xs font-semibold bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-[#234075] focus:outline-none focus:border-[#234075]"
                 >
-                  <option value="capacity-desc">Capacity (High to Low)</option>
-                  <option value="capacity-asc">Capacity (Low to High)</option>
-                  <option value="name-asc">Project Name (A to Z)</option>
-                  <option value="name-desc">Project Name (Z to A)</option>
-                  <option value="location-asc">Location (A to Z)</option>
+                  <option value="capacity-desc">{copy.Capacity_High_to_Low}</option>
+                  <option value="capacity-asc">{copy.Capacity_Low_to_High}</option>
+                  <option value="name-asc">{copy.Project_Name_A_to_Z}</option>
+                  <option value="name-desc">{copy.Project_Name_Z_to_A}</option>
+                  <option value="location-asc">{copy.Location_A_to_Z}</option>
                 </select>
               </div>
             </div>
@@ -355,16 +338,14 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               <table className="w-full text-left border-collapse min-w-[760px]">
                 <thead>
                   <tr className="bg-[#234075] text-white text-xs font-bold uppercase tracking-wider">
-                    <th scope="col" className="py-3.5 px-4 w-16 text-center">
-                      Sr. No.
-                    </th>
+                    <th scope="col" className="py-3.5 px-4 w-16 text-center">{copy.Sr_No}</th>
                     <th
                       scope="col"
                       className="py-3.5 px-4 cursor-pointer hover:bg-[#1a315b] transition-colors select-none"
                       onClick={() => handleHeaderSort('name')}
                     >
                       <div className="flex items-center gap-1.5">
-                        <span>Project Name</span>
+                        <span>{copy.Project_Name}</span>
                         {sortField === 'name' ? (
                           sortOrder === 'asc' ? (
                             <ChevronUp className="w-3.5 h-3.5 text-[#2DD4BF]" />
@@ -382,7 +363,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       onClick={() => handleHeaderSort('location')}
                     >
                       <div className="flex items-center gap-1.5">
-                        <span>Location</span>
+                        <span>{copy.Location}</span>
                         {sortField === 'location' ? (
                           sortOrder === 'asc' ? (
                             <ChevronUp className="w-3.5 h-3.5 text-[#2DD4BF]" />
@@ -400,7 +381,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       onClick={() => handleHeaderSort('capacity')}
                     >
                       <div className="flex items-center gap-1.5">
-                        <span>Capacity / Voltage</span>
+                        <span>{copy.Capacity_Voltage}</span>
                         {sortField === 'capacity' ? (
                           sortOrder === 'asc' ? (
                             <ChevronUp className="w-3.5 h-3.5 text-[#2DD4BF]" />
@@ -412,12 +393,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                         )}
                       </div>
                     </th>
-                    <th scope="col" className="py-3.5 px-4 max-w-xs">
-                      Scope of Work
-                    </th>
-                    <th scope="col" className="py-3.5 px-4 w-28 text-center">
-                      View
-                    </th>
+                    <th scope="col" className="py-3.5 px-4 max-w-xs">{copy.Scope_of_Work}</th>
+                    <th scope="col" className="py-3.5 px-4 w-28 text-center">{copy.View}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
@@ -440,13 +417,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                             <div className="space-y-1">
                               <span className="block">{project.projectName}</span>
                               {project.associatedCompany && (
-                                <span className="inline-block text-[11px] font-normal text-slate-500">
-                                  Assoc: {project.associatedCompany}
+                                <span className="inline-block text-[11px] font-normal text-slate-500">{copy.Assoc} {project.associatedCompany}
                                 </span>
                               )}
                               {project.client && (
-                                <span className="inline-block text-[11px] font-normal text-[#09645E]">
-                                  Client: {project.client}
+                                <span className="inline-block text-[11px] font-normal text-[#09645E]">{copy.Client} {project.client}
                                 </span>
                               )}
                             </div>
@@ -482,7 +457,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                               onClick={() => setSelectedProject(project)}
                               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#234075] hover:text-white bg-blue-50 hover:bg-[#234075] transition-colors cursor-pointer border border-blue-200/80 shadow-2xs"
                             >
-                              <span>View Details</span>
+                              <span>{copy.View_Details}</span>
                               <ArrowRight className="w-3 h-3" />
                             </button>
                           </td>
@@ -494,17 +469,13 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       <td colSpan={6} className="py-12 px-4 text-center text-slate-500">
                         <div className="max-w-sm mx-auto space-y-2">
                           <Info className="w-8 h-8 text-slate-600 mx-auto" />
-                          <p className="font-semibold text-slate-700">No projects found</p>
-                          <p className="text-xs text-slate-500">
-                            No records match your search criteria "{searchQuery}". Try clearing the search.
-                          </p>
+                          <p className="font-semibold text-slate-700">{copy.No_projects_found}</p>
+                          <p className="text-xs text-slate-500">{copy.No_records_match_your_search}{searchQuery}{copy.Try_clearing_the_search}</p>
                           <button
                             type="button"
                             onClick={() => setSearchQuery('')}
                             className="mt-2 px-3 py-1.5 text-xs font-semibold text-[#234075] bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
-                          >
-                            Clear Search
-                          </button>
+                          >{copy.Clear_Search}</button>
                         </div>
                       </td>
                     </tr>
@@ -515,12 +486,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
             {/* Table Footer Summary */}
             <div className="py-3 px-4 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
-              <span className="font-medium">
-                Showing {sortedProjects.length} of {PROJECTS_LIST.length} total verified projects
-              </span>
-              <span className="text-slate-600">
-                Click "View Details" to view verified scope &amp; specifications
-              </span>
+              <span className="font-medium">{copy.Showing} {sortedProjects.length} {copy.of} {PROJECTS_LIST.length} {copy.total_verified_projects}</span>
+              <span className="text-slate-600">{copy.Click_View_Details_to_view}</span>
             </div>
           </div>
         </div>
@@ -528,7 +495,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
       {/* Project Scope Detail Modal (Verified Details Only — No False Information) */}
       {selectedProject && (
-        <Modal label="Project details" onClose={() => setSelectedProject(null)}>
+        <Modal label={copy.Project_details} onClose={() => setSelectedProject(null)}>
           <div
             className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
@@ -539,7 +506,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 type="button"
                 onClick={() => setSelectedProject(null)}
                 className="absolute top-4 right-4 p-2 rounded-lg bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
-                aria-label="Close project details"
+                aria-label={copy.Close_project_details}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -566,28 +533,28 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               {/* Technical Parameters Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 bg-slate-50 rounded-xl border border-slate-200/80 text-xs">
                 <div>
-                  <span className="text-slate-500 block text-[11px] font-medium">Capacity / Voltage</span>
+                  <span className="text-slate-500 block text-[11px] font-medium">{copy.Capacity_Voltage}</span>
                   <span className="text-sm font-bold text-[#234075]">
                     {selectedProject.capacityOrVoltage}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-slate-500 block text-[11px] font-medium">Location</span>
+                  <span className="text-slate-500 block text-[11px] font-medium">{copy.Location}</span>
                   <span className="text-sm font-semibold text-slate-800">
                     {selectedProject.location}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-slate-500 block text-[11px] font-medium">Capacity (MW / MVA)</span>
+                  <span className="text-slate-500 block text-[11px] font-medium">{copy.Capacity_MW_MVA}</span>
                   <span className="text-sm font-semibold text-slate-800">
                     {selectedProject.capacity || 'Not specified'}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-slate-500 block text-[11px] font-medium">Voltage Rating</span>
+                  <span className="text-slate-500 block text-[11px] font-medium">{copy.Voltage_Rating}</span>
                   <span className="text-sm font-semibold text-slate-800">
                     {selectedProject.voltageLevel || 'Not specified'}
                   </span>
@@ -595,18 +562,14 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
                 {/* Client / Associated Contractor */}
                 <div className="sm:col-span-2 pt-2 border-t border-slate-200/70">
-                  <span className="text-slate-500 block text-[11px] font-medium">
-                    Client / Associated Contractor
-                  </span>
+                  <span className="text-slate-500 block text-[11px] font-medium">{copy.Client_Associated_Contractor}</span>
                   <span className="text-sm font-semibold text-[#0F172A]">
                     {selectedProject.client ? (
-                      <span>Client: {selectedProject.client}</span>
+                      <span>{copy.Client} {selectedProject.client}</span>
                     ) : selectedProject.associatedCompany ? (
-                      <span>Associated Firm: {selectedProject.associatedCompany}</span>
+                      <span>{copy.Associated_Firm} {selectedProject.associatedCompany}</span>
                     ) : (
-                      <span className="text-slate-600 font-normal">
-                        Details will be updated soon
-                      </span>
+                      <span className="text-slate-600 font-normal">{copy.Details_will_be_updated_soon}</span>
                     )}
                   </span>
                 </div>
@@ -614,9 +577,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
               {/* Scope of Work */}
               <div>
-                <h4 className="text-xs font-bold text-[#234075] uppercase tracking-wider mb-2">
-                  Scope of Work
-                </h4>
+                <h4 className="text-xs font-bold text-[#234075] uppercase tracking-wider mb-2">{copy.Scope_of_Work}</h4>
                 <div className="p-4 rounded-xl bg-teal-50/60 border border-teal-100 text-xs sm:text-sm text-slate-700 leading-relaxed">
                   {selectedProject.scopeOfWork}
                 </div>
@@ -625,9 +586,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               {/* Additional Verified Information */}
               {selectedProject.availableDetails && (
                 <div>
-                  <h4 className="text-xs font-bold text-[#234075] uppercase tracking-wider mb-2">
-                    Technical Verification Details
-                  </h4>
+                  <h4 className="text-xs font-bold text-[#234075] uppercase tracking-wider mb-2">{copy.Technical_Verification_Details}</h4>
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                     {selectedProject.availableDetails}
                   </p>
@@ -640,9 +599,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   type="button"
                   onClick={() => setSelectedProject(null)}
                   className="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
-                >
-                  Close
-                </button>
+                >{copy.Close}</button>
                 <button
                   type="button"
                   onClick={() => {
@@ -652,7 +609,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   }}
                   className="inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors whitespace-nowrap cursor-pointer shadow-xs"
                 >
-                  <span>Enquire For This Scope</span>
+                  <span>{copy.Enquire_For_This_Scope}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>

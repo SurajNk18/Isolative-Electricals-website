@@ -1,5 +1,6 @@
 package com.isolative.backend.service;
 
+import com.isolative.backend.notification.VisitorReceipts;
 import com.isolative.backend.entity.EnquiryLock;
 import com.isolative.backend.entity.EnquiryStatus;
 import com.isolative.backend.entity.ServiceEnquiry;
@@ -18,10 +19,14 @@ public class EnquiryPersistenceService {
     private final ServiceEnquiryRepository enquiryRepository;
     private final EnquiryLockRepository enquiryLockRepository;
 
+    private final VisitorReceipts receipts;
+
     public EnquiryPersistenceService(
+        VisitorReceipts receipts,
         ServiceEnquiryRepository enquiryRepository,
         EnquiryLockRepository enquiryLockRepository
     ) {
+        this.receipts = receipts;
         this.enquiryRepository = enquiryRepository;
         this.enquiryLockRepository = enquiryLockRepository;
     }
@@ -63,6 +68,7 @@ public class EnquiryPersistenceService {
             ServiceEnquiry saved = enquiryRepository.saveAndFlush(enquiry);
             EnquiryLock lock = new EnquiryLock(dedupHash, saved.getEnquiryId(), submittedAt);
             enquiryLockRepository.saveAndFlush(lock);
+            receipts.enqueue(saved.getEnquiryId(), "ENQUIRY");
             return saved;
         } catch (DataIntegrityViolationException ex) {
             String existingId = enquiryLockRepository.findById(dedupHash)

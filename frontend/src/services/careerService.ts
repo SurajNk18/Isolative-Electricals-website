@@ -8,6 +8,7 @@ export interface CareerApplicationInput {
   email: string;
   phone: string;
   qualificationSummary: string;
+  captchaToken?: string;
   hp?: string;
 }
 
@@ -33,6 +34,7 @@ export async function submitCareerApplication(
       email: input.email.trim(),
       phone: input.phone.trim(),
       qualificationSummary: input.qualificationSummary.trim(),
+      captchaToken: input.captchaToken,
       hp: input.hp || '',
     }),
   });

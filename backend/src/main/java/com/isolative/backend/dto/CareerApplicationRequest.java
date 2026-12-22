@@ -25,7 +25,8 @@ public record CareerApplicationRequest(
     @Size(max = 3000, message = "Qualification summary must not exceed 3000 characters.")
     String qualificationSummary,
 
-    @Size(max = 255, message = "Invalid submission payload.")
-    String hp
+    @Size(max = 4096) String captchaToken,
+
+    @Size(max = 255) String hp
 ) {
 }

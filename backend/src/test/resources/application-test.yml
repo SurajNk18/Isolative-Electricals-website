@@ -41,3 +41,6 @@ app:
     enabled: true
     recipient-email: hr.isolative@gmail.com
     from-name: Isolative Electricals Website
+
+receipts:
+  interval: 3600000

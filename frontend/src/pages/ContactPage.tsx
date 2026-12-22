@@ -1,18 +1,20 @@
+import { useSite } from '../data/site';
 import React from 'react';
 import { PageHeader } from '../components/PageHeader';
 import { ContactSection } from '../components/ContactSection';
-const contactHeroSupport = '/assets/images/contact_hero_support_1792742277636.webp';
+
 
 export const ContactPage: React.FC = () => {
+  const { PAGE_TEXT: { ContactPage: copy }, PAGE_IMAGES: { contactHeroSupport } } = useSite();
 
   return (
     <div>
       {/* Dedicated Page Header with Breadcrumbs & Engineering Team Support Background */}
       <PageHeader
-        title="Contact Isolative Electricals"
-        subtitle="Contact our team in Khandala, Satara, or request a quotation for electrical testing and commissioning at your site."
-        breadcrumbCurrent="Contact Us"
-        kicker="Pan-India Testing & Commissioning Support"
+        title={copy.Contact_Isolative_Electricals}
+        subtitle={copy.Contact_our_team_in_Khandala}
+        breadcrumbCurrent={copy.Contact_Us}
+        kicker={copy.PanIndia_Testing_Commissioning_Support}
         backgroundImage={contactHeroSupport}
         backgroundOverlayOpacity={0.2}
       />

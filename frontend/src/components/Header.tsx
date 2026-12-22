@@ -1,20 +1,13 @@
+import { useSite } from '../data/site';
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 
-export const NAV_ITEMS = [
-  { path: '/', label: 'Home' },
-  { path: '/about', label: 'About Us' },
-  { path: '/services', label: 'Our Services' },
-  { path: '/industries', label: 'Industries' },
-  { path: '/equipment', label: 'Our Equipment' },
-  { path: '/projects', label: 'Our Projects' },
-  { path: '/careers', label: 'Careers' },
-  { path: '/contact', label: 'Contact Us' },
-];
+
 
 export const Header: React.FC = () => {
+  const { NAV_ITEMS, PAGE_TEXT: { Header: copy } } = useSite();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
@@ -62,7 +55,7 @@ export const Header: React.FC = () => {
         <Link
           to="/"
           className="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EA5B25] rounded"
-          aria-label="Isolative Electricals Private Limited Home"
+          aria-label={copy.Isolative_Electricals_Private_Limited_Home}
         >
           <BrandLogo
             className={isScrolled ? 'h-10 sm:h-11' : 'h-11 sm:h-13'}
@@ -72,7 +65,7 @@ export const Header: React.FC = () => {
         {/* Zone 2: Primary Desktop Navigation Links */}
         <nav
           className="hidden xl:flex items-center gap-4 xl:gap-6"
-          aria-label="Primary Navigation"
+          aria-label={copy.Primary_Navigation}
         >
           {NAV_ITEMS.map((item) => {
             const isActive =
@@ -107,16 +100,14 @@ export const Header: React.FC = () => {
             type="button"
             onClick={handleGetQuote}
             className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] active:bg-[#bd4215] rounded-lg shadow-xs transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234075]"
-          >
-            Get a Quote
-          </button>
+          >{copy.Get_a_Quote}</button>
 
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             className="xl:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-[#234075] hover:bg-slate-100 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#EA5B25]"
             id="menu-toggle" aria-expanded={mobileMenuOpen} aria-controls={mobileMenuOpen ? "mobile-links" : undefined}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={mobileMenuOpen ? copy.closeNavigation : copy.openNavigation}
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -126,7 +117,7 @@ export const Header: React.FC = () => {
       {/* Responsive Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="xl:hidden max-h-[75dvh] overflow-y-auto bg-white border-b border-slate-200 px-4 pt-3 pb-5 shadow-lg">
-          <nav id="mobile-links" className="flex flex-col space-y-1" aria-label="Mobile Navigation">
+          <nav id="mobile-links" className="flex flex-col space-y-1" aria-label={copy.Mobile_Navigation}>
             {NAV_ITEMS.map((item) => {
               const isActive =
                 item.path === '/'
@@ -153,9 +144,7 @@ export const Header: React.FC = () => {
                 type="button"
                 onClick={handleGetQuote}
                 className="w-full py-3 px-5 text-center text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors duration-150 cursor-pointer"
-              >
-                Get a Quote
-              </button>
+              >{copy.Get_a_Quote}</button>
             </div>
           </nav>
         </div>

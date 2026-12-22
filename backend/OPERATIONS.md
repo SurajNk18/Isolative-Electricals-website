@@ -57,3 +57,27 @@ For V4 or later also check service_activity counts and invoice balances. Validat
 - Configure exact HTTPS CORS_ALLOWED_ORIGINS without trailing slashes, TURNSTILE_SECRET_KEY, TURNSTILE_ALLOWED_HOSTNAMES and the matching frontend public key. Use HTTPS with a same-origin /api reverse proxy. Preserve the browser Origin and X-Requested-With headers. Production admin and authentication writes require X-Requested-With set to XMLHttpRequest. The frontend supplies it. Check secure cookies and rejected cross-origin requests on staging. Keep administrative responses out of shared caches.
 - Set NOTIFICATION_RECIPIENT_EMAIL and SMTP settings for existing submission notices. Set WORKFLOW_ALERT_EMAIL to one verified internal mailbox to enable additional staff notifications after each committed workflow action. Leave it empty to disable these extra alerts. Use a controlled test mailbox first. The activity entry shows OFF, PENDING, SENT or FAILED. SENT means SMTP accepted the message. Failed alerts do not undo saved work. There is no automatic retry. After a timeout refresh the history before retrying any action.
 - Confirm local admin login after a clean restart without temporary PowerShell overrides. Verify the public domain, Turnstile, real mail delivery, access roles and the retention policy before launch. Review frontend/FRONTEND_RELEASE.md.
+
+## V5 website publishing and email confirmations
+
+1. Back up MySQL including binary columns. Deploy the matching backend first. Flyway creates site_publication, site_image and visitor_receipt. The first publication saves a complete copy of the default content. Future changes to the shape of site.json require a migration for existing documents. Keep both applications on the same release.
+2. Keep SMTP_USER, SMTP_PASS and NOTIFICATION_RECIPIENT_EMAIL in the server environment or local untracked backend/.env. Use an authorized sender and provider credentials. Configure SMTP_HOST and SMTP_PORT. For implicit TLS on 465 set SMTP_SSL_ENABLE=true and SMTP_STARTTLS_ENABLE=false. For STARTTLS on 587 reverse those flags. In development set NOTIFICATION_ENABLED=true to test with a test inbox. Disabled notifications skip queue creation. Production enables notifications. Keep Turnstile configured for both forms.
+3. Build the frontend with the sibling backend folder available. Proxy /api to Spring before the SPA fallback. Avoid caching /api/v1/site at the proxy. Allow uploads of 3 MB plus transport overhead. Images are public once uploaded, including before publication. Upload only approved public JPEG or PNG images up to 3,000,000 bytes and 4096 pixels per side. Removing a photo detaches it from the page. Unlinked images remain in MySQL. Include them in backups.
+4. On staging, publish a test service and job. Check an already-open public tab. Submit a quotation request and an application to inboxes you control. Compare both references against Admin and verify the position in the application email. Check the internal notification separately. Remove the test listings and publish again. Browser titles update live. Static previews for crawlers without JavaScript require updates to the frontend build metadata.
+
+Each accepted submission queues its own confirmation in the database transaction. The worker checks every five seconds and retries delivery failures after one, two and three minutes. Deleting the submission before processing cancels its pending receipt. SMTP acceptance does not guarantee inbox delivery. A crash after acceptance can cause repeat delivery. Monitor the queue with
+
+```sql
+SELECT reference_id, kind, delivery_state, attempts, next_attempt
+FROM visitor_receipt
+WHERE delivery_state IN ('PENDING', 'SENDING', 'FAILED')
+ORDER BY next_attempt;
+```
+
+Check provider logs for the reference before retrying a failed receipt. Resolve the SMTP issue and confirm the submission still exists. Replace the placeholder with the single affected reference.
+
+```sql
+UPDATE visitor_receipt
+SET delivery_state='PENDING', attempts=0, next_attempt=CURRENT_TIMESTAMP(3)
+WHERE reference_id='REPLACE_WITH_REFERENCE' AND delivery_state='FAILED';
+```

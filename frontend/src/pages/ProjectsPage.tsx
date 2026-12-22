@@ -1,11 +1,13 @@
+import { useSite } from '../data/site';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { ProjectsSection } from '../components/ProjectsSection';
-const projectsHeroBg = '/assets/images/projects_hero_infrastructure_1792663775094.webp';
+
 
 export const ProjectsPage: React.FC = () => {
+  const { PAGE_TEXT: { ProjectsPage: copy }, PAGE_IMAGES: { projectsHeroBg } } = useSite();
   const navigate = useNavigate();
 
 
@@ -18,10 +20,10 @@ export const ProjectsPage: React.FC = () => {
     <div>
       {/* Dedicated Page Header with Breadcrumbs & Golden-Hour Infrastructure Background */}
       <PageHeader
-        title="Our Projects &amp; Track Record"
-        subtitle="Explore electrical testing projects by category, location and capacity across substations, power plants and industrial sites."
-        breadcrumbCurrent="Our Projects"
-        kicker="Demonstrated Field Reliability"
+        title={copy.Our_Projects_amp_Track_Record}
+        subtitle={copy.Explore_electrical_testing_projects_by}
+        breadcrumbCurrent={copy.Our_Projects}
+        kicker={copy.Demonstrated_Field_Reliability}
         backgroundImage={projectsHeroBg}
         backgroundOverlayOpacity={0.20}
       />
@@ -31,48 +33,28 @@ export const ProjectsPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
             <div className="text-center p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-center">
-              <p className="text-2xl sm:text-3xl font-bold text-[#A5370C] tabular-nums">
-                150+
-              </p>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">
-                Substations Commissioned
-              </p>
+              <p className="text-2xl sm:text-3xl font-bold text-[#A5370C] tabular-nums">{copy.text_150}</p>
+              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">{copy.Substations_Commissioned}</p>
             </div>
 
             <div className="text-center p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-center">
-              <p className="text-2xl sm:text-3xl font-bold text-[#234075] tabular-nums">
-                500+
-              </p>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">
-                Power Transformers Tested
-              </p>
+              <p className="text-2xl sm:text-3xl font-bold text-[#234075] tabular-nums">{copy.text_500}</p>
+              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">{copy.Power_Transformers_Tested}</p>
             </div>
 
             <div className="text-center p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-center">
-              <p className="text-2xl sm:text-3xl font-bold text-[#9A460E] tabular-nums">
-                400 kV
-              </p>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">
-                Max Voltage Class Tested
-              </p>
+              <p className="text-2xl sm:text-3xl font-bold text-[#9A460E] tabular-nums">{copy.text_400_kV}</p>
+              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">{copy.Max_Voltage_Class_Tested}</p>
             </div>
 
             <div className="text-center p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-center">
-              <p className="text-2xl sm:text-3xl font-bold text-emerald-600 tabular-nums">
-                100%
-              </p>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">
-                Safety &amp; Compliance Handover
-              </p>
+              <p className="text-2xl sm:text-3xl font-bold text-emerald-600 tabular-nums">{copy.text_100}</p>
+              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">{copy.Safety_amp_Compliance_Handover}</p>
             </div>
 
             <div className="text-center p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-center col-span-2 sm:col-span-1 lg:col-span-1">
-              <p className="text-2xl sm:text-3xl font-bold text-[#09645E] tabular-nums">
-                2+ GW
-              </p>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">
-                Solar Block Testing &amp; Commissioning
-              </p>
+              <p className="text-2xl sm:text-3xl font-bold text-[#09645E] tabular-nums">{copy.text_2_GW}</p>
+              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">{copy.Solar_Block_Testing_amp_Commissioning}</p>
             </div>
           </div>
         </div>
@@ -84,23 +66,16 @@ export const ProjectsPage: React.FC = () => {
       {/* Bottom Project Consultation Banner */}
       <section className="bg-gradient-to-r from-[#0B1528] to-[#16294C] text-white py-16 px-4">
         <div className="max-w-4xl mx-auto text-center space-y-4">
-          <p className="text-xs font-semibold text-[#EB962A] tracking-wider uppercase">
-            Turnkey Pre-Commissioning &amp; Testing Support
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-bold">
-            Planning a Substation, Solar Park or Plant Expansion?
-          </h2>
-          <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
-            Our certified testing teams mobilize with high-precision Omicron and Megger test equipment
-            to guarantee adherence to utility grid codes and statutory compliance standards.
-          </p>
+          <p className="text-xs font-semibold text-[#EB962A] tracking-wider uppercase">{copy.Turnkey_PreCommissioning_amp_Testing_Support}</p>
+          <h2 className="text-2xl sm:text-3xl font-bold">{copy.Planning_a_Substation_Solar_Park}</h2>
+          <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">{copy.Our_certified_testing_teams_mobilize}</p>
           <div className="pt-2 flex flex-wrap justify-center gap-4">
             <button
               type="button"
               onClick={() => handleEnquireProject('Substation Testing & Commissioning')}
               className="px-6 py-3 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors cursor-pointer shadow-xs inline-flex items-center gap-2"
             >
-              <span>Enquire For Your Project</span>
+              <span>{copy.Enquire_For_Your_Project}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

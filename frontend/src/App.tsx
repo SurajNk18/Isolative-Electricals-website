@@ -1,3 +1,4 @@
+import { useLiveSite } from "./data/site";
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -25,6 +26,7 @@ const ContactPage = lazy(() => import('./pages/ContactPage').then(m => ({ defaul
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage').then(m => ({ default: m.AdminDashboardPage })));
 
 export default function App() {
+  useLiveSite();
   return (
     <ErrorBoundary>
       <BrowserRouter>
