@@ -2,6 +2,7 @@ package com.isolative.backend.dto;
 
 import com.isolative.backend.entity.EnquiryStatus;
 import java.time.Instant;
+import java.time.LocalDate;
 
 public record EnquiryResponse(
     String enquiryId,
@@ -14,6 +15,9 @@ public record EnquiryResponse(
     Instant submittedAt,
     String dedupHash,
     EnquiryStatus status,
+    LocalDate followUpOn,
+    String internalNote,
+    long followUpRevision,
     String emailDeliveryStatus
 ) {
 }

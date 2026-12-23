@@ -43,6 +43,12 @@ class SmtpFailureIsolationTest {
     @Autowired
     private EmailNotificationLogRepository notificationLogRepository;
 
+    @Autowired
+    private com.isolative.backend.notification.VisitorReceipts receipts;
+
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate db;
+
     @Test
     void enquiryStillPersistsWhenSmtpServerIsUnreachable() throws Exception {
         MvcResult result = mockMvc.perform(
@@ -70,5 +76,10 @@ class SmtpFailureIsolationTest {
         assertThat(log.getStatus()).isEqualTo(NotificationStatus.FAILED);
         assertThat(log.getFailedAt()).isNotNull();
         assertThat(log.getErrorMessage()).isNotBlank();
+        receipts.deliverPending();
+        assertThat(db.queryForObject("SELECT delivery_state FROM visitor_receipt WHERE reference_id=?",
+            String.class, enquiryId)).isEqualTo("PENDING");
+        assertThat(db.queryForObject("SELECT attempts FROM visitor_receipt WHERE reference_id=?",
+            Integer.class, enquiryId)).isEqualTo(1);
     }
 }

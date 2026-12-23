@@ -1,0 +1,25 @@
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  security:
+    jwt:
+      cookie-secure: true
+      secret: ${JWT_SECRET}
+    admin-bootstrap:
+      email: ${ADMIN_BOOTSTRAP_EMAIL}
+      password: ${ADMIN_BOOTSTRAP_PASSWORD}
+  turnstile:
+    enabled: true
+    secret-key: ${TURNSTILE_SECRET_KEY}
+    allowed-hostnames: ${TURNSTILE_ALLOWED_HOSTNAMES}
+  notification:
+    recipient-email: ${NOTIFICATION_RECIPIENT_EMAIL}

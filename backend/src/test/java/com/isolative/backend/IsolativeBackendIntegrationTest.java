@@ -37,7 +37,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-@SpringBootTest
+@SpringBootTest(properties = "WORKFLOW_ALERT_EMAIL=operations@example.org")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class IsolativeBackendIntegrationTest {
@@ -65,9 +65,17 @@ class IsolativeBackendIntegrationTest {
     @Autowired
     private CareerApplicationRepository careerApplicationRepository;
 
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @Autowired
+    private com.isolative.backend.notification.VisitorReceipts receipts;
+
     @BeforeEach
     void resetState() throws Exception {
         greenMail.purgeEmailFromAllMailboxes();
+        jdbc.update("DELETE FROM visitor_receipt");
+        jdbc.update("DELETE FROM service_activity");
         notificationLogRepository.deleteAll();
         enquiryLockRepository.deleteAll();
         enquiryRepository.deleteAll();
@@ -138,6 +146,13 @@ class IsolativeBackendIntegrationTest {
             .andExpect(jsonPath("$.existingEnquiryId").value(enquiryId));
 
         assertThat(greenMail.getReceivedMessages()).hasSize(1);
+        receipts.deliverPending();
+        receipts.deliverPending();
+        assertThat(greenMail.getReceivedMessages()).hasSize(2);
+        var confirmation = greenMail.getReceivedMessages()[1];
+        assertThat(confirmation.getAllRecipients()[0].toString()).isEqualTo("rohan.deshmukh@example.com");
+        assertThat(confirmation.getContent().toString()).contains("Transformer Testing",enquiryId);
+
     }
 
     @Test
@@ -275,6 +290,20 @@ class IsolativeBackendIntegrationTest {
         Cookie adminCookie = loginResult.getResponse().getCookie("iepl_admin_token");
         assertThat(adminCookie).isNotNull();
 
+        String followUp = "/api/v1/admin/enquiries/" + enquiryId + "/follow-up";
+        String plan = """
+            {"followUpOn":"2030-01-15","internalNote":" Call site manager ","followUpRevision":0}
+            """;
+        mockMvc.perform(patch(followUp).contentType(MediaType.APPLICATION_JSON).content(plan))
+            .andExpect(status().isUnauthorized());
+        mockMvc.perform(patch(followUp).cookie(adminCookie).contentType(MediaType.APPLICATION_JSON)
+            .content(plan.replace("Call site manager", "a".repeat(1001))))
+            .andExpect(status().isBadRequest());
+        mockMvc.perform(patch(followUp).cookie(adminCookie).contentType(MediaType.APPLICATION_JSON).content(plan))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.followUpRevision").value(1));
+        mockMvc.perform(patch(followUp).cookie(adminCookie).contentType(MediaType.APPLICATION_JSON).content(plan))
+            .andExpect(status().isConflict());
+
         // Search & filter
         mockMvc.perform(
             get("/api/v1/admin/enquiries")
@@ -284,6 +313,8 @@ class IsolativeBackendIntegrationTest {
         )
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].internalNote").value("Call site manager"))
+            .andExpect(jsonPath("$[0].followUpOn").value("2030-01-15"))
             .andExpect(jsonPath("$[0].enquiryId").value(enquiryId));
 
         // Attempt to tamper with customer PII alongside status -> rejected (400)
@@ -303,6 +334,18 @@ class IsolativeBackendIntegrationTest {
         )
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("in-review"));
+
+        mockMvc.perform(patch("/api/v1/admin/enquiries/" + enquiryId + "/status")
+            .cookie(adminCookie).contentType(MediaType.APPLICATION_JSON)
+            .content("{\"status\":\"closed\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.followUpOn").doesNotExist())
+            .andExpect(jsonPath("$.internalNote").value("Call site manager"))
+            .andExpect(jsonPath("$.followUpRevision").value(2));
+        mockMvc.perform(patch(followUp).cookie(adminCookie).contentType(MediaType.APPLICATION_JSON)
+            .content(plan.replace(":0}", ":2}")))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.code").value("closed-enquiry"));
 
         // Download PDF from backend
         MvcResult pdfRes = mockMvc.perform(
@@ -389,6 +432,11 @@ class IsolativeBackendIntegrationTest {
         String applicationId = objectMapper.readTree(submitRes.getResponse().getContentAsString())
             .get("applicationId").asText();
 
+        receipts.deliverPending();
+        assertThat(greenMail.getReceivedMessages()).hasSize(1);
+        var receipt = greenMail.getReceivedMessages()[0];
+        assertThat(receipt.getAllRecipients()[0].toString()).isEqualTo("vikram.patil@example.com");
+        assertThat(receipt.getContent().toString()).contains("Sr. Testing Engineer", applicationId);
         // Unauthenticated read denied
         mockMvc.perform(get("/api/v1/admin/careers/applications"))
             .andExpect(status().isUnauthorized());
@@ -422,5 +470,81 @@ class IsolativeBackendIntegrationTest {
         ).andExpect(status().isNoContent());
 
         assertThat(careerApplicationRepository.findByApplicationId(applicationId)).isEmpty();
+    }
+
+    private org.springframework.test.web.servlet.ResultActions work(String role, String action, int revision,
+            String detail, String fields) throws Exception {
+        return mockMvc.perform(post("/api/v1/admin/work/IEPL-20260101-ABC123")
+            .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                .user("operator@example.org").roles(role))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {"action":"%s","revision":%d,"detail":"%s"%s}
+                """.formatted(action, revision, detail, fields)));
+    }
+
+    @Test
+    void workLifecycle() throws Exception {
+        String admin = "ADMIN";
+        String owner = "PRIMARY_ADMIN";
+        String date = ",\"date\":\"" + java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata")) + "\"";
+        String quote = date + ",\"amount\":1200.50";
+        var enquiry = new com.isolative.backend.entity.ServiceEnquiry();
+        enquiry.setEnquiryId("IEPL-20260101-ABC123");
+        enquiry.setCustomerName("Test customer");
+        enquiry.setCompanyName("Plant");
+        enquiry.setEmail("plant@example.org");
+        enquiry.setPhone("1234567890");
+        enquiry.setServiceRequired("Testing");
+        enquiry.setMessage("Please call back");
+        enquiry.setDedupHash("a".repeat(64));
+        enquiryRepository.saveAndFlush(enquiry);
+        mockMvc.perform(get("/api/v1/admin/work")).andExpect(status().isUnauthorized());
+        work(admin, "ACCEPT", 0, "premature", "").andExpect(status().isBadRequest());
+        work(admin, "QUOTE", 0, "Relay test", quote).andExpect(status().isNoContent());
+        work(admin, "QUOTE", 0, "Stale", quote).andExpect(status().isConflict());
+        work(admin, "DECLINE", 1, "Price", "").andExpect(status().isNoContent());
+        work(admin, "QUOTE", 2, "Revised scope", quote).andExpect(status().isNoContent());
+        work(admin, "ACCEPT", 3, "PO 12", "").andExpect(status().isNoContent());
+        work(admin, "SCHEDULE", 4, "Plant A", date + ",\"engineer\":\"Kiran\"").andExpect(status().isNoContent());
+        work(admin, "COMPLETE", 5, "Passed", "").andExpect(status().isNoContent());
+        work(admin, "INVOICE", 6, "Terms", date).andExpect(status().isForbidden());
+        work(owner, "INVOICE", 6, "Terms", date).andExpect(status().isNoContent());
+        work(owner, "PAYMENT", 7, "Bank 1", ",\"amount\":1200").andExpect(status().isNoContent());
+        work(owner, "PAYMENT", 8, "Bank 1", ",\"amount\":0.50").andExpect(status().isBadRequest());
+        work(owner, "PAYMENT", 8, "Bank 2", ",\"amount\":0.51").andExpect(status().isBadRequest());
+        work(owner, "PAYMENT", 8, "Bank 2", ",\"amount\":0.50").andExpect(status().isNoContent());
+        assertThat(enquiryRepository.findByEnquiryId(enquiry.getEnquiryId()).orElseThrow().getStatus().name()).isEqualTo("CLOSED");
+        assertThat(greenMail.getReceivedMessages()).hasSize(9);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM service_activity WHERE mail_state='SENT'", Integer.class)).isEqualTo(9);
+        jdbc.update("DELETE FROM service_activity");
+    }
+
+    @Test
+    void sitePublishing() throws Exception {
+        var admin = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+            .user("editor@example.org").roles("ADMIN");
+        var result = mockMvc.perform(get("/api/v1/site")).andExpect(status().isOk()).andReturn();
+        var doc = objectMapper.readTree(result.getResponse().getContentAsByteArray());
+        var contact = (com.fasterxml.jackson.databind.node.ObjectNode)doc.at("/content/SITE_CONFIG/contact");
+        var jobs = (com.fasterxml.jackson.databind.node.ArrayNode)doc.at("/content/CAREER_OPENINGS");
+        jobs.removeAll();
+        contact.put("linkedInUrl","javascript:invalid");
+        mockMvc.perform(patch("/api/v1/admin/site").contentType(MediaType.APPLICATION_JSON)
+            .content(doc.toString())).andExpect(status().isUnauthorized());
+        mockMvc.perform(patch("/api/v1/admin/site").with(admin).contentType(MediaType.APPLICATION_JSON)
+            .content(doc.toString())).andExpect(status().isBadRequest());
+        contact.put("linkedInUrl","https://example.org/");
+        mockMvc.perform(patch("/api/v1/admin/site").with(admin).contentType(MediaType.APPLICATION_JSON)
+            .content(doc.toString())).andExpect(status().isOk());
+        mockMvc.perform(patch("/api/v1/admin/site").with(admin).contentType(MediaType.APPLICATION_JSON)
+            .content(doc.toString())).andExpect(status().isConflict());
+        mockMvc.perform(get("/api/v1/site?after=1")).andExpect(status().isNoContent());
+        mockMvc.perform(post("/api/v1/careers/applications").contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(Map.of("position","Sr. Testing Engineer","applicantName","Example",
+                "phone","1234567890","email","test@example.org")))).andExpect(status().isConflict());
+        mockMvc.perform(post("/api/v1/admin/site/images").with(admin).contentType(MediaType.IMAGE_PNG)
+            .content("invalid")).andExpect(status().isBadRequest());
+        jdbc.update("UPDATE site_publication SET document=NULL,revision=0");
     }
 }

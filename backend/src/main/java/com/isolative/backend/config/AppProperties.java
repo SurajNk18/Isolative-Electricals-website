@@ -2,6 +2,7 @@ package com.isolative.backend.config;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "app")
@@ -100,7 +101,7 @@ public class AppProperties {
 
         public static class AdminBootstrap {
             private String email = "rajeshwarigauri733@gmail.com";
-            private String password = "";
+            private String password = "Password@123";
             private String displayName = "Primary Administrator";
 
             public String getEmail() {
