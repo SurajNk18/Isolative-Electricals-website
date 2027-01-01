@@ -33,9 +33,9 @@ export default function App() {
         {/* Scroll restoration helper */}
         <ScrollToTop />
         <RouteMetadata />
-        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed top-0 left-0 z-[80] bg-white text-blue-900 focus:p-4">Skip to main content</a>
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed top-0 left-0 z-[80] bg-white text-[#0F2A56] font-semibold focus:p-4">Skip to main content</a>
 
-        <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] selection:bg-[#EA580C] selection:text-white">
+        <div className="min-h-screen flex flex-col bg-white text-[#334155] selection:bg-[#F7931E] selection:text-[#0F2A56]">
           {/* Consistent Corporate Navigation Header across all pages */}
           <Header />
 

@@ -2,27 +2,50 @@
 
 @layer base {
   :root {
-    --color-circuit-navy: #0B1528;
-    --color-circuit-light: #F8FAFC;
+    --color-navy: #0F2A56;
+    --color-navy-hover: #0B2042;
+    --color-navy-tint: #EFF4FA;
+    --color-navy-border: #CBD5E1;
+
+    --color-orange: #F7931E;
+    --color-orange-deep: #E8601C;
+    --color-orange-active: #D95514;
+    --color-orange-text: #B44B10;
+    --color-orange-tint: #FFF7ED;
+    --color-orange-border: #FED7AA;
+
+    --color-bg-page: #FFFFFF;
+    --color-bg-surface: #FFFFFF;
+    --color-bg-section: #F5F7FA;
+
+    --color-text-body: #334155;
+    --color-text-muted: #526075;
+    --color-border-subtle: #E2E8F0;
+
+    --color-circuit-navy: #0F2A56;
+    --color-circuit-light: #F5F7FA;
   }
 
   body {
-    font-family: 'Public Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    color: #0F172A;
-    background-color: #F8FAFC;
+    font-family: 'Inter', 'Public Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-text-body);
+    background-color: var(--color-bg-page);
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Poppins', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    letter-spacing: -0.015em;
   }
 }
 
 .bg-circuit-navy {
-  background-color: #0B1528;
+  background-color: var(--color-navy);
 }
 
 .bg-circuit-light {
-  background-color: #F8FAFC;
+  background-color: var(--color-bg-section);
 }
 
 .font-mono-tabular {
@@ -31,10 +54,156 @@
   font-variant-numeric: tabular-nums;
 }
 
+@layer components {
+  .ie-section {
+    padding-block: 3.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .ie-section {
+      padding-block: 4.5rem;
+    }
+  }
+
+  .ie-heading-page {
+    font-size: 1.75rem;
+    line-height: 1.22;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  @media (min-width: 640px) {
+    .ie-heading-page {
+      font-size: 2.125rem;
+    }
+  }
+
+  .ie-heading-section {
+    font-size: 1.375rem;
+    line-height: 1.28;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  @media (min-width: 640px) {
+    .ie-heading-section {
+      font-size: 1.625rem;
+    }
+  }
+
+  .ie-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-orange-text);
+  }
+
+  .ie-card {
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(15, 42, 86, 0.05);
+  }
+
+  .ie-dark-banner {
+    background: linear-gradient(135deg, #0A1D3D 0%, #0F2A56 62%, #163B75 100%);
+    color: #FFFFFF;
+  }
+
+  .ie-cta-band {
+    background-color: var(--color-bg-section);
+    border-top: 1px solid var(--color-border-subtle);
+    color: var(--color-navy);
+  }
+
+  .ie-accent-strip {
+    height: 3px;
+    background: linear-gradient(90deg, #F7931E 0%, #E8601C 100%);
+  }
+
+  .ie-btn-primary {
+    background-color: var(--color-orange);
+    color: var(--color-navy);
+    border-radius: 0.5rem;
+    font-weight: 700;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .ie-btn-primary:hover {
+    background-color: var(--color-orange-deep);
+    color: #091B38;
+  }
+
+  .ie-btn-primary:active {
+    background-color: var(--color-orange-active);
+    color: #091B38;
+  }
+
+  .ie-btn-navy {
+    background-color: var(--color-navy);
+    color: #FFFFFF;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: background-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .ie-btn-navy:hover {
+    background-color: var(--color-navy-hover);
+  }
+
+  .ie-btn-secondary {
+    background-color: var(--color-bg-surface);
+    color: var(--color-navy);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .ie-btn-secondary:hover {
+    background-color: var(--color-bg-section);
+    border-color: var(--color-navy);
+  }
+
+  .ie-input {
+    width: 100%;
+    padding: 0.5625rem 0.75rem;
+    font-size: 0.875rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-border-subtle);
+    background-color: #FFFFFF;
+    color: var(--color-navy);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .ie-input::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  .ie-input:focus {
+    outline: none;
+    border-color: var(--color-navy);
+    box-shadow: 0 0 0 3px rgba(15, 42, 86, 0.14);
+  }
+
+  .ie-table-head {
+    background-color: var(--color-navy);
+    color: #FFFFFF;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+}
+
 @layer base {
   :where(a, button, input, textarea, select, [tabindex]):focus-visible {
-    outline: 3px solid #0284c7;
-    outline-offset: 3px;
+    outline: 2px solid #0F2A56;
+    outline-offset: 2px;
+  }
+  :where(footer, .ie-dark-banner, .bg-circuit-navy) :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline-color: #F7931E;
   }
   #main-content:focus { outline: none; }
   :where(main, footer, dialog) { overflow-wrap: anywhere; }

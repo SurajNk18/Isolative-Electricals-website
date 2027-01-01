@@ -63,11 +63,11 @@ const STATUS_BADGE_MAP: Record<
 > = {
   new: {
     label: 'New',
-    badgeClass: 'bg-orange-50 text-[#A5370C] border-orange-200',
+    badgeClass: 'bg-[#FFF7ED] text-[#B44B10] border-[#FED7AA]',
   },
   'in-review': {
     label: 'In Review',
-    badgeClass: 'bg-blue-50 text-[#234075] border-blue-200',
+    badgeClass: 'bg-[#EFF4FA] text-[#0F2A56] border-[#CBD5E1]',
   },
   quoted: {
     label: 'Quoted',
@@ -85,11 +85,11 @@ const CAREER_STATUS_BADGE_MAP: Record<
 > = {
   new: {
     label: 'New',
-    badgeClass: 'bg-orange-50 text-[#A5370C] border-orange-200',
+    badgeClass: 'bg-[#FFF7ED] text-[#B44B10] border-[#FED7AA]',
   },
   reviewed: {
     label: 'Reviewed',
-    badgeClass: 'bg-blue-50 text-[#234075] border-blue-200',
+    badgeClass: 'bg-[#EFF4FA] text-[#0F2A56] border-[#CBD5E1]',
   },
   shortlisted: {
     label: 'Shortlisted',
@@ -97,7 +97,7 @@ const CAREER_STATUS_BADGE_MAP: Record<
   },
   rejected: {
     label: 'Rejected',
-    badgeClass: 'bg-slate-100 text-slate-600 border-slate-300',
+    badgeClass: 'bg-[#F5F7FA] text-[#526075] border-[#E2E8F0]',
   },
 };
 
@@ -705,9 +705,9 @@ function Dashboard({ reset }: { reset: () => void }) {
 
   if (!authReady) {
     return (
-      <section className="min-h-[70vh] bg-[#F8FAFC] flex items-center justify-center p-6">
-        <div className="flex flex-col items-center gap-3 text-slate-600">
-          <Loader2 className="w-8 h-8 animate-spin text-[#234075]" />
+      <section className="min-h-[70vh] bg-[#F5F7FA] flex items-center justify-center p-6">
+        <div className="flex flex-col items-center gap-3 text-[#334155]">
+          <Loader2 className="w-7 h-7 animate-spin text-[#0F2A56]" />
           <p className="text-sm font-medium">Verifying admin session...</p>
         </div>
       </section>
@@ -716,20 +716,20 @@ function Dashboard({ reset }: { reset: () => void }) {
 
   if (!user) {
     return (
-      <section className="min-h-[75vh] bg-[#F8FAFC] py-16 px-4 flex items-center justify-center">
-        <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 shadow-sm space-y-6">
-          <div className="text-center space-y-3">
-            <div className="w-14 h-14 rounded-2xl bg-[#234075]/10 text-[#234075] flex items-center justify-center mx-auto">
-              <Lock className="w-7 h-7" />
+      <section className="min-h-[75vh] bg-[#F5F7FA] py-14 px-4 flex items-center justify-center">
+        <div className="max-w-md w-full ie-card p-7 sm:p-8 shadow-sm space-y-5">
+          <div className="text-center space-y-2.5">
+            <div className="w-12 h-12 rounded-xl bg-[#EFF4FA] border border-[#CBD5E1] text-[#0F2A56] flex items-center justify-center mx-auto">
+              <Lock className="w-5 h-5" />
             </div>
-            <div className="space-y-1.5">
-              <p className="text-xs font-mono-tabular text-[#A5370C] uppercase tracking-wider">
+            <div className="space-y-1">
+              <p className="text-xs font-mono-tabular font-semibold text-[#B44B10] uppercase tracking-wider">
                 Protected Engineering Portal
               </p>
-              <h1 className="text-2xl font-bold text-[#0F172A]">
+              <h1 className="text-xl sm:text-2xl font-bold text-[#0F2A56]">
                 Enquiries Admin Dashboard
               </h1>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <p className="text-sm text-[#334155] leading-relaxed">
                 Sign in with your authorized Isolative Electricals administrator credentials to
                 access, manage, and export records stored in MySQL.
               </p>
@@ -747,7 +747,7 @@ function Dashboard({ reset }: { reset: () => void }) {
             <div>
               <label
                 htmlFor="admin-email"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
+                className="block text-xs font-semibold text-[#0F2A56] mb-1"
               >
                 Administrator Email *
               </label>
@@ -759,14 +759,14 @@ function Dashboard({ reset }: { reset: () => void }) {
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
                 placeholder="admin@isolativeelectricals.com"
-                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15"
+                className="ie-input"
               />
             </div>
 
             <div>
               <label
                 htmlFor="admin-password"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
+                className="block text-xs font-semibold text-[#0F2A56] mb-1"
               >
                 Password *
               </label>
@@ -778,14 +778,14 @@ function Dashboard({ reset }: { reset: () => void }) {
                 value={loginPassword}
                 onChange={(e) => setLoginPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15"
+                className="ie-input"
               />
             </div>
 
             <button
               type="submit"
               disabled={signingIn}
-              className="w-full inline-flex items-center justify-center gap-3 px-6 py-3.5 text-sm font-bold text-white bg-[#234075] hover:bg-[#1a315b] disabled:opacity-60 rounded-xl shadow-xs transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-2.5 text-sm ie-btn-primary disabled:opacity-60 shadow-xs cursor-pointer"
             >
               {signingIn ? (
                 <>
@@ -794,7 +794,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                 </>
               ) : (
                 <>
-                  <ShieldCheck className="w-4 h-4 text-[#EB962A]" />
+                  <ShieldCheck className="w-4 h-4 text-[#0F2A56]" />
                   <span>Sign In to Admin Portal</span>
                 </>
               )}
@@ -806,33 +806,33 @@ function Dashboard({ reset }: { reset: () => void }) {
   }
 
   return (
-    <div className="bg-[#F8FAFC] min-h-screen pb-20">
+    <div className="bg-[#F5F7FA] min-h-screen pb-16">
       {/* Top Corporate Admin Banner */}
-      <section className="bg-[#0B1528] text-white border-b border-slate-800 py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <section className="ie-dark-banner border-b border-[#1C3D75] py-7">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-mono-tabular text-[#EB962A] uppercase tracking-wider mb-1.5">
+            <p className="text-xs font-mono-tabular font-semibold text-[#F7931E] uppercase tracking-wider mb-1">
               Spring Boot &amp; MySQL Enquiry Management
             </p>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
               Service Enquiries Admin Dashboard
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 mt-1">
+            <p className="text-xs sm:text-sm text-slate-200 mt-0.5">
               Signed in as <span className="text-white font-semibold">{user.email}</span>
               {user.displayName ? ` (${user.displayName})` : ''}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => {
                 void loadEnquiries();
                 void loadApplications();
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg transition-colors cursor-pointer"
             >
-              <RefreshCw className="w-4 h-4 text-[#EB962A]" />
+              <RefreshCw className="w-3.5 h-3.5 text-[#F7931E]" />
               <span>Refresh</span>
             </button>
             <SiteEditor />
@@ -840,9 +840,9 @@ function Dashboard({ reset }: { reset: () => void }) {
               <button
                 type="button"
                 onClick={handleToggleAdminPanel}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/15 rounded-lg transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg transition-colors cursor-pointer"
               >
-                <Users className="w-4 h-4 text-[#EB962A]" />
+                <Users className="w-3.5 h-3.5 text-[#F7931E]" />
                 <span>Manage Admins</span>
               </button>
             )}
@@ -854,9 +854,9 @@ function Dashboard({ reset }: { reset: () => void }) {
                   ? filteredEnquiries.length === 0
                   : filteredApplications.length === 0
               }
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-[#C2410C] hover:bg-[#9A3412] disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm ie-btn-primary disabled:opacity-50 cursor-pointer"
             >
-              <Download className="w-4 h-4" />
+              <Download className="w-3.5 h-3.5" />
               <span>
                 Export CSV / Excel (
                 {activeTab === 'enquiries' ? filteredEnquiries.length : filteredApplications.length})
@@ -865,25 +865,25 @@ function Dashboard({ reset }: { reset: () => void }) {
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-200 hover:text-white bg-white/5 hover:bg-white/15 border border-white/10 rounded-lg transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-200 hover:text-white bg-white/5 hover:bg-white/15 border border-white/15 rounded-lg transition-colors cursor-pointer"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
             </button>
           </div>
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-5">
         {/* Section Tabs */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+        <div className="flex flex-wrap items-center gap-2 border-b border-[#E2E8F0] pb-2.5">
           <button
             type="button"
             onClick={() => setActiveTab('enquiries')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
               activeTab === 'enquiries'
-                ? 'bg-[#234075] text-white'
-                : 'bg-white text-slate-600 hover:text-[#234075] border border-slate-200'
+                ? 'bg-[#0F2A56] text-white'
+                : 'bg-white text-[#334155] hover:text-[#0F2A56] hover:bg-[#F5F7FA] border border-[#E2E8F0]'
             }`}
           >
             <MessageSquare className="w-4 h-4" />
@@ -892,10 +892,10 @@ function Dashboard({ reset }: { reset: () => void }) {
           <button
             type="button"
             onClick={() => setActiveTab('careers')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
               activeTab === 'careers'
-                ? 'bg-[#234075] text-white'
-                : 'bg-white text-slate-600 hover:text-[#234075] border border-slate-200'
+                ? 'bg-[#0F2A56] text-white'
+                : 'bg-white text-[#334155] hover:text-[#0F2A56] hover:bg-[#F5F7FA] border border-[#E2E8F0]'
             }`}
           >
             <Briefcase className="w-4 h-4" />
@@ -905,14 +905,14 @@ function Dashboard({ reset }: { reset: () => void }) {
 
         {/* Admin Access Management Drawer (Primary Admin only) */}
         {showAdminPanel && isPrimaryAdmin && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div className="ie-card p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3.5">
               <div>
-                <h2 className="text-lg font-bold text-[#0F172A] flex items-center gap-2">
-                  <UserPlus className="w-5 h-5 text-[#A5370C]" />
+                <h2 className="text-base font-bold text-[#0F2A56] flex items-center gap-2">
+                  <UserPlus className="w-4 h-4 text-[#B44B10]" />
                   <span>Authorized Admin Users</span>
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[#526075] mt-0.5">
                   Provision or revoke administrator accounts backed by Spring Security BCrypt
                   credentials.
                 </p>
@@ -920,20 +920,20 @@ function Dashboard({ reset }: { reset: () => void }) {
               <button
                 type="button"
                 onClick={() => setShowAdminPanel(false)}
-                className="p-1.5 text-slate-600 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 text-[#526075] hover:text-[#0F2A56] rounded-lg hover:bg-[#F5F7FA] cursor-pointer"
                 aria-label="Close admin management"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleAddAdmin} className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+            <form onSubmit={handleAddAdmin} className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
               <input
                 type="email"
                 aria-label="Admin Email Address *" placeholder="Admin Email Address *"
                 value={newAdminEmail}
                 onChange={(e) => setNewAdminEmail(e.target.value)}
-                className="px-3.5 py-2.5 text-xs sm:text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-[#234075]"
+                className="ie-input text-xs sm:text-sm"
                 required
               />
               <input
@@ -941,7 +941,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                 aria-label="Name / Title (Optional)" placeholder="Name / Title (Optional)"
                 value={newAdminName}
                 onChange={(e) => setNewAdminName(e.target.value)}
-                className="px-3.5 py-2.5 text-xs sm:text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-[#234075]"
+                className="ie-input text-xs sm:text-sm"
               />
               <input
                 type="password"
@@ -949,52 +949,52 @@ function Dashboard({ reset }: { reset: () => void }) {
                 value={newAdminPassword}
                 onChange={(e) => setNewAdminPassword(e.target.value)}
                 minLength={8}
-                className="px-3.5 py-2.5 text-xs sm:text-sm rounded-lg border border-slate-300 focus:outline-none focus:border-[#234075]"
+                className="ie-input text-xs sm:text-sm"
                 required
               />
               <select
                 aria-label="Admin role"
                 value={newAdminRole}
                 onChange={(e) => setNewAdminRole(e.target.value as AdminRole)}
-                className="px-3 py-2.5 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-[#234075]"
+                className="ie-input text-xs sm:text-sm"
               >
                 <option value="ADMIN">Admin</option>
                 <option value="PRIMARY_ADMIN">Primary Admin</option>
               </select>
               <button
                 type="submit"
-                className="px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#234075] hover:bg-[#1a315b] rounded-lg transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs sm:text-sm ie-btn-primary cursor-pointer"
               >
                 Grant Admin Access
               </button>
             </form>
 
             {adminActionMsg && (
-              <p className="text-xs font-medium text-[#234075] bg-blue-50 border border-blue-100 px-3 py-2 rounded-lg">
+              <p className="text-xs font-medium text-[#0F2A56] bg-[#EFF4FA] border border-[#CBD5E1] px-3 py-2 rounded-lg">
                 {adminActionMsg}
               </p>
             )}
 
             <div className="space-y-2">
               {loadingAdmins ? (
-                <p className="text-xs text-slate-500">Loading admin directory...</p>
+                <p className="text-xs text-[#526075]">Loading admin directory...</p>
               ) : adminUsers.length === 0 ? (
-                <p className="text-xs text-slate-500">No administrators found.</p>
+                <p className="text-xs text-[#526075]">No administrators found.</p>
               ) : (
                 adminUsers.map((adm) => (
                   <div
                     key={adm.id}
-                    className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-slate-50 border border-slate-200/80 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] text-xs"
                   >
                     <div>
-                      <span className="font-semibold text-[#0F172A]">{adm.email}</span>
+                      <span className="font-semibold text-[#0F2A56]">{adm.email}</span>
                       {adm.displayName && (
-                        <span className="text-slate-500 ml-2">({adm.displayName})</span>
+                        <span className="text-[#526075] ml-2">({adm.displayName})</span>
                       )}
-                      <span className="ml-2 font-mono text-[11px] px-2 py-0.5 rounded bg-slate-200/70 text-[#234075]">
+                      <span className="ml-2 font-mono text-[11px] px-2 py-0.5 rounded bg-[#EFF4FA] border border-[#CBD5E1] text-[#0F2A56]">
                         {adm.role}
                       </span>
-                      <span className="block font-mono text-[11px] text-slate-500 mt-0.5">
+                      <span className="block font-mono text-[11px] text-[#526075] mt-0.5">
                         Added by: {adm.addedByEmail || 'System'}
                       </span>
                     </div>
@@ -1002,7 +1002,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                       <button
                         type="button"
                         onClick={() => handleRemoveAdmin(adm.id)}
-                        className="px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-lg border border-red-200 cursor-pointer"
+                        className="px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50 rounded-lg border border-red-200 cursor-pointer"
                       >
                         Revoke
                       </button>
@@ -1015,8 +1015,8 @@ function Dashboard({ reset }: { reset: () => void }) {
         )}
 
         {dataError && (
-          <div className="flex items-start gap-2.5 text-xs sm:text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-4">
-            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2.5 text-xs sm:text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-3.5">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{dataError}</span>
           </div>
         )}
@@ -1024,101 +1024,101 @@ function Dashboard({ reset }: { reset: () => void }) {
         {activeTab === 'enquiries' ? (
           <>
             {/* Stats Summary Cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white rounded-xl border border-slate-200/90 p-5">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div className="ie-card p-4">
+                <p className="text-xs font-semibold text-[#526075] uppercase tracking-wider">
                   Total Enquiries
                 </p>
-                <p className="text-2xl sm:text-3xl font-bold text-[#234075] mt-1 tabular-nums">
+                <p className="text-xl sm:text-2xl font-bold text-[#0F2A56] mt-1 tabular-nums">
                   {stats.total}
                 </p>
               </div>
-              <div className="bg-white rounded-xl border border-slate-200/90 p-5">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <div className="ie-card p-4">
+                <p className="text-xs font-semibold text-[#526075] uppercase tracking-wider">
                   New / Pending
                 </p>
-                <p className="text-2xl sm:text-3xl font-bold text-[#A5370C] mt-1 tabular-nums">
+                <p className="text-xl sm:text-2xl font-bold text-[#B44B10] mt-1 tabular-nums">
                   {stats.newCount}
                 </p>
               </div>
-              <div className="bg-white rounded-xl border border-slate-200/90 p-5">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <div className="ie-card p-4">
+                <p className="text-xs font-semibold text-[#526075] uppercase tracking-wider">
                   In Review
                 </p>
-                <p className="text-2xl sm:text-3xl font-bold text-[#0F172A] mt-1 tabular-nums">
+                <p className="text-xl sm:text-2xl font-bold text-[#334155] mt-1 tabular-nums">
                   {stats.inReviewCount}
                 </p>
               </div>
-              <div className="bg-white rounded-xl border border-slate-200/90 p-5">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              <div className="ie-card p-4">
+                <p className="text-xs font-semibold text-[#526075] uppercase tracking-wider">
                   Quoted
                 </p>
-                <p className="text-2xl sm:text-3xl font-bold text-[#EB962A] mt-1 tabular-nums">
+                <p className="text-xl sm:text-2xl font-bold text-emerald-700 mt-1 tabular-nums">
                   {stats.quotedCount}
                 </p>
               </div>
             </div>
 
-            <section aria-label="Service accounts" className="bg-[#122747] text-white rounded-xl p-5 space-y-4">
-              <h2 className="font-bold">Service accounts · All enquiries</h2>
-              <dl className="grid grid-cols-2 lg:grid-cols-5 gap-4 text-sm">
-                <div><dt>Customers</dt><dd className="font-bold">{customers.size}</dd></div>
-                <div><dt>Scheduled visits</dt><dd className="font-bold">{jobs.filter(j => j.stage === 'Scheduled').length}</dd></div>
-                <div><dt>Invoiced</dt><dd className="font-bold break-all">{money(jobs.reduce((n,j) => n + (j.invoice ? j.total : 0),0))}</dd></div>
-                <div><dt>Collected</dt><dd className="font-bold break-all">{money(jobs.reduce((n,j) => n + j.paid,0))}</dd></div>
-                <div><dt>Outstanding</dt><dd className="font-bold break-all">{money(jobs.reduce((n,j) => n + j.balance,0))}</dd></div>
+            <section aria-label="Service accounts" className="bg-[#0F2A56] text-white rounded-xl border border-[#1C3D75] p-4 space-y-3">
+              <h2 className="text-xs sm:text-sm font-semibold text-[#F7931E] uppercase tracking-wider">Service accounts · All enquiries</h2>
+              <dl className="grid grid-cols-2 lg:grid-cols-5 gap-3 text-sm">
+                <div><dt className="text-xs text-slate-300">Customers</dt><dd className="text-base font-semibold text-white mt-0.5">{customers.size}</dd></div>
+                <div><dt className="text-xs text-slate-300">Scheduled visits</dt><dd className="text-base font-semibold text-white mt-0.5">{jobs.filter(j => j.stage === 'Scheduled').length}</dd></div>
+                <div><dt className="text-xs text-slate-300">Invoiced</dt><dd className="text-base font-semibold text-white mt-0.5 break-all">{money(jobs.reduce((n,j) => n + (j.invoice ? j.total : 0),0))}</dd></div>
+                <div><dt className="text-xs text-slate-300">Collected</dt><dd className="text-base font-semibold text-white mt-0.5 break-all">{money(jobs.reduce((n,j) => n + j.paid,0))}</dd></div>
+                <div><dt className="text-xs text-slate-300">Outstanding</dt><dd className="text-base font-semibold text-white mt-0.5 break-all">{money(jobs.reduce((n,j) => n + j.balance,0))}</dd></div>
               </dl>
             </section>
             {/* Search & Multi-Faceted Filter Bar */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+            <div className="ie-card p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#234075] uppercase tracking-wider">
-                  <Filter className="w-4 h-4 text-[#A5370C]" />
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#0F2A56] uppercase tracking-wider">
+                  <Filter className="w-4 h-4 text-[#B44B10]" />
                   <span>Search &amp; Filter Enquiries</span>
                 </div>
                 {hasActiveFilters && (
                   <button
                     type="button"
                     onClick={clearAllFilters}
-                    className="text-xs font-semibold text-[#A5370C] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-[#B44B10] hover:underline cursor-pointer"
                   >
                     Reset All Filters
                   </button>
                 )}
               </div>
 
-              <div className="grid sm:grid-cols-2 gap-3 text-sm">
-                <label>Customer history
+              <div className="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <label className="font-medium text-[#0F2A56]">Customer history
                   <select value={customer} onChange={e => setCustomer(e.target.value)}
-                    className="block border rounded-lg w-full p-2 mt-1">
+                    className="ie-input mt-1">
                     <option value="">All customers</option>
                     {[...customers].map(([key,rows]) => <option key={key} value={key}>
                       {rows[0].customerName} · {rows[0].email} · {rows[0].phone} ({rows.length})
                     </option>)}
                   </select>
                 </label>
-                <label>Service stage
+                <label className="font-medium text-[#0F2A56]">Service stage
                   <select value={stageFilter} onChange={e => setStageFilter(e.target.value)}
-                    className="block border rounded-lg w-full p-2 mt-1">
+                    className="ie-input mt-1">
                     <option value="">All stages</option>
                     {[...new Set(jobs.map(j => j.stage)), 'Overdue invoices'].map(stage =>
                       <option key={stage}>{stage}</option>)}
                   </select>
                 </label>
               </div>
-              <label className="flex gap-2 items-center text-sm font-semibold text-slate-800">
+              <label className="flex gap-2 items-center text-xs sm:text-sm font-medium text-[#0F2A56]">
                 <input type="checkbox" checked={dueOnly} onChange={e => setDueOnly(e.target.checked)} />
                 Follow-ups due today or overdue (India time)
               </label>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-2.5">
                 <div className="lg:col-span-4 relative">
-                  <Search className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#526075] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     aria-label="Search ID, name, company, email, phone..." placeholder="Search ID, name, company, email, phone..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-[#234075]"
+                    className="ie-input pl-9 text-xs sm:text-sm"
                   />
                 </div>
 
@@ -1127,7 +1127,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                     aria-label="Filter by status"
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="w-full px-3 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#234075]"
+                    className="ie-input text-xs sm:text-sm"
                   >
                     <option value="all">All Statuses</option>
                     <option value="new">New</option>
@@ -1142,7 +1142,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                     aria-label="Filter by service required"
                     value={serviceFilter}
                     onChange={(e) => setServiceFilter(e.target.value)}
-                    className="w-full px-3 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#234075]"
+                    className="ie-input text-xs sm:text-sm"
                   >
                     <option value="all">All Services</option>
                     {uniqueServices.map((srv) => (
@@ -1159,7 +1159,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                     aria-label="From date"
                     value={fromDate}
                     onChange={(e) => setFromDate(e.target.value)}
-                    className="w-full px-3 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#234075]"
+                    className="ie-input text-xs sm:text-sm"
                   />
                 </div>
 
@@ -1169,38 +1169,38 @@ function Dashboard({ reset }: { reset: () => void }) {
                     aria-label="To date"
                     value={toDate}
                     onChange={(e) => setToDate(e.target.value)}
-                    className="w-full px-3 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#234075]"
+                    className="ie-input text-xs sm:text-sm"
                   />
                 </div>
               </div>
             </div>
 
             {/* Enquiries Data Table */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+            <div className="ie-card overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[980px]">
                   <thead>
-                    <tr className="bg-[#234075] text-white text-xs font-bold uppercase tracking-wider">
-                      <th scope="col" className="py-3.5 px-4">Enquiry ID</th>
-                      <th scope="col" className="py-3.5 px-4">Date &amp; Time</th>
-                      <th scope="col" className="py-3.5 px-4">Customer &amp; Company</th>
-                      <th scope="col" className="py-3.5 px-4">Contact Details</th>
-                      <th scope="col" className="py-3.5 px-4">Service Required</th>
-                      <th scope="col" className="py-3.5 px-4">Status</th>
-                      <th scope="col" className="py-3.5 px-4 text-center">Actions</th>
+                    <tr className="ie-table-head">
+                      <th scope="col" className="py-3 px-3.5">Enquiry ID</th>
+                      <th scope="col" className="py-3 px-3.5">Date &amp; Time</th>
+                      <th scope="col" className="py-3 px-3.5">Customer &amp; Company</th>
+                      <th scope="col" className="py-3 px-3.5">Contact Details</th>
+                      <th scope="col" className="py-3 px-3.5">Service Required</th>
+                      <th scope="col" className="py-3 px-3.5">Status</th>
+                      <th scope="col" className="py-3 px-3.5 text-center">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
+                  <tbody className="divide-y divide-[#E2E8F0] text-xs sm:text-sm">
                     {loadingEnquiries ? (
                       <tr>
-                        <td colSpan={7} className="py-16 text-center text-slate-500">
-                          <Loader2 className="w-6 h-6 animate-spin text-[#234075] mx-auto mb-2" />
+                        <td colSpan={7} className="py-12 text-center text-[#526075]">
+                          <Loader2 className="w-6 h-6 animate-spin text-[#0F2A56] mx-auto mb-2" />
                           <span>Loading enquiries from MySQL database...</span>
                         </td>
                       </tr>
                     ) : filteredEnquiries.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="py-14 text-center text-slate-500">
+                        <td colSpan={7} className="py-10 text-center text-[#526075]">
                           {enquiries.length === 0
                             ? 'No service enquiries have been submitted yet.'
                             : 'No enquiries match your active search or filter criteria.'}
@@ -1210,63 +1210,63 @@ function Dashboard({ reset }: { reset: () => void }) {
                       filteredEnquiries.map((item) => {
                         const statusMeta = STATUS_BADGE_MAP[item.status] || STATUS_BADGE_MAP.new;
                         return (
-                          <tr key={item.enquiryId} className="hover:bg-slate-50/90 transition-colors">
-                            <td className="py-4 px-4 align-top whitespace-nowrap space-y-1">
-                              <span className="inline-block font-mono text-xs font-bold text-[#234075] bg-slate-100 border border-slate-200 px-2.5 py-1 rounded">
+                          <tr key={item.enquiryId} className="hover:bg-[#F5F7FA] transition-colors">
+                            <td className="py-3 px-3.5 align-top whitespace-nowrap space-y-1">
+                              <span className="inline-block font-mono text-xs font-semibold text-[#0F2A56] bg-[#EFF4FA] border border-[#CBD5E1] px-2 py-0.5 rounded">
                                 {item.enquiryId}
                               </span>
                               {history.has(item.enquiryId) && (() => {
                                 const job = summary(history.get(item.enquiryId)!);
-                                return <p className="text-xs font-semibold text-[#234075]">{job.stage}
+                                return <p className="text-xs font-semibold text-[#0F2A56]">{job.stage}
                                   {job.stage === 'Scheduled' && <span className="block">{job.visit?.date} · {job.visit?.engineer}</span>}
                                   {job.balance > 0 && <span className="block">{money(job.balance)} due {job.invoice?.date}</span>}
                                 </p>;
                               })()}
                               {item.followUpOn && (
-                                <span className="block text-xs font-semibold text-slate-800">
+                                <span className="block text-xs font-semibold text-[#0F2A56]">
                                   {item.followUpOn < today ? 'Overdue' : item.followUpOn === today ? 'Due today' : 'Follow up'} · {item.followUpOn}
                                 </span>
                               )}
                               {item.emailDeliveryStatus && (
-                                <span className="block text-[10px] font-mono uppercase text-slate-500">
+                                <span className="block text-[10px] font-mono uppercase text-[#526075]">
                                   Alert: {item.emailDeliveryStatus}
                                 </span>
                               )}
                             </td>
-                            <td className="py-4 px-4 align-top text-xs text-slate-600 whitespace-nowrap">
+                            <td className="py-3 px-3.5 align-top text-xs text-[#334155] whitespace-nowrap">
                               {formatIsoTimestamp(item.submittedAt)}
                             </td>
-                            <td className="py-4 px-4 align-top">
-                              <p className="font-bold text-[#0F172A]">{item.customerName}</p>
-                              <p className="text-xs text-slate-500 mt-0.5">
+                            <td className="py-3 px-3.5 align-top">
+                              <p className="font-semibold text-[#0F2A56]">{item.customerName}</p>
+                              <p className="text-xs text-[#526075] mt-0.5">
                                 {item.companyName || 'Individual / Not Specified'}
                               </p>
                             </td>
-                            <td className="py-4 px-4 align-top space-y-1 text-xs">
+                            <td className="py-3 px-3.5 align-top space-y-1 text-xs">
                               <a
                                 href={`mailto:${item.email}`}
-                                className="flex items-center gap-1.5 text-[#234075] hover:underline break-all"
+                                className="flex items-center gap-1.5 text-[#0F2A56] hover:underline break-all"
                               >
-                                <Mail className="w-3.5 h-3.5 text-[#A5370C] shrink-0" />
+                                <Mail className="w-3.5 h-3.5 text-[#B44B10] shrink-0" />
                                 <span>{item.email}</span>
                               </a>
                               <a
                                 href={`tel:${item.phone.replace(/\s+/g, '')}`}
-                                className="flex items-center gap-1.5 text-slate-700 hover:text-[#234075] font-mono tabular-nums"
+                                className="flex items-center gap-1.5 text-[#334155] hover:text-[#0F2A56] font-mono tabular-nums"
                               >
-                                <Phone className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+                                <Phone className="w-3.5 h-3.5 text-[#526075] shrink-0" />
                                 <span>{item.phone}</span>
                               </a>
                             </td>
-                            <td className="py-4 px-4 align-top max-w-xs">
-                              <p className="font-semibold text-[#0F172A] text-xs">
+                            <td className="py-3 px-3.5 align-top max-w-xs">
+                              <p className="font-semibold text-[#0F2A56] text-xs">
                                 {item.serviceRequired}
                               </p>
-                              <p className="text-xs text-slate-500 line-clamp-2 mt-1">
+                              <p className="text-xs text-[#526075] line-clamp-2 mt-0.5">
                                 {item.message}
                               </p>
                             </td>
-                            <td className="py-4 px-4 align-top whitespace-nowrap">
+                            <td className="py-3 px-3.5 align-top whitespace-nowrap">
                               <select
                                 aria-label={`Status for ${item.enquiryId}`}
                                 value={item.status}
@@ -1274,7 +1274,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                                 onChange={(e) =>
                                   handleStatusChange(item.enquiryId, e.target.value as EnquiryStatus)
                                 }
-                                className={`text-xs font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer focus:outline-none ${statusMeta.badgeClass}`}
+                                className={`text-xs font-semibold px-2.5 py-1 rounded-lg border cursor-pointer focus:outline-none ${statusMeta.badgeClass}`}
                               >
                                 <option value="new">New</option>
                                 <option value="in-review">In Review</option>
@@ -1282,12 +1282,12 @@ function Dashboard({ reset }: { reset: () => void }) {
                                 <option value="closed">Closed</option>
                               </select>
                             </td>
-                            <td className="py-4 px-4 align-top whitespace-nowrap text-center">
+                            <td className="py-3 px-3.5 align-top whitespace-nowrap text-center">
                               <div className="inline-flex items-center gap-1.5">
                                 <button
                                   type="button"
                                   onClick={() => { setFollowUpError(''); setSelectedEnquiry(item); }}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#234075] bg-blue-50 hover:bg-[#234075] hover:text-white border border-blue-200 rounded-lg transition-colors cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#0F2A56] bg-[#EFF4FA] hover:bg-[#0F2A56] hover:text-white border border-[#CBD5E1] rounded-lg transition-colors cursor-pointer"
                                   title="View full enquiry details"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
@@ -1300,14 +1300,14 @@ function Dashboard({ reset }: { reset: () => void }) {
                                       type="button"
                                       disabled={updatingId === item.enquiryId}
                                       onClick={() => handleDelete(item)}
-                                      className="px-2 py-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg cursor-pointer"
+                                      className="px-2 py-1 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg cursor-pointer"
                                     >
                                       Confirm
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => setConfirmDeleteId(null)}
-                                      className="px-2 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+                                      className="px-2 py-1 text-xs font-semibold text-[#334155] bg-[#F5F7FA] hover:bg-[#E2E8F0] rounded-lg cursor-pointer"
                                     >
                                       Cancel
                                     </button>
@@ -1317,7 +1317,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                                     type="button"
                                     disabled={history.has(item.enquiryId)}
                                     onClick={() => setConfirmDeleteId(item.enquiryId)}
-                                    className="p-1.5 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                                    className="p-1.5 text-[#526075] hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                                     title="Delete enquiry"
                                     aria-label={`Delete ${item.enquiryId}`}
                                   >
@@ -1333,11 +1333,11 @@ function Dashboard({ reset }: { reset: () => void }) {
                   </tbody>
                 </table>
               </div>
-              <div className="py-3 px-4 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-500">
+              <div className="py-2.5 px-3.5 bg-[#F5F7FA] border-t border-[#E2E8F0] flex items-center justify-between text-xs text-[#526075]">
                 <span>
                   Showing {filteredEnquiries.length} of {enquiries.length} stored enquiries
                 </span>
-                <span className="font-mono text-[11px] text-slate-600">
+                <span className="font-mono text-[11px] text-[#526075]">
                   Spring Boot + MySQL Persistence Active
                 </span>
               </div>
@@ -1346,10 +1346,10 @@ function Dashboard({ reset }: { reset: () => void }) {
         ) : (
           <>
             {/* Career Applications Filter Bar */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-4">
+            <div className="ie-card p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#234075] uppercase tracking-wider">
-                  <Filter className="w-4 h-4 text-[#A5370C]" />
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#0F2A56] uppercase tracking-wider">
+                  <Filter className="w-4 h-4 text-[#B44B10]" />
                   <span>Search &amp; Filter Career Applications</span>
                 </div>
                 {(careerSearchQuery.trim() || careerStatusFilter !== 'all') && (
@@ -1359,22 +1359,22 @@ function Dashboard({ reset }: { reset: () => void }) {
                       setCareerSearchQuery('');
                       setCareerStatusFilter('all');
                     }}
-                    className="text-xs font-semibold text-[#A5370C] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-[#B44B10] hover:underline cursor-pointer"
                   >
                     Reset Filters
                   </button>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
                 <div className="md:col-span-8 relative">
-                  <Search className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#526075] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     aria-label="Search ID, applicant name, position, email, phone..." placeholder="Search ID, applicant name, position, email, phone..."
                     value={careerSearchQuery}
                     onChange={(e) => setCareerSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-[#234075]"
+                    className="ie-input pl-9 text-xs sm:text-sm"
                   />
                 </div>
                 <div className="md:col-span-4">
@@ -1382,7 +1382,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                     aria-label="Filter career applications by status"
                     value={careerStatusFilter}
                     onChange={(e) => setCareerStatusFilter(e.target.value)}
-                    className="w-full px-3 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#234075]"
+                    className="ie-input text-xs sm:text-sm"
                   >
                     <option value="all">All Statuses</option>
                     <option value="new">New</option>
@@ -1395,31 +1395,31 @@ function Dashboard({ reset }: { reset: () => void }) {
             </div>
 
             {/* Career Applications Table */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+            <div className="ie-card overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[920px]">
                   <thead>
-                    <tr className="bg-[#234075] text-white text-xs font-bold uppercase tracking-wider">
-                      <th scope="col" className="py-3.5 px-4">Application ID</th>
-                      <th scope="col" className="py-3.5 px-4">Submitted</th>
-                      <th scope="col" className="py-3.5 px-4">Applicant</th>
-                      <th scope="col" className="py-3.5 px-4">Contact</th>
-                      <th scope="col" className="py-3.5 px-4">Position &amp; Summary</th>
-                      <th scope="col" className="py-3.5 px-4">Status</th>
-                      <th scope="col" className="py-3.5 px-4 text-center">Actions</th>
+                    <tr className="ie-table-head">
+                      <th scope="col" className="py-3 px-3.5">Application ID</th>
+                      <th scope="col" className="py-3 px-3.5">Submitted</th>
+                      <th scope="col" className="py-3 px-3.5">Applicant</th>
+                      <th scope="col" className="py-3 px-3.5">Contact</th>
+                      <th scope="col" className="py-3 px-3.5">Position &amp; Summary</th>
+                      <th scope="col" className="py-3 px-3.5">Status</th>
+                      <th scope="col" className="py-3 px-3.5 text-center">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
+                  <tbody className="divide-y divide-[#E2E8F0] text-xs sm:text-sm">
                     {loadingApplications ? (
                       <tr>
-                        <td colSpan={7} className="py-16 text-center text-slate-500">
-                          <Loader2 className="w-6 h-6 animate-spin text-[#234075] mx-auto mb-2" />
+                        <td colSpan={7} className="py-12 text-center text-[#526075]">
+                          <Loader2 className="w-6 h-6 animate-spin text-[#0F2A56] mx-auto mb-2" />
                           <span>Loading career applications...</span>
                         </td>
                       </tr>
                     ) : filteredApplications.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="py-14 text-center text-slate-500">
+                        <td colSpan={7} className="py-10 text-center text-[#526075]">
                           {applications.length === 0
                             ? 'No career applications have been submitted yet.'
                             : 'No career applications match your active filters.'}
@@ -1430,41 +1430,41 @@ function Dashboard({ reset }: { reset: () => void }) {
                         const statusMeta =
                           CAREER_STATUS_BADGE_MAP[app.status] || CAREER_STATUS_BADGE_MAP.new;
                         return (
-                          <tr key={app.applicationId} className="hover:bg-slate-50/90 transition-colors">
-                            <td className="py-4 px-4 align-top whitespace-nowrap">
-                              <span className="inline-block font-mono text-xs font-bold text-[#234075] bg-slate-100 border border-slate-200 px-2.5 py-1 rounded">
+                          <tr key={app.applicationId} className="hover:bg-[#F5F7FA] transition-colors">
+                            <td className="py-3 px-3.5 align-top whitespace-nowrap">
+                              <span className="inline-block font-mono text-xs font-semibold text-[#0F2A56] bg-[#EFF4FA] border border-[#CBD5E1] px-2 py-0.5 rounded">
                                 {app.applicationId}
                               </span>
                             </td>
-                            <td className="py-4 px-4 align-top text-xs text-slate-600 whitespace-nowrap">
+                            <td className="py-3 px-3.5 align-top text-xs text-[#334155] whitespace-nowrap">
                               {formatIsoTimestamp(app.submittedAt)}
                             </td>
-                            <td className="py-4 px-4 align-top font-bold text-[#0F172A]">
+                            <td className="py-3 px-3.5 align-top font-semibold text-[#0F2A56]">
                               {app.applicantName}
                             </td>
-                            <td className="py-4 px-4 align-top space-y-1 text-xs">
+                            <td className="py-3 px-3.5 align-top space-y-1 text-xs">
                               <a
                                 href={`mailto:${app.email}`}
-                                className="flex items-center gap-1.5 text-[#234075] hover:underline break-all"
+                                className="flex items-center gap-1.5 text-[#0F2A56] hover:underline break-all"
                               >
-                                <Mail className="w-3.5 h-3.5 text-[#A5370C] shrink-0" />
+                                <Mail className="w-3.5 h-3.5 text-[#B44B10] shrink-0" />
                                 <span>{app.email}</span>
                               </a>
                               <a
                                 href={`tel:${app.phone.replace(/\s+/g, '')}`}
-                                className="flex items-center gap-1.5 text-slate-700 hover:text-[#234075] font-mono tabular-nums"
+                                className="flex items-center gap-1.5 text-[#334155] hover:text-[#0F2A56] font-mono tabular-nums"
                               >
-                                <Phone className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+                                <Phone className="w-3.5 h-3.5 text-[#526075] shrink-0" />
                                 <span>{app.phone}</span>
                               </a>
                             </td>
-                            <td className="py-4 px-4 align-top max-w-xs">
-                              <p className="font-semibold text-[#0F172A] text-xs">{app.position}</p>
-                              <p className="text-xs text-slate-500 line-clamp-2 mt-1">
+                            <td className="py-3 px-3.5 align-top max-w-xs">
+                              <p className="font-semibold text-[#0F2A56] text-xs">{app.position}</p>
+                              <p className="text-xs text-[#526075] line-clamp-2 mt-0.5">
                                 {app.qualificationSummary || 'No summary provided.'}
                               </p>
                             </td>
-                            <td className="py-4 px-4 align-top whitespace-nowrap">
+                            <td className="py-3 px-3.5 align-top whitespace-nowrap">
                               <select
                                 aria-label={`Status for ${app.applicationId}`}
                                 value={app.status}
@@ -1475,7 +1475,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                                     e.target.value as CareerApplicationStatus
                                   )
                                 }
-                                className={`text-xs font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer focus:outline-none ${statusMeta.badgeClass}`}
+                                className={`text-xs font-semibold px-2.5 py-1 rounded-lg border cursor-pointer focus:outline-none ${statusMeta.badgeClass}`}
                               >
                                 <option value="new">New</option>
                                 <option value="reviewed">Reviewed</option>
@@ -1483,12 +1483,12 @@ function Dashboard({ reset }: { reset: () => void }) {
                                 <option value="rejected">Rejected</option>
                               </select>
                             </td>
-                            <td className="py-4 px-4 align-top whitespace-nowrap text-center">
+                            <td className="py-3 px-3.5 align-top whitespace-nowrap text-center">
                               <div className="inline-flex items-center gap-1.5">
                                 <button
                                   type="button"
                                   onClick={() => setSelectedApplication(app)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#234075] bg-blue-50 hover:bg-[#234075] hover:text-white border border-blue-200 rounded-lg transition-colors cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#0F2A56] bg-[#EFF4FA] hover:bg-[#0F2A56] hover:text-white border border-[#CBD5E1] rounded-lg transition-colors cursor-pointer"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
                                   <span>View</span>
@@ -1499,14 +1499,14 @@ function Dashboard({ reset }: { reset: () => void }) {
                                       type="button"
                                       disabled={updatingId === app.applicationId}
                                       onClick={() => handleDeleteApplication(app.applicationId)}
-                                      className="px-2 py-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg cursor-pointer"
+                                      className="px-2 py-1 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg cursor-pointer"
                                     >
                                       Confirm
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => setConfirmDeleteAppId(null)}
-                                      className="px-2 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+                                      className="px-2 py-1 text-xs font-semibold text-[#334155] bg-[#F5F7FA] hover:bg-[#E2E8F0] rounded-lg cursor-pointer"
                                     >
                                       Cancel
                                     </button>
@@ -1515,7 +1515,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteAppId(app.applicationId)}
-                                    className="p-1.5 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                                    className="p-1.5 text-[#526075] hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                                     title="Delete application"
                                   >
                                     <Trash2 className="w-4 h-4" />
@@ -1530,11 +1530,11 @@ function Dashboard({ reset }: { reset: () => void }) {
                   </tbody>
                 </table>
               </div>
-              <div className="py-3 px-4 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-500">
+              <div className="py-2.5 px-3.5 bg-[#F5F7FA] border-t border-[#E2E8F0] flex items-center justify-between text-xs text-[#526075]">
                 <span>
                   Showing {filteredApplications.length} of {applications.length} applications
                 </span>
-                <span className="font-mono text-[11px] text-slate-600">
+                <span className="font-mono text-[11px] text-[#526075]">
                   Spring Boot + MySQL Persistence Active
                 </span>
               </div>
@@ -1547,65 +1547,65 @@ function Dashboard({ reset }: { reset: () => void }) {
       {selectedEnquiry && (
         <Modal label="Enquiry details" onClose={() => setSelectedEnquiry(null)}>
           <div
-            className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 shadow-2xl"
+            className="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-[#E2E8F0] shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="p-6 bg-gradient-to-r from-[#0B1528] to-[#234075] text-white flex items-start justify-between gap-4">
+            <div className="p-5 ie-dark-banner flex items-start justify-between gap-4 border-b border-[#1C3D75]">
               <div>
-                <span className="inline-block font-mono text-xs font-bold text-[#EB962A] bg-white/10 px-2.5 py-1 rounded mb-2">
+                <span className="inline-block font-mono text-xs font-bold text-[#F7931E] bg-white/10 px-2 py-0.5 rounded mb-1.5">
                   {selectedEnquiry.enquiryId}
                 </span>
-                <h3 className="text-xl font-bold">{selectedEnquiry.customerName}</h3>
-                <p className="text-xs text-slate-300 mt-1">
+                <h3 className="text-lg font-bold">{selectedEnquiry.customerName}</h3>
+                <p className="text-xs text-slate-200 mt-0.5">
                   Submitted {formatIsoTimestamp(selectedEnquiry.submittedAt)}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedEnquiry(null)}
-                className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
                 aria-label="Close modal"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-6 space-y-5 text-sm">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 border border-slate-200/80 rounded-xl p-4">
+            <div className="p-5 space-y-4 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-[#F5F7FA] border border-[#E2E8F0] rounded-lg p-3.5">
                 <div>
-                  <span className="block text-[11px] font-semibold text-slate-500 uppercase">
+                  <span className="block text-[11px] font-semibold text-[#526075] uppercase">
                     Company Name
                   </span>
-                  <span className="font-semibold text-[#0F172A]">
+                  <span className="font-semibold text-[#0F2A56]">
                     {selectedEnquiry.companyName || 'Not specified'}
                   </span>
                 </div>
                 <div>
-                  <span className="block text-[11px] font-semibold text-slate-500 uppercase">
+                  <span className="block text-[11px] font-semibold text-[#526075] uppercase">
                     Service Required
                   </span>
-                  <span className="font-semibold text-[#234075]">
+                  <span className="font-semibold text-[#0F2A56]">
                     {selectedEnquiry.serviceRequired}
                   </span>
                 </div>
                 <div>
-                  <span className="block text-[11px] font-semibold text-slate-500 uppercase">
+                  <span className="block text-[11px] font-semibold text-[#526075] uppercase">
                     Email Address
                   </span>
                   <a
                     href={`mailto:${selectedEnquiry.email}`}
-                    className="font-semibold text-[#234075] hover:underline break-all"
+                    className="font-semibold text-[#0F2A56] hover:underline break-all"
                   >
                     {selectedEnquiry.email}
                   </a>
                 </div>
                 <div>
-                  <span className="block text-[11px] font-semibold text-slate-500 uppercase">
+                  <span className="block text-[11px] font-semibold text-[#526075] uppercase">
                     Phone Number
                   </span>
                   <a
                     href={`tel:${selectedEnquiry.phone.replace(/\s+/g, '')}`}
-                    className="font-mono font-semibold text-[#0F172A] hover:text-[#EA5B25]"
+                    className="font-mono font-semibold text-[#0F2A56] hover:text-[#B44B10]"
                   >
                     {selectedEnquiry.phone}
                   </a>
@@ -1613,10 +1613,10 @@ function Dashboard({ reset }: { reset: () => void }) {
               </div>
 
               <div>
-                <h4 className="text-xs font-bold text-[#234075] uppercase tracking-wider mb-2">
+                <h4 className="text-xs font-semibold text-[#0F2A56] uppercase tracking-wider mb-1.5">
                   Message / Requirements
                 </h4>
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-700 leading-relaxed whitespace-pre-wrap">
+                <div className="p-3.5 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] text-[#334155] leading-relaxed whitespace-pre-wrap">
                   {selectedEnquiry.message}
                 </div>
               </div>
@@ -1630,29 +1630,29 @@ function Dashboard({ reset }: { reset: () => void }) {
                   setSelectedEnquiry(prev => rows.find(row => row.enquiryId === prev?.enquiryId) ?? null);
                 }} />
               <form key={selectedEnquiry.followUpRevision} onSubmit={e => handleFollowUp(e, selectedEnquiry)}
-                className="space-y-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-800">
-                <label className="block font-semibold">Internal note (admins only)
+                className="space-y-3 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] p-3.5 text-sm text-[#334155]">
+                <label className="block font-semibold text-[#0F2A56]">Internal note (admins only)
                   <textarea name="note" maxLength={1000} rows={3} defaultValue={selectedEnquiry.internalNote || ''}
                     placeholder="What was agreed? What should happen next?"
-                    className="mt-2 block w-full rounded-lg border bg-white p-3 font-normal" />
+                    className="ie-input mt-1.5 font-normal" />
                 </label>
                 {selectedEnquiry.status !== 'closed' && (
-                  <label className="block">Next follow-up (India time)
+                  <label className="block font-semibold text-[#0F2A56]">Next follow-up (India time)
                     <input type="date" name="date" defaultValue={selectedEnquiry.followUpOn || ''}
-                      className="mt-1 block max-w-full rounded-lg border bg-white p-2" />
-                    <span className="text-xs">Clear the date and save to complete a follow-up.</span>
+                      className="ie-input mt-1 max-w-full font-normal" />
+                    <span className="text-xs font-normal text-[#526075]">Clear the date and save to complete a follow-up.</span>
                   </label>
                 )}
-                {followUpError && <p role="alert" className="text-red-800">{followUpError}</p>}
+                {followUpError && <p role="alert" className="text-red-700">{followUpError}</p>}
                 <button type="submit" disabled={updatingId !== null}
-                  className="rounded-lg bg-[#234075] px-4 py-2 text-white disabled:opacity-60">
+                  className="ie-btn-primary px-4 py-2 text-xs sm:text-sm disabled:opacity-60 cursor-pointer">
                   {selectedEnquiry.status === 'closed' ? 'Save note' : 'Save follow-up'}
                 </button>
               </form>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E2E8F0]">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-500">Status:</span>
+                  <span className="text-xs font-semibold text-[#526075]">Status:</span>
                   <select
                     aria-label="Enquiry status" value={selectedEnquiry.status}
                     disabled={selectedHistory.length > 0 || updatingId === selectedEnquiry.enquiryId}
@@ -1662,7 +1662,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                         e.target.value as EnquiryStatus
                       )
                     }
-                    className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-white"
+                    className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-[#0F2A56]"
                   >
                     <option value="new">New</option>
                     <option value="in-review">In Review</option>
@@ -1676,7 +1676,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                     type="button"
                     disabled={downloadingPdfId === selectedEnquiry.enquiryId}
                     onClick={() => handleDownloadPdf(selectedEnquiry.enquiryId)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#234075] bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0F2A56] bg-[#EFF4FA] hover:bg-[#CBD5E1]/60 border border-[#CBD5E1] rounded-lg transition-colors cursor-pointer"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     <span>
@@ -1704,13 +1704,13 @@ function Dashboard({ reset }: { reset: () => void }) {
                             href={reply.gmailComposeUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs ie-btn-primary"
                           >
                             <Mail className="w-3.5 h-3.5" />
                             <span>Reply via Email</span>
                           </a>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg cursor-not-allowed">
+                          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#526075] bg-[#F5F7FA] rounded-lg cursor-not-allowed">
                             <Mail className="w-3.5 h-3.5" />
                             <span>No Customer Email</span>
                           </span>
@@ -1718,12 +1718,12 @@ function Dashboard({ reset }: { reset: () => void }) {
                         <button
                           type="button"
                           onClick={handleCopyReply}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#234075] bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs ie-btn-secondary cursor-pointer"
                           title="Copy To, Subject, and Body if no email app is configured"
                         >
                           {copiedReply ? (
                             <>
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                              <Check className="w-3.5 h-3.5 text-emerald-700" />
                               <span className="text-emerald-700">Copied</span>
                             </>
                           ) : (
@@ -1742,7 +1742,7 @@ function Dashboard({ reset }: { reset: () => void }) {
                       setCopiedReply(false);
                       setSelectedEnquiry(null);
                     }}
-                    className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                    className="px-3.5 py-1.5 text-xs ie-btn-secondary cursor-pointer"
                   >
                     Close
                   </button>
@@ -1757,16 +1757,16 @@ function Dashboard({ reset }: { reset: () => void }) {
       {selectedApplication && (
         <Modal label="Application details" onClose={() => setSelectedApplication(null)}>
           <div
-            className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 shadow-2xl"
+            className="bg-white rounded-xl max-w-xl w-full max-h-[90vh] overflow-y-auto border border-[#E2E8F0] shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="p-6 bg-gradient-to-r from-[#0B1528] to-[#234075] text-white flex items-start justify-between gap-4">
+            <div className="p-5 ie-dark-banner flex items-start justify-between gap-4 border-b border-[#1C3D75]">
               <div>
-                <span className="inline-block font-mono text-xs font-bold text-[#EB962A] bg-white/10 px-2.5 py-1 rounded mb-2">
+                <span className="inline-block font-mono text-xs font-bold text-[#F7931E] bg-white/10 px-2 py-0.5 rounded mb-1.5">
                   {selectedApplication.applicationId}
                 </span>
-                <h3 className="text-xl font-bold">{selectedApplication.applicantName}</h3>
-                <p className="text-xs text-slate-300 mt-1">
+                <h3 className="text-lg font-bold">{selectedApplication.applicantName}</h3>
+                <p className="text-xs text-slate-200 mt-0.5">
                   {selectedApplication.position} &bull;{' '}
                   {formatIsoTimestamp(selectedApplication.submittedAt)}
                 </p>
@@ -1774,33 +1774,33 @@ function Dashboard({ reset }: { reset: () => void }) {
               <button
                 type="button"
                 onClick={() => setSelectedApplication(null)}
-                className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
                 aria-label="Close application modal"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-6 space-y-4 text-sm">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 border border-slate-200/80 rounded-xl p-4">
+            <div className="p-5 space-y-4 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-[#F5F7FA] border border-[#E2E8F0] rounded-lg p-3.5">
                 <div>
-                  <span className="block text-[11px] font-semibold text-slate-500 uppercase">
+                  <span className="block text-[11px] font-semibold text-[#526075] uppercase">
                     Email
                   </span>
                   <a
                     href={`mailto:${selectedApplication.email}`}
-                    className="font-semibold text-[#234075] hover:underline break-all"
+                    className="font-semibold text-[#0F2A56] hover:underline break-all"
                   >
                     {selectedApplication.email}
                   </a>
                 </div>
                 <div>
-                  <span className="block text-[11px] font-semibold text-slate-500 uppercase">
+                  <span className="block text-[11px] font-semibold text-[#526075] uppercase">
                     Phone
                   </span>
                   <a
                     href={`tel:${selectedApplication.phone.replace(/\s+/g, '')}`}
-                    className="font-mono font-semibold text-[#0F172A]"
+                    className="font-mono font-semibold text-[#0F2A56]"
                   >
                     {selectedApplication.phone}
                   </a>
@@ -1808,19 +1808,19 @@ function Dashboard({ reset }: { reset: () => void }) {
               </div>
 
               <div>
-                <h4 className="text-xs font-bold text-[#234075] uppercase tracking-wider mb-2">
+                <h4 className="text-xs font-semibold text-[#0F2A56] uppercase tracking-wider mb-1.5">
                   Qualification &amp; Experience Summary
                 </h4>
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-700 leading-relaxed whitespace-pre-wrap">
+                <div className="p-3.5 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] text-[#334155] leading-relaxed whitespace-pre-wrap">
                   {selectedApplication.qualificationSummary || 'No summary provided.'}
                 </div>
               </div>
 
-              <div className="flex justify-end pt-2 border-t border-slate-100">
+              <div className="flex justify-end pt-2 border-t border-[#E2E8F0]">
                 <button
                   type="button"
                   onClick={() => setSelectedApplication(null)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                  className="px-4 py-1.5 text-xs ie-btn-secondary cursor-pointer"
                 >
                   Close
                 </button>

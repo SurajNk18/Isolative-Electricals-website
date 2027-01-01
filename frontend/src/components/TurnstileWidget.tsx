@@ -181,7 +181,7 @@ export const TurnstileWidget: React.FC<TurnstileWidgetProps> = ({
           <button
             type="button"
             onClick={handleRetry}
-            className="font-semibold text-[#234075] underline hover:text-[#EA5B25] cursor-pointer shrink-0"
+            className="font-semibold text-[#0F2A56] underline hover:text-[#B44B10] cursor-pointer shrink-0"
           >
             Retry
           </button>

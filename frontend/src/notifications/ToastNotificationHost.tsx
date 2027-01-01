@@ -12,23 +12,23 @@ const STYLE_MAP: Record<
   { container: string; iconColor: string; Icon: React.FC<{ className?: string }> }
 > = {
   success: {
-    container: 'bg-white border-emerald-200 text-slate-900',
-    iconColor: 'text-emerald-600',
+    container: 'bg-white border-emerald-200 text-[#0F2A56]',
+    iconColor: 'text-emerald-700',
     Icon: CheckCircle2,
   },
   error: {
-    container: 'bg-white border-red-200 text-slate-900',
-    iconColor: 'text-red-600',
+    container: 'bg-white border-red-200 text-[#0F2A56]',
+    iconColor: 'text-red-700',
     Icon: AlertCircle,
   },
   warning: {
-    container: 'bg-white border-amber-200 text-slate-900',
-    iconColor: 'text-amber-600',
+    container: 'bg-white border-[#FED7AA] text-[#0F2A56]',
+    iconColor: 'text-[#B44B10]',
     Icon: AlertTriangle,
   },
   info: {
-    container: 'bg-white border-blue-200 text-slate-900',
-    iconColor: 'text-[#234075]',
+    container: 'bg-white border-[#CBD5E1] text-[#0F2A56]',
+    iconColor: 'text-[#0F2A56]',
     Icon: Info,
   },
 };
@@ -54,14 +54,14 @@ export const ToastNotificationHost: React.FC = () => {
           <div
             key={item.id}
             role={item.type === 'error' ? 'alert' : 'status'}
-            className={`pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl border shadow-lg ${meta.container}`}
+            className={`pointer-events-auto flex items-start gap-3 p-3 rounded-xl border shadow-md ${meta.container}`}
           >
-            <Icon className={`w-5 h-5 shrink-0 mt-0.5 ${meta.iconColor}`} />
+            <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${meta.iconColor}`} />
             <div className="flex-1 min-w-0">
               {item.title && (
-                <p className="text-xs font-bold text-[#0F172A]">{item.title}</p>
+                <p className="text-xs font-semibold text-[#0F2A56]">{item.title}</p>
               )}
-              <p className="text-xs text-slate-600 leading-relaxed mt-0.5 break-words">
+              <p className="text-xs text-[#334155] leading-relaxed mt-0.5 break-words">
                 {item.message}
               </p>
             </div>
@@ -69,7 +69,7 @@ export const ToastNotificationHost: React.FC = () => {
               type="button"
               onClick={() => dismissFrontendNotification(item.id)}
               aria-label="Dismiss notification"
-              className="p-2 text-slate-600 hover:text-slate-700 rounded-md hover:bg-slate-100 cursor-pointer shrink-0"
+              className="p-1.5 text-[#526075] hover:text-[#0F2A56] rounded-md hover:bg-[#F5F7FA] cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>

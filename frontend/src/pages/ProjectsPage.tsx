@@ -29,32 +29,32 @@ export const ProjectsPage: React.FC = () => {
       />
 
       {/* Execution Highlights Strip */}
-      <section className="bg-white border-b border-slate-200/80 py-8">
+      <section className="bg-white border-b border-[#E2E8F0] py-7">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
-            <div className="text-center p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-center">
-              <p className="text-2xl sm:text-3xl font-bold text-[#A5370C] tabular-nums">{copy.text_150}</p>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">{copy.Substations_Commissioned}</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div className="text-center p-4 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0] flex flex-col justify-center">
+              <p className="text-xl sm:text-2xl font-bold text-[#B44B10] tabular-nums">{copy.text_150}</p>
+              <p className="text-xs text-[#334155] font-medium mt-1 leading-snug">{copy.Substations_Commissioned}</p>
             </div>
 
-            <div className="text-center p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-center">
-              <p className="text-2xl sm:text-3xl font-bold text-[#234075] tabular-nums">{copy.text_500}</p>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">{copy.Power_Transformers_Tested}</p>
+            <div className="text-center p-4 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0] flex flex-col justify-center">
+              <p className="text-xl sm:text-2xl font-bold text-[#0F2A56] tabular-nums">{copy.text_500}</p>
+              <p className="text-xs text-[#334155] font-medium mt-1 leading-snug">{copy.Power_Transformers_Tested}</p>
             </div>
 
-            <div className="text-center p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-center">
-              <p className="text-2xl sm:text-3xl font-bold text-[#9A460E] tabular-nums">{copy.text_400_kV}</p>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">{copy.Max_Voltage_Class_Tested}</p>
+            <div className="text-center p-4 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0] flex flex-col justify-center">
+              <p className="text-xl sm:text-2xl font-bold text-[#0F2A56] tabular-nums">{copy.text_400_kV}</p>
+              <p className="text-xs text-[#334155] font-medium mt-1 leading-snug">{copy.Max_Voltage_Class_Tested}</p>
             </div>
 
-            <div className="text-center p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-center">
-              <p className="text-2xl sm:text-3xl font-bold text-emerald-600 tabular-nums">{copy.text_100}</p>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">{copy.Safety_amp_Compliance_Handover}</p>
+            <div className="text-center p-4 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0] flex flex-col justify-center">
+              <p className="text-xl sm:text-2xl font-bold text-emerald-700 tabular-nums">{copy.text_100}</p>
+              <p className="text-xs text-[#334155] font-medium mt-1 leading-snug">{copy.Safety_amp_Compliance_Handover}</p>
             </div>
 
-            <div className="text-center p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-center col-span-2 sm:col-span-1 lg:col-span-1">
-              <p className="text-2xl sm:text-3xl font-bold text-[#09645E] tabular-nums">{copy.text_2_GW}</p>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1 leading-snug">{copy.Solar_Block_Testing_amp_Commissioning}</p>
+            <div className="text-center p-4 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0] flex flex-col justify-center col-span-2 sm:col-span-1 lg:col-span-1">
+              <p className="text-xl sm:text-2xl font-bold text-[#0F2A56] tabular-nums">{copy.text_2_GW}</p>
+              <p className="text-xs text-[#334155] font-medium mt-1 leading-snug">{copy.Solar_Block_Testing_amp_Commissioning}</p>
             </div>
           </div>
         </div>
@@ -64,16 +64,16 @@ export const ProjectsPage: React.FC = () => {
       <ProjectsSection onEnquireSimilarProject={handleEnquireProject} />
 
       {/* Bottom Project Consultation Banner */}
-      <section className="bg-gradient-to-r from-[#0B1528] to-[#16294C] text-white py-16 px-4">
-        <div className="max-w-4xl mx-auto text-center space-y-4">
-          <p className="text-xs font-semibold text-[#EB962A] tracking-wider uppercase">{copy.Turnkey_PreCommissioning_amp_Testing_Support}</p>
-          <h2 className="text-2xl sm:text-3xl font-bold">{copy.Planning_a_Substation_Solar_Park}</h2>
-          <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">{copy.Our_certified_testing_teams_mobilize}</p>
-          <div className="pt-2 flex flex-wrap justify-center gap-4">
+      <section className="ie-cta-band bg-white border-t border-[#E2E8F0] py-12 px-4">
+        <div className="max-w-4xl mx-auto text-center space-y-3">
+          <p className="ie-kicker">{copy.Turnkey_PreCommissioning_amp_Testing_Support}</p>
+          <h2 className="ie-heading-section text-[#0F2A56]">{copy.Planning_a_Substation_Solar_Park}</h2>
+          <p className="text-[#334155] text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">{copy.Our_certified_testing_teams_mobilize}</p>
+          <div className="pt-2 flex flex-wrap justify-center gap-3">
             <button
               type="button"
               onClick={() => handleEnquireProject('Substation Testing & Commissioning')}
-              className="px-6 py-3 text-sm font-semibold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-lg transition-colors cursor-pointer shadow-xs inline-flex items-center gap-2"
+              className="px-6 py-3 text-sm ie-btn-primary cursor-pointer shadow-xs inline-flex items-center gap-2"
             >
               <span>{copy.Enquire_For_Your_Project}</span>
               <ArrowRight className="w-4 h-4" />

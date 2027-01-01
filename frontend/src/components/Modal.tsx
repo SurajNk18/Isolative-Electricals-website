@@ -21,7 +21,7 @@ export function Modal({ children, label, onClose }: {
 
   return (
     <dialog ref={ref} aria-label={label}
-      className="m-auto w-full max-w-none max-h-none bg-transparent p-4 backdrop:bg-slate-950/70 backdrop:backdrop-blur-xs open:flex open:justify-center"
+      className="m-auto w-full max-w-none max-h-none bg-transparent p-4 backdrop:bg-[#091833]/70 backdrop:backdrop-blur-xs open:flex open:justify-center"
       onCancel={e => { e.preventDefault(); onClose(); }}
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
       {children}

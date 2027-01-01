@@ -179,46 +179,46 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
   };
 
   return (
-    <section id="contact" className="py-20 lg:py-28 bg-circuit-light border-b border-slate-200/80">
+    <section id="contact" className="ie-section bg-[#F5F7FA] border-b border-[#E2E8F0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
-        <div className="max-w-3xl mb-14">
-          <p className="text-xs font-semibold text-[#A5370C] tracking-wider mb-2.5">{copy.Technical_Enquiries_nbspnbsp_Site_Testing}</p>
-          <h2 className="text-3xl sm:text-4xl font-bold text-[#0F172A] tracking-tight">{copy.Contact} {SITE_CONFIG.companyName}
+        <div className="max-w-2xl mb-10">
+          <p className="ie-kicker mb-2">{copy.Technical_Enquiries_nbspnbsp_Site_Testing}</p>
+          <h2 className="ie-heading-section text-[#0F2A56]">{copy.Contact} {SITE_CONFIG.companyName}
           </h2>
-          <p className="mt-3.5 text-base sm:text-lg text-slate-600 leading-relaxed">{copy.Discuss_your_electrical_testing_transformer}</p>
+          <p className="mt-2.5 text-sm sm:text-base text-[#334155] leading-relaxed">{copy.Discuss_your_electrical_testing_transformer}</p>
         </div>
 
         {/* Main Two-Column Contact Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Left Column: Corporate Address, Contact Channels & Google Maps Placeholder */}
-          <div className="lg:col-span-5 space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* Left Column: Corporate Address & Direct Channels */}
+          <div className="lg:col-span-5 space-y-5">
             {/* Office Address & Direct Channels Card */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 space-y-6">
+            <div className="ie-card p-6 space-y-5">
               <div>
-                <p className="text-xs font-mono-tabular text-[#A5370C] mb-1">{copy.REGISTERED_amp_OPERATIONS_OFFICE}</p>
-                <h3 className="text-xl font-bold text-[#0F172A]">
+                <p className="text-xs font-mono-tabular font-semibold text-[#B44B10] mb-1">{copy.REGISTERED_amp_OPERATIONS_OFFICE}</p>
+                <h3 className="text-base sm:text-lg font-bold text-[#0F2A56]">
                   {SITE_CONFIG.contact.company}
                 </h3>
               </div>
 
               {/* Office Address */}
-              <div className="flex items-start gap-3.5 pt-4 border-t border-slate-100">
-                <div className="w-10 h-10 rounded-xl bg-[#234075]/8 text-[#234075] flex items-center justify-center shrink-0 mt-0.5">
-                  <MapPin className="w-5 h-5" />
+              <div className="flex items-start gap-3 pt-4 border-t border-[#E2E8F0]">
+                <div className="w-9 h-9 rounded-lg bg-[#EFF4FA] border border-[#CBD5E1] text-[#0F2A56] flex items-center justify-center shrink-0 mt-0.5">
+                  <MapPin className="w-4 h-4" />
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{copy.Office_Address}</h4>
+                    <h4 className="text-xs font-semibold text-[#526075] uppercase tracking-wider">{copy.Office_Address}</h4>
                     <button
                       type="button"
                       onClick={handleCopyAddress}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#234075] hover:text-[#EA5B25] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#0F2A56] hover:text-[#B44B10] transition-colors cursor-pointer"
                     >
                       {copiedAddress ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
-                          <span className="text-emerald-600">{copy.Copied}</span>
+                          <Check className="w-3.5 h-3.5 text-emerald-700" />
+                          <span className="text-emerald-700">{copy.Copied}</span>
                         </>
                       ) : (
                         <>
@@ -228,7 +228,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                       )}
                     </button>
                   </div>
-                  <address className="not-italic text-sm sm:text-base text-slate-700 leading-relaxed mt-1">
+                  <address className="not-italic text-sm text-[#334155] leading-relaxed mt-1">
                     {SITE_CONFIG.contact.addressLines.map((line, i) => (
                       <span key={i} className="block">
                         {line}
@@ -239,43 +239,43 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
               </div>
 
               {/* Phone */}
-              <div className="flex items-start gap-3.5 pt-4 border-t border-slate-100">
-                <div className="w-10 h-10 rounded-xl bg-[#EA5B25]/10 text-[#A5370C] flex items-center justify-center shrink-0">
-                  <Phone className="w-5 h-5" />
+              <div className="flex items-start gap-3 pt-4 border-t border-[#E2E8F0]">
+                <div className="w-9 h-9 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] text-[#B44B10] flex items-center justify-center shrink-0">
+                  <Phone className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{copy.Phone}</h4>
+                  <h4 className="text-xs font-semibold text-[#526075] uppercase tracking-wider">{copy.Phone}</h4>
                   <a
                     href={`tel:${SITE_CONFIG.contact.phonePrimary.replace(/\s+/g, '')}`}
-                    className="block text-sm sm:text-base font-semibold text-[#0F172A] hover:text-[#EA5B25] transition-colors mt-0.5 font-mono-tabular"
+                    className="block text-sm font-semibold text-[#0F2A56] hover:text-[#B44B10] transition-colors mt-0.5 font-mono-tabular"
                   >
                     {SITE_CONFIG.contact.phonePrimary}
                   </a>
                   {SITE_CONFIG.contact.phoneSecondary && (
-                    <p className="text-xs text-slate-500 mt-0.5 font-mono-tabular">{copy.Alt} {SITE_CONFIG.contact.phoneSecondary}
+                    <p className="text-xs text-[#526075] mt-0.5 font-mono-tabular">{copy.Alt} {SITE_CONFIG.contact.phoneSecondary}
                     </p>
                   )}
                 </div>
               </div>
 
               {/* Email */}
-              <div className="flex items-start gap-3.5 pt-4 border-t border-slate-100">
-                <div className="w-10 h-10 rounded-xl bg-[#234075]/8 text-[#234075] flex items-center justify-center shrink-0 mt-0.5">
-                  <Mail className="w-5 h-5" />
+              <div className="flex items-start gap-3 pt-4 border-t border-[#E2E8F0]">
+                <div className="w-9 h-9 rounded-lg bg-[#EFF4FA] border border-[#CBD5E1] text-[#0F2A56] flex items-center justify-center shrink-0 mt-0.5">
+                  <Mail className="w-4 h-4" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">{copy.Email}</h4>
+                  <h4 className="text-xs font-semibold text-[#526075] uppercase tracking-wider mb-1">{copy.Email}</h4>
                   <div className="space-y-1">
                     <a
                       href={`mailto:${SITE_CONFIG.contact.emailPrimary}`}
-                      className="block text-sm sm:text-base font-semibold text-[#0F172A] hover:text-[#EA5B25] transition-colors break-all"
+                      className="block text-sm font-semibold text-[#0F2A56] hover:text-[#B44B10] transition-colors break-all"
                     >
                       {SITE_CONFIG.contact.emailPrimary}
                     </a>
                     {SITE_CONFIG.contact.emailSecondary && (
                       <a
                         href={`mailto:${SITE_CONFIG.contact.emailSecondary}`}
-                        className="block text-xs sm:text-sm text-slate-600 hover:text-[#EA5B25] transition-colors break-all"
+                        className="block text-xs sm:text-sm text-[#334155] hover:text-[#0F2A56] transition-colors break-all"
                       >
                         {SITE_CONFIG.contact.emailSecondary}
                       </a>
@@ -283,7 +283,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                     {SITE_CONFIG.contact.emailHr && (
                       <a
                         href={`mailto:${SITE_CONFIG.contact.emailHr}`}
-                        className="block text-xs sm:text-sm text-slate-600 hover:text-[#EA5B25] transition-colors break-all"
+                        className="block text-xs sm:text-sm text-[#334155] hover:text-[#0F2A56] transition-colors break-all"
                       >
                         {SITE_CONFIG.contact.emailHr}
                       </a>
@@ -293,17 +293,17 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
               </div>
 
               {/* WhatsApp & LinkedIn */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-[#E2E8F0]">
                 <a
                   href={`https://wa.me/${SITE_CONFIG.contact.whatsappNumber}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 p-3.5 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200/80 transition-colors"
+                  className="flex items-center gap-2.5 p-3 rounded-lg bg-[#F5F7FA] hover:bg-[#FFF7ED] border border-[#E2E8F0] hover:border-[#F7931E]/60 transition-colors"
                 >
-                  <MessageSquare className="w-5 h-5 text-[#A5370C] shrink-0" />
+                  <MessageSquare className="w-4 h-4 text-[#B44B10] shrink-0" />
                   <div className="min-w-0">
-                    <span className="block text-xs font-semibold text-slate-500">{copy.WhatsApp}</span>
-                    <span className="block text-xs font-semibold text-[#0F172A] truncate font-mono-tabular">
+                    <span className="block text-xs font-semibold text-[#526075]">{copy.WhatsApp}</span>
+                    <span className="block text-xs font-semibold text-[#0F2A56] truncate font-mono-tabular">
                       {SITE_CONFIG.contact.whatsappDisplay}
                     </span>
                   </div>
@@ -314,12 +314,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={copy.Isolative_Electricals_Private_Limited_LinkedIn}
-                  className="flex items-center gap-3 p-3.5 rounded-xl bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200/80 transition-colors cursor-pointer"
+                  className="flex items-center gap-2.5 p-3 rounded-lg bg-[#F5F7FA] hover:bg-[#EFF4FA] border border-[#E2E8F0] hover:border-[#0F2A56]/40 transition-colors cursor-pointer"
                 >
-                  <Linkedin className="w-5 h-5 text-[#234075] shrink-0" />
+                  <Linkedin className="w-4 h-4 text-[#0F2A56] shrink-0" />
                   <div className="min-w-0">
-                    <span className="block text-xs font-semibold text-slate-500">{copy.LinkedIn}</span>
-                    <span className="block text-xs font-semibold text-[#0F172A] truncate">{copy.Company_Profile}</span>
+                    <span className="block text-xs font-semibold text-[#526075]">{copy.LinkedIn}</span>
+                    <span className="block text-xs font-semibold text-[#0F2A56] truncate">{copy.Company_Profile}</span>
                   </div>
                 </a>
               </div>
@@ -327,40 +327,40 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
           </div>
 
           {/* Right Column: Technical Enquiry Form */}
-          <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-10">
-            <div className="mb-7 pb-5 border-b border-slate-100">
-              <p className="text-xs font-mono-tabular text-[#A5370C] mb-1">{copy.REQUEST_FOR_QUOTATION_TECHNICAL_CONSULTATION}</p>
-              <h3 className="text-2xl font-bold text-[#0F172A]">{copy.Submit_a_Service_Enquiry}</h3>
-              <p className="text-sm text-slate-600 mt-1">{copy.Complete_the_form_below_and}</p>
+          <div className="lg:col-span-7 ie-card p-6 sm:p-7">
+            <div className="mb-5 pb-4 border-b border-[#E2E8F0]">
+              <p className="text-xs font-mono-tabular font-semibold text-[#B44B10] mb-1">{copy.REQUEST_FOR_QUOTATION_TECHNICAL_CONSULTATION}</p>
+              <h3 className="text-lg sm:text-xl font-bold text-[#0F2A56]">{copy.Submit_a_Service_Enquiry}</h3>
+              <p className="text-xs sm:text-sm text-[#334155] mt-1">{copy.Complete_the_form_below_and}</p>
             </div>
 
             {submitted ? (
-              <div className="p-8 rounded-2xl bg-[#F8FAFC] border border-slate-200 text-center space-y-4">
-                <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-8 h-8" />
+              <div className="p-6 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0] text-center space-y-3.5">
+                <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-7 h-7" />
                 </div>
-                <h4 className="text-xl font-bold text-[#0F172A]">{copy.Enquiry_Received_Successfully}</h4>
-                <p className="text-sm sm:text-base text-slate-600 max-w-md mx-auto leading-relaxed">{copy.Thank_you} <strong>{name}</strong>
+                <h4 className="text-base sm:text-lg font-bold text-[#0F2A56]">{copy.Enquiry_Received_Successfully}</h4>
+                <p className="text-sm text-[#334155] max-w-md mx-auto leading-relaxed">{copy.Thank_you} <strong>{name}</strong>
                   {company ? ` (${company})` : ''}{copy.We_have_logged_your_enquiry}{' '}
-                  <strong className="text-[#234075]">{serviceRequired}</strong> {copy.and_will_get_in_touch} <strong>{email}</strong> / <strong>{phone}</strong>.
+                  <strong className="text-[#0F2A56]">{serviceRequired}</strong> {copy.and_will_get_in_touch} <strong>{email}</strong> / <strong>{phone}</strong>.
                 </p>
                 {submissionResult && (
-                  <div className="max-w-md mx-auto bg-white border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-600 space-y-1">
+                  <div className="max-w-md mx-auto bg-white border border-[#E2E8F0] rounded-lg px-4 py-2.5 text-xs text-[#334155] space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-500">{copy.Enquiry_Reference_ID}</span>
-                      <span className="font-mono font-bold text-[#234075]">
+                      <span className="font-semibold text-[#526075]">{copy.Enquiry_Reference_ID}</span>
+                      <span className="font-mono font-bold text-[#0F2A56]">
                         {submissionResult.enquiryId}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-500">{copy.Recorded_At}</span>
-                      <span className="font-medium text-slate-700">
+                      <span className="font-semibold text-[#526075]">{copy.Recorded_At}</span>
+                      <span className="font-medium text-[#0F2A56]">
                         {submissionResult.submittedAtDisplay}
                       </span>
                     </div>
                   </div>
                 )}
-                <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                <div className="pt-1 flex flex-wrap items-center justify-center gap-3">
                   <button
                     type="button"
                     onClick={() => {
@@ -368,17 +368,17 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                       setSubmissionResult(null);
                       setMessage('');
                     }}
-                    className="px-5 py-2.5 text-sm font-semibold text-white bg-[#234075] hover:bg-[#1a315c] rounded-lg transition-colors cursor-pointer"
+                    className="px-5 py-2.5 text-xs sm:text-sm ie-btn-primary cursor-pointer"
                   >{copy.Submit_Another_Enquiry}</button>
                 </div>
               </div>
             ) : (
-              <form aria-busy={isSubmitting} ref={formRef} onSubmit={handleSubmit} className="space-y-5" noValidate>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <form aria-busy={isSubmitting} ref={formRef} onSubmit={handleSubmit} className="space-y-4" noValidate>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
                       htmlFor="enquiry-name"
-                      className="block text-xs font-semibold text-slate-700 mb-1.5"
+                      className="block text-xs font-semibold text-[#0F2A56] mb-1"
                     >{copy.Name}</label>
                     <input
                       id="enquiry-name" maxLength={120}
@@ -387,14 +387,14 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder={copy.Your_Full_Name}
-                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
+                      className="ie-input"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="enquiry-company"
-                      className="block text-xs font-semibold text-slate-700 mb-1.5"
+                      className="block text-xs font-semibold text-[#0F2A56] mb-1"
                     >{copy.Company}</label>
                     <input
                       id="enquiry-company" maxLength={150}
@@ -402,16 +402,16 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
                       placeholder={copy.Organization_Utility_EPC_Name}
-                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
+                      className="ie-input"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
                       htmlFor="enquiry-email"
-                      className="block text-xs font-semibold text-slate-700 mb-1.5"
+                      className="block text-xs font-semibold text-[#0F2A56] mb-1"
                     >{copy.Email_}</label>
                     <input
                       id="enquiry-email" maxLength={160}
@@ -420,14 +420,14 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={copy.youcompanycom}
-                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
+                      className="ie-input"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="enquiry-phone"
-                      className="block text-xs font-semibold text-slate-700 mb-1.5"
+                      className="block text-xs font-semibold text-[#0F2A56] mb-1"
                     >{copy.Phone_}</label>
                     <input
                       id="enquiry-phone" maxLength={30}
@@ -436,7 +436,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder={copy.text_91_XXXXX_XXXXX}
-                      className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
+                      className="ie-input"
                     />
                   </div>
                 </div>
@@ -444,13 +444,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                 <div>
                   <label
                     htmlFor="enquiry-service"
-                    className="block text-xs font-semibold text-slate-700 mb-1.5"
+                    className="block text-xs font-semibold text-[#0F2A56] mb-1"
                   >{copy.Service_Required}</label>
                   <select
                     id="enquiry-service"
                     required value={serviceRequired}
                     onChange={(e) => setServiceRequired(e.target.value)}
-                    className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
+                    className="ie-input"
                   >
                     <option value="" disabled>{copy.Select_a_service}</option>
                     {catalogMatch && !SERVICES_LIST.some(item=>item.title===catalogMatch) &&
@@ -468,7 +468,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                 <div>
                   <label
                     htmlFor="enquiry-message"
-                    className="block text-xs font-semibold text-slate-700 mb-1.5"
+                    className="block text-xs font-semibold text-[#0F2A56] mb-1"
                   >{copy.Message}</label>
                   <textarea
                     id="enquiry-message" maxLength={3000}
@@ -477,7 +477,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder={copy.Specify_equipment_type_eg_Power}
-                    className="w-full px-4 py-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#234075] focus:ring-2 focus:ring-[#234075]/15 transition-all"
+                    className="ie-input"
                   />
                 </div>
 
@@ -508,10 +508,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                   <div
                     ref={errorRef}
                     role="alert"
-                    className={`flex items-start gap-2.5 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-lg border ${
+                    className={`flex items-start gap-2.5 text-xs sm:text-sm font-medium px-3.5 py-2.5 rounded-lg border ${
                       isDuplicateWarning
                         ? 'text-amber-800 bg-amber-50 border-amber-200'
-                        : 'text-red-600 bg-red-50 border-red-200'
+                        : 'text-red-700 bg-red-50 border-red-200'
                     }`}
                   >
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -519,12 +519,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                   </div>
                 )}
 
-                <div className="pt-2 relative z-10 space-y-2">
-                  <p className="text-sm text-slate-600">{copy.We_use_these_details_to} <a href="/privacy-policy" target="_blank" rel="noopener" className="underline">{copy.Privacy_policy}</a></p>
+                <div className="pt-1 relative z-10 space-y-2.5">
+                  <p className="text-xs text-[#334155]">{copy.We_use_these_details_to} <a href="/privacy-policy" target="_blank" rel="noopener" className="underline text-[#0F2A56]">{copy.Privacy_policy}</a></p>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 text-sm font-bold text-white bg-[#C2410C] hover:bg-[#9A3412] active:bg-[#bd4215] disabled:opacity-65 disabled:cursor-not-allowed rounded-lg shadow-xs transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer touch-manipulation select-none"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm ie-btn-primary disabled:opacity-65 disabled:cursor-not-allowed shadow-xs whitespace-nowrap shrink-0 cursor-pointer touch-manipulation select-none"
                   >
                     {isSubmitting ? (
                       <>
@@ -546,19 +546,19 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
         </div>
 
         {/* Our Office Location — Corporate Gallery & Address */}
-        <div className="mt-10 lg:mt-12 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8 lg:p-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-7 border-b border-slate-100">
+        <div className="mt-10 ie-card p-6 sm:p-7">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 mb-6 border-b border-[#E2E8F0]">
             <div>
-              <p className="text-xs font-mono-tabular uppercase tracking-wider text-[#A5370C] mb-1.5">{copy.Registered_amp_Operations_Office_nbspnbsp}</p>
-              <h3 className="text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight">{copy.Our_Office_Location}</h3>
+              <p className="text-xs font-mono-tabular font-semibold uppercase tracking-wider text-[#B44B10] mb-1">{copy.Registered_amp_Operations_Office_nbspnbsp}</p>
+              <h3 className="text-lg sm:text-xl font-bold text-[#0F2A56] tracking-tight">{copy.Our_Office_Location}</h3>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-md">{copy.Isolative_Electricals_Private_Limited_mdash}</p>
+            <p className="text-xs sm:text-sm text-[#526075] max-w-md">{copy.Isolative_Electricals_Private_Limited_mdash}</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-[9fr_16fr] gap-6 lg:gap-8 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-[9fr_16fr] gap-6 items-stretch">
             {/* Main Office Building Exterior Photograph (Left on Desktop) */}
-            <figure className="h-full flex flex-col rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-50 shadow-md">
-              <div className="bg-slate-100 overflow-hidden">
+            <figure className="h-full flex flex-col rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#F5F7FA] shadow-xs">
+              <div className="bg-[#F5F7FA] overflow-hidden">
                 <img
                   src={ContactSectionPhoto0}
                   alt={copy.Isolative_Electricals_Private_Limited_complete}
@@ -569,18 +569,18 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                   className="w-full h-auto block"
                 />
               </div>
-              <figcaption className="mt-auto px-4 py-3.5 bg-white border-t border-slate-100 flex items-center justify-between gap-3">
+              <figcaption className="mt-auto px-4 py-3 bg-white border-t border-[#E2E8F0] flex items-center justify-between gap-3">
                 <div>
-                  <span className="block text-xs sm:text-sm font-semibold text-[#0F172A]">{copy.Office_Building_Exterior}</span>
-                  <span className="block text-xs text-slate-500">{copy.Taj_Nandanvan_Society_Shivajinagar_Road}</span>
+                  <span className="block text-xs sm:text-sm font-semibold text-[#0F2A56]">{copy.Office_Building_Exterior}</span>
+                  <span className="block text-xs text-[#526075]">{copy.Taj_Nandanvan_Society_Shivajinagar_Road}</span>
                 </div>
-                <span className="text-[11px] font-mono-tabular font-semibold uppercase tracking-wider text-[#234075] bg-[#234075]/8 px-2.5 py-1 rounded-md shrink-0">{copy.Head_Office}</span>
+                <span className="text-[11px] font-mono-tabular font-semibold uppercase tracking-wider text-[#0F2A56] bg-[#EFF4FA] border border-[#CBD5E1] px-2.5 py-0.5 rounded-md shrink-0">{copy.Head_Office}</span>
               </figcaption>
             </figure>
 
             {/* Secondary Signboard & Entrance Photograph (Right on Desktop) */}
-            <figure className="h-full flex flex-col rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-50 shadow-md">
-              <div className="bg-slate-100 overflow-hidden">
+            <figure className="h-full flex flex-col rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#F5F7FA] shadow-xs">
+              <div className="bg-[#F5F7FA] overflow-hidden">
                 <img
                   src={ContactSectionPhoto1}
                   alt={copy.Isolative_Electricals_Private_Limited_company}
@@ -591,37 +591,37 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ preselectedServi
                   className="w-full h-auto block"
                 />
               </div>
-              <figcaption className="mt-auto px-4 py-3.5 bg-white border-t border-slate-100 flex items-center justify-between gap-3">
+              <figcaption className="mt-auto px-4 py-3 bg-white border-t border-[#E2E8F0] flex items-center justify-between gap-3">
                 <div>
-                  <span className="block text-xs sm:text-sm font-semibold text-[#0F172A]">{copy.Company_Name_Board_amp_Entrance}</span>
-                  <span className="block text-xs text-slate-500">{copy.Office_No_1_mdash_Reception}</span>
+                  <span className="block text-xs sm:text-sm font-semibold text-[#0F2A56]">{copy.Company_Name_Board_amp_Entrance}</span>
+                  <span className="block text-xs text-[#526075]">{copy.Office_No_1_mdash_Reception}</span>
                 </div>
-                <span className="text-[11px] font-mono-tabular font-semibold uppercase tracking-wider text-[#A5370C] bg-[#EA5B25]/10 px-2.5 py-1 rounded-md shrink-0">{copy.Entrance}</span>
+                <span className="text-[11px] font-mono-tabular font-semibold uppercase tracking-wider text-[#B44B10] bg-[#FFF7ED] border border-[#FED7AA] px-2.5 py-0.5 rounded-md shrink-0">{copy.Entrance}</span>
               </figcaption>
             </figure>
           </div>
 
-          {/* Complete Address & Prominent Google Maps Action Card Below Photographs */}
-          <div className="mt-6 lg:mt-8 bg-[#0B1528] text-white rounded-2xl border border-slate-800 p-6 sm:p-7 shadow-md">
-            <div className="space-y-4">
+          {/* Complete Address & Google Maps Action Card */}
+          <div className="mt-6 ie-dark-banner rounded-xl border border-[#1C3D75] p-5 sm:p-6 shadow-xs">
+            <div className="space-y-3">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-mono-tabular uppercase tracking-wider text-[#FFB85A]">{copy.Our_Office_Location}</span>
-                <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
-                  <MapPin className="w-4 h-4 text-[#A5370C]" />
+                <span className="text-xs font-mono-tabular font-semibold uppercase tracking-wider text-[#F7931E]">{copy.Our_Office_Location}</span>
+                <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+                  <MapPin className="w-4 h-4 text-[#F7931E]" />
                 </div>
               </div>
 
-              <address className="not-italic text-sm sm:text-base text-slate-200 leading-relaxed space-y-0.5">
+              <address className="not-italic text-sm text-slate-200 leading-relaxed space-y-0.5">
                 {SITE_CONFIG.contact.addressLines.map((line,i) => <span className="block" key={i}>{line}</span>)}
               </address>
             </div>
 
-            <div className="pt-5 mt-5 border-t border-white/10">
+            <div className="pt-4 mt-4 border-t border-white/15">
               <a
                 href={SITE_CONFIG.contact.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 text-sm font-bold text-white bg-[#C2410C] hover:bg-[#9A3412] active:bg-[#bd4215] rounded-xl shadow-xs transition-colors whitespace-nowrap"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm ie-btn-primary shadow-xs whitespace-nowrap"
               >
                 <MapPin className="w-4 h-4 shrink-0" />
                 <span>{copy.View_on_Google_Maps}</span>

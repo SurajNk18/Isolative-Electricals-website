@@ -316,7 +316,7 @@ export const ClientLogoMark: React.FC<{ client: ClientItem }> = ({ client }) => 
         </div>
       );
 
-    default: return <span className="font-semibold text-[#234075]">{client.name}</span>;
+    default: return <span className="font-semibold text-[#0F2A56]">{client.name}</span>;
     case 'paranjape-autocast':
       return (
         <div className="flex items-center gap-2 select-none">
@@ -535,54 +535,54 @@ const Carousel: React.FC = () => {
   return (
     <section
       id="clients"
-      className="py-12 sm:py-16 lg:py-20 bg-white border-b border-slate-200/80 overflow-hidden select-none"
+      className="py-12 sm:py-14 lg:py-16 bg-white border-b border-[#E2E8F0] overflow-hidden select-none"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onFocusCapture={() => setIsHovered(true)}
       onBlurCapture={() => setIsHovered(false)}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Heading & Controls — Tightened vertical space */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
+        {/* Section Heading & Controls */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
-            <p className="text-xs font-semibold text-[#A5370C] tracking-wider uppercase mb-1.5">{copy.Our_Trusted_Clients_nbspnbsp_Power}</p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] tracking-tight">{copy.Trusted_by_Leading_Industrial_amp}</h2>
-            <p className="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">{copy.Serving_premier_utilities_energy_developers}</p>
+            <p className="ie-kicker mb-1.5">{copy.Our_Trusted_Clients_nbspnbsp_Power}</p>
+            <h2 className="ie-heading-section text-[#0F2A56]">{copy.Trusted_by_Leading_Industrial_amp}</h2>
+            <p className="mt-1.5 text-sm sm:text-base text-[#334155] max-w-2xl leading-relaxed">{copy.Serving_premier_utilities_energy_developers}</p>
           </div>
 
           {/* Interactive Navigation Controls & Status Indicator */}
-          <div className="flex items-center gap-3 flex-wrap self-start sm:self-auto shrink-0">
+          <div className="flex items-center gap-2.5 flex-wrap self-start sm:self-auto shrink-0">
             {/* Live Auto-slide Indicator Badge */}
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-500 font-mono">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#EA5B25] animate-pulse" />
+            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] text-xs text-[#526075] font-mono">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#F7931E] animate-pulse" />
               <span>
                 {displayIndex} / {totalOriginal}
               </span>
-              {isHovered && <span className="text-[10px] text-amber-600 font-sans ml-1">{copy.Paused}</span>}
+              {isHovered && <span className="text-[10px] text-[#B44B10] font-sans ml-1">{copy.Paused}</span>}
             </div>
 
             {!prefersReducedMotion && (
-            <button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-[#234075]"
+            <button type="button" className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-[#0F2A56] hover:bg-[#F5F7FA] transition-colors cursor-pointer"
               onClick={() => setPaused(value => !value)}>
               {paused ? 'Resume' : 'Pause'} {copy.carousel}</button>
           )}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={slidePrev}
                 aria-label={copy.Slide_to_previous_logo}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white border border-slate-200 text-[#234075] hover:text-[#EA5B25] hover:border-[#EA5B25]/50 hover:bg-orange-50/40 flex items-center justify-center transition-all duration-150 cursor-pointer shadow-2xs focus-visible:outline-2 focus-visible:outline-[#EA5B25]"
+                className="w-9 h-9 rounded-lg bg-white border border-[#E2E8F0] text-[#0F2A56] hover:border-[#F7931E] hover:bg-[#FFF7ED] flex items-center justify-center transition-colors duration-150 cursor-pointer shadow-2xs"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-4 h-4" />
               </button>
 
               <button
                 type="button"
                 onClick={slideNext}
                 aria-label={copy.Slide_to_next_logo}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white border border-slate-200 text-[#234075] hover:text-[#EA5B25] hover:border-[#EA5B25]/50 hover:bg-orange-50/40 flex items-center justify-center transition-all duration-150 cursor-pointer shadow-2xs focus-visible:outline-2 focus-visible:outline-[#EA5B25]"
+                className="w-9 h-9 rounded-lg bg-white border border-[#E2E8F0] text-[#0F2A56] hover:border-[#F7931E] hover:bg-[#FFF7ED] flex items-center justify-center transition-colors duration-150 cursor-pointer shadow-2xs"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -595,7 +595,7 @@ const Carousel: React.FC = () => {
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          {/* Animated Sliding Multi-Item Track with Smooth Linear Movement & Zero-Jump Seamless Loop */}
+          {/* Animated Sliding Multi-Item Track */}
           <div
             ref={trackRef}
             onTransitionEnd={handleTransitionEnd}
@@ -614,7 +614,7 @@ const Carousel: React.FC = () => {
                   width: `${cardWidth}px`,
                   flexShrink: 0,
                 }}
-                className="group bg-[#F8FAFC] hover:bg-white rounded-xl border border-slate-200/90 hover:border-[#EA5B25]/40 h-24 sm:h-28 flex flex-col items-center justify-center p-2.5 sm:p-3 text-center transition-colors duration-200 shadow-2xs hover:shadow-xs select-none"
+                className="group bg-white rounded-xl border border-[#E2E8F0] hover:border-[#F7931E]/70 h-24 sm:h-26 flex flex-col items-center justify-center p-2.5 sm:p-3 text-center transition-all duration-150 shadow-xs hover:shadow-md select-none"
                 title={`${client.name} — ${client.sectorLabel}`}
               >
                 <ClientLogoMark client={client} />
@@ -624,10 +624,10 @@ const Carousel: React.FC = () => {
         </div>
 
         {/* Carousel Progress Line */}
-        <div className="mt-6 sm:mt-7 max-w-xs mx-auto">
-          <div className="h-1 w-full bg-slate-200 rounded-full overflow-hidden">
+        <div className="mt-6 max-w-xs mx-auto">
+          <div className="h-1 w-full bg-[#E2E8F0] rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-[#EA5B25] to-[#EB962A] rounded-full"
+              className="h-full bg-gradient-to-r from-[#F7931E] to-[#E8601C] rounded-full"
               style={{
                 width: `${(displayIndex / totalOriginal) * 100}%`,
                 transition: isTransitioning && !prefersReducedMotion ? 'width 800ms linear' : 'none',

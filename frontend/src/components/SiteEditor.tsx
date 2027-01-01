@@ -12,8 +12,8 @@ const groups: Record<keyof Site,string> = {
   FOOTER_SERVICES:'Footer services', FILTER_TABS:'Service filters', categories:'Equipment filters',
   SEO:'Page titles & descriptions',
 };
-const input = 'mt-1 block w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal text-slate-900';
-const btn = 'rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-blue-50 disabled:opacity-50';
+const input = 'ie-input mt-1 font-normal';
+const btn = 'rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F2A56] hover:bg-[#FFF7ED] hover:border-[#F7931E]/60 disabled:opacity-50 transition-colors cursor-pointer';
 type Field = string | number | boolean | Field[] | {[key:string]:Field};
 type Path = (string|number)[];
 function label(key:string) {
@@ -186,7 +186,7 @@ export function SiteEditor() {
   }
 
   if(!draft) return <div>
-    <button type="button" className="rounded-lg bg-white px-4 py-2.5 text-sm font-bold text-[#234075]"
+    <button type="button" className="rounded-lg bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#0F2A56] hover:bg-[#F5F7FA] border border-[#E2E8F0] transition-colors cursor-pointer"
       disabled={opening} onClick={live.revision<0 ? open : begin}>{opening?'Loading…':'Edit website'}</button>
     {message && <p role="status">{message}</p>}
   </div>;
@@ -197,24 +197,24 @@ export function SiteEditor() {
   const target=keys.includes(sub)?sub:keys[0];
   const stale=draft.revision!==live.revision;
   return <Modal label="Website editor" onClose={close}>
-    <div className="flex flex-col rounded-2xl bg-white w-full max-w-3xl max-h-[90dvh] text-slate-900 text-sm overflow-hidden">
-      <div className="bg-[#122747] p-4 text-white flex items-center flex-wrap gap-3">
-        <h2 className="font-bold text-base mr-auto">Website editor · {dirty?'Unpublished':'Live'} v{draft.revision}</h2>
-        <button className="bg-teal-700 px-4 py-2 rounded-lg font-bold disabled:opacity-60" disabled={!dirty||busy||stale} onClick={publish}>Publish changes</button>
-        <button className="px-2 py-2" onClick={close} disabled={busy}>Close</button>
+    <div className="flex flex-col rounded-xl bg-white w-full max-w-3xl max-h-[90dvh] border border-[#E2E8F0] shadow-xl text-[#334155] text-sm overflow-hidden">
+      <div className="bg-[#0F2A56] px-4 py-3 text-white flex items-center flex-wrap gap-3 border-b border-[#1C3D75]">
+        <h2 className="font-semibold text-base mr-auto">Website editor · {dirty?'Unpublished':'Live'} v{draft.revision}</h2>
+        <button className="ie-btn-primary px-4 py-1.5 text-xs sm:text-sm disabled:opacity-60 cursor-pointer" disabled={!dirty||busy||stale} onClick={publish}>Publish changes</button>
+        <button className="px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer" onClick={close} disabled={busy}>Close</button>
       </div>
-      <div className="p-4 border-b space-y-2">
+      <div className="p-4 border-b border-[#E2E8F0] bg-[#F5F7FA] space-y-2">
         <div className="flex flex-wrap gap-2">
-          <label className="grow min-w-0">Section<select className={input} disabled={busy} value={section} onChange={e=>{
+          <label className="grow min-w-0 text-xs font-semibold text-[#0F2A56]">Section<select className={input} disabled={busy} value={section} onChange={e=>{
             select(e.target.value as keyof Site);setIndex(0);setSub('');
           }}>{Object.entries(groups).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
-          {nested && <label className="grow min-w-0">Page or group<select className={input} disabled={busy} value={target}
+          {nested && <label className="grow min-w-0 text-xs font-semibold text-[#0F2A56]">Page or group<select className={input} disabled={busy} value={target}
             onChange={e=>setSub(e.target.value)}>{keys.map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>}
         </div>
-        {stale && <p role="alert">Another admin published changes. Copy your edits before closing and reopening.</p>}
-        <p role="status" className="text-slate-700">{busy?'Saving…':message || 'Edit fields or clear optional text. Changes go live together when published.'}</p>
+        {stale && <p role="alert" className="text-xs font-medium text-amber-800">Another admin published changes. Copy your edits before closing and reopening.</p>}
+        <p role="status" className="text-xs text-[#334155]">{busy?'Saving…':message || 'Edit fields or clear optional text. Changes go live together when published.'}</p>
       </div>
-      <fieldset disabled={busy} key={section+sub+index} className="min-h-0 overflow-y-auto p-5">
+      <fieldset disabled={busy} key={section+sub+index} className="min-h-0 overflow-y-auto p-4 sm:p-5">
         {nested ? render((root as Record<string,Field>)[target],(model as Record<string,Field>)[target],[section,target],target)
           : render(root,model,[section],section)}
       </fieldset>

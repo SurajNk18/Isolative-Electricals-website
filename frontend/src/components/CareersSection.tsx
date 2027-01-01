@@ -97,14 +97,14 @@ export const CareersSection: React.FC = () => {
   };
 
   return (
-    <section id="careers" className="py-20 lg:py-28 bg-white border-b border-slate-200/80">
+    <section id="careers" className="ie-section bg-white border-b border-[#E2E8F0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Career Header & Prominent Orange APPLY NOW CTA Banner */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">
+        {/* Top Career Header & Apply CTA */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold text-[#A5370C] tracking-wider mb-2.5">{copy.Engineering_amp_Operations_Careers_nbspnbsp}</p>
-            <h2 className="text-3xl sm:text-4xl font-bold text-[#0F172A] tracking-tight">{copy.Build_Your_Career_With_Isolative}</h2>
-            <p className="mt-3.5 text-base sm:text-lg text-slate-600 leading-relaxed">{copy.We_are_looking_for_motivated}</p>
+            <p className="ie-kicker mb-2">{copy.Engineering_amp_Operations_Careers_nbspnbsp}</p>
+            <h2 className="ie-heading-section text-[#0F2A56]">{copy.Build_Your_Career_With_Isolative}</h2>
+            <p className="mt-2.5 text-sm sm:text-base text-[#334155] leading-relaxed">{copy.We_are_looking_for_motivated}</p>
           </div>
 
           {/* Open the built-in application form */}
@@ -113,7 +113,7 @@ export const CareersSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openApplicationModal()}
-                className="inline-flex items-center justify-center gap-2.5 px-7 py-4 text-sm font-bold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-xl shadow-sm transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm ie-btn-primary shadow-xs whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>{copy.APPLY_NOW}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -127,63 +127,63 @@ export const CareersSection: React.FC = () => {
           {CAREER_OPENINGS.map((job, idx) => (
             <article
               key={job.id}
-              className="group bg-[#F8FAFC] hover:bg-white rounded-xl border border-slate-200/90 hover:border-[#EA5B25]/50 p-6 sm:p-7 flex flex-col justify-between transition-all duration-150"
+              className="group ie-card bg-[#F5F7FA] hover:bg-white hover:border-[#F7931E]/60 hover:shadow-md p-5 sm:p-6 flex flex-col justify-between transition-all duration-150"
             >
               <div>
-                {/* Clean Unboxed Metadata Line (Zero-Pill Discipline) */}
-                <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 mb-3">
-                  <span className="font-mono-tabular font-semibold text-[#A5370C]">{copy.text_0}{idx + 1}
+                {/* Clean Unboxed Metadata Line */}
+                <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#526075] mb-2.5">
+                  <span className="font-mono-tabular font-semibold text-[#B44B10]">{copy.text_0}{idx + 1}
                   </span>
                   <span aria-hidden="true">·</span>
-                  <span className="font-medium text-[#234075]">{job.employmentType}</span>
+                  <span className="font-semibold text-[#0F2A56]">{job.employmentType}</span>
                   <span aria-hidden="true">·</span>
                   <span>{job.location}</span>
                 </div>
 
                 {/* Position Title */}
-                <h3 className="text-xl font-bold text-[#0F172A] group-hover:text-[#234075] transition-colors mb-2">
+                <h3 className="text-base sm:text-lg font-semibold text-[#0F2A56] mb-1.5">
                   {job.position}
                 </h3>
 
                 {/* Experience Line */}
-                <p className="text-xs font-medium text-slate-600 mb-3.5 pb-3.5 border-b border-slate-200/80">
-                  <strong className="text-slate-800">{copy.Experience}</strong> {job.experience}
+                <p className="text-xs font-medium text-[#334155] mb-3 pb-3 border-b border-[#E2E8F0]">
+                  <strong className="text-[#0F2A56]">{copy.Experience}</strong> {job.experience}
                 </p>
 
                 {/* Short Job Description */}
-                <p className="text-sm text-slate-600 leading-relaxed mb-6">
+                <p className="text-sm text-[#334155] leading-relaxed mb-5">
                   {job.shortDescription}
                 </p>
               </div>
 
               {/* Card Action Footer: Apply Now */}
-              <div className="pt-4 border-t border-slate-200/60 flex items-center justify-between">
+              <div className="pt-3.5 border-t border-[#E2E8F0] flex items-center justify-between">
                 {CAREER_OPENINGS.length > 0 && (
                   <button
                     type="button"
                     onClick={() => openApplicationModal(job)}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#A5370C] hover:text-[#9A3412] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#0F2A56] hover:text-[#B44B10] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>{copy.Apply_Now}</span>
-                    <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#B44B10] transition-transform duration-150 group-hover:translate-x-0.5" />
                   </button>
                 )}
 
-                <span className="text-xs text-slate-600">{copy.Open_Role}</span>
+                <span className="text-xs text-[#526075]">{copy.Open_Role}</span>
               </div>
             </article>
           ))}
         </div>
 
         {/* Bottom Recruitment Banner */}
-        <div className="mt-12 p-6 sm:p-8 rounded-2xl bg-[#0B1528] text-white flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="mt-10 p-6 sm:p-7 rounded-xl ie-dark-banner border border-[#1C3D75] flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div>
-            <p className="text-xs font-mono-tabular text-[#EB962A] mb-1">{copy.RECRUITMENT}</p>
-            <h3 className="text-lg sm:text-xl font-bold text-white">{copy.Ready_to_Join_Our_Electrical}</h3>
-            <p className="text-sm text-slate-300 mt-1">{copy.Submit_your_application_online_or}{' '}
+            <p className="text-xs font-mono-tabular font-semibold text-[#F7931E] mb-1">{copy.RECRUITMENT}</p>
+            <h3 className="text-base sm:text-lg font-semibold text-white">{copy.Ready_to_Join_Our_Electrical}</h3>
+            <p className="text-sm text-slate-200 mt-1">{copy.Submit_your_application_online_or}{' '}
               <a
                 href={`mailto:${(SITE_CONFIG.contact.emailHr || SITE_CONFIG.contact.emailPrimary)}`}
-                className="text-[#EB962A] underline hover:text-white"
+                className="text-[#F7931E] underline hover:text-white"
               >
                 {(SITE_CONFIG.contact.emailHr || SITE_CONFIG.contact.emailPrimary)}
               </a>
@@ -196,7 +196,7 @@ export const CareersSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openApplicationModal()}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-bold text-white bg-[#C2410C] hover:bg-[#9A3412] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm ie-btn-primary whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>{copy.APPLY_NOW}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -210,33 +210,33 @@ export const CareersSection: React.FC = () => {
       {activeVacancy && (
         <Modal label={copy.Job_application} onClose={() => { if (!submittingApplication) setActiveVacancy(null); }}>
           <div
-            className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 border border-slate-200 shadow-xl"
+            className="bg-white rounded-xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 border border-[#E2E8F0] shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 mb-5">
+            <div className="flex items-start justify-between gap-4 mb-4">
               <div>
-                <p className="text-xs font-mono-tabular text-[#A5370C]">
+                <p className="text-xs font-mono-tabular font-semibold text-[#B44B10]">
                   {activeVacancy.employmentType} {copy.nbspnbsp} {activeVacancy.location}
                 </p>
-                <h3 id="career-modal-title" className="text-xl sm:text-2xl font-bold text-[#0F172A] mt-0.5">{copy.Apply_for} {activeVacancy.position}
+                <h3 id="career-modal-title" className="text-lg font-bold text-[#0F2A56] mt-0.5">{copy.Apply_for} {activeVacancy.position}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => { if (!submittingApplication) setActiveVacancy(null); }}
-                className="p-2 rounded-lg text-slate-600 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[#526075] hover:text-[#0F2A56] hover:bg-[#F5F7FA] transition-colors cursor-pointer"
                 aria-label={copy.Close_application_modal}
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="bg-[#F8FAFC] rounded-xl p-4 border border-slate-200/80 mb-6">
-              <p className="text-xs font-semibold text-[#234075] uppercase tracking-wider mb-2">{copy.Role_Responsibilities}</p>
+            <div className="bg-[#F5F7FA] rounded-lg p-3.5 border border-[#E2E8F0] mb-4">
+              <p className="text-xs font-semibold text-[#0F2A56] uppercase tracking-wider mb-1.5">{copy.Role_Responsibilities}</p>
               <ul className="space-y-1.5">
                 {activeVacancy.keyResponsibilities.map((resp, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-xs sm:text-sm text-slate-700">
-                    <CheckCircle2 className="w-4 h-4 text-[#A5370C] shrink-0 mt-0.5" />
+                  <li key={idx} className="flex items-start gap-2 text-xs sm:text-sm text-[#334155]">
+                    <CheckCircle2 className="w-4 h-4 text-[#B44B10] shrink-0 mt-0.5" />
                     <span>{resp}</span>
                   </li>
                 ))}
@@ -244,18 +244,18 @@ export const CareersSection: React.FC = () => {
             </div>
 
             {submittedApplication ? (
-              <div className="p-6 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-                <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto mb-3" />
-                <h4 className="text-lg font-bold text-slate-900 mb-1">{copy.Application_Details_Recorded}</h4>
+              <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+                <CheckCircle2 className="w-9 h-9 text-emerald-700 mx-auto mb-2.5" />
+                <h4 className="text-base font-semibold text-[#0F2A56] mb-1">{copy.Application_Details_Recorded}</h4>
                 {submittedApplicationId && (
-                  <p className="text-xs font-mono font-bold text-[#234075] mb-2">{copy.Reference_ID} {submittedApplicationId}
+                  <p className="text-xs font-mono font-bold text-[#0F2A56] mb-2">{copy.Reference_ID} {submittedApplicationId}
                   </p>
                 )}
-                <p className="text-sm text-slate-600 mb-4">{copy.Thank_you} <strong>{applicantName}</strong>{copy.Your_interest_for_the}{' '}
+                <p className="text-sm text-[#334155] mb-4">{copy.Thank_you} <strong>{applicantName}</strong>{copy.Your_interest_for_the}{' '}
                   <strong>{applicantPosition}</strong> {copy.position_has_been_registered_Please}{' '}
                   <a
                     href={`mailto:${(SITE_CONFIG.contact.emailHr || SITE_CONFIG.contact.emailPrimary)}?subject=Application for ${encodeURIComponent(applicantPosition)} - ${encodeURIComponent(applicantName)}`}
-                    className="font-semibold text-[#234075] underline"
+                    className="font-semibold text-[#0F2A56] underline"
                   >
                     {(SITE_CONFIG.contact.emailHr || SITE_CONFIG.contact.emailPrimary)}
                   </a>
@@ -264,17 +264,17 @@ export const CareersSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { if (!submittingApplication) setActiveVacancy(null); }}
-                  className="px-5 py-2.5 text-sm font-semibold text-white bg-[#234075] rounded-lg cursor-pointer"
+                  className="px-4 py-2 text-sm ie-btn-primary cursor-pointer"
                 >{copy.Done}</button>
               </div>
             ) : (
-              <form aria-busy={submittingApplication} onSubmit={handleApplicationSubmit} className="space-y-4" noValidate>
+              <form aria-busy={submittingApplication} onSubmit={handleApplicationSubmit} className="space-y-3.5" noValidate>
                 <div>
-                  <label htmlFor="applicantPosition" className="block text-xs font-semibold text-slate-700 mb-1">{copy.Position_Applying_For}</label>
+                  <label htmlFor="applicantPosition" className="block text-xs font-semibold text-[#0F2A56] mb-1">{copy.Position_Applying_For}</label>
                   <select
                     id="applicantPosition" value={applicantPosition}
                     onChange={(e) => { setApplicantPosition(e.target.value); setActiveVacancy(CAREER_OPENINGS.find(job => job.position === e.target.value) || null); }}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-[#234075]"
+                    className="ie-input"
                   >
                     {CAREER_OPENINGS.map((role) => (
                       <option key={role.id} value={role.position}>
@@ -284,51 +284,51 @@ export const CareersSection: React.FC = () => {
                   </select>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label htmlFor="applicantName" className="block text-xs font-semibold text-slate-700 mb-1">{copy.Full_Name}</label>
+                    <label htmlFor="applicantName" className="block text-xs font-semibold text-[#0F2A56] mb-1">{copy.Full_Name}</label>
                     <input
                       type="text"
                       required
                       id="applicantName" maxLength={120} value={applicantName}
                       onChange={(e) => setApplicantName(e.target.value)}
                       placeholder={copy.Enter_your_full_name}
-                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-[#234075]"
+                      className="ie-input"
                     />
                   </div>
                   <div>
-                    <label htmlFor="applicantPhone" className="block text-xs font-semibold text-slate-700 mb-1">{copy.Phone_Number}</label>
+                    <label htmlFor="applicantPhone" className="block text-xs font-semibold text-[#0F2A56] mb-1">{copy.Phone_Number}</label>
                     <input
                       type="tel"
                       required
                       id="applicantPhone" maxLength={30} value={applicantPhone}
                       onChange={(e) => setApplicantPhone(e.target.value)}
                       placeholder={copy.text_91_XXXXX_XXXXX}
-                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-[#234075]"
+                      className="ie-input"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="applicantEmail" className="block text-xs font-semibold text-slate-700 mb-1">{copy.Email_Address}</label>
+                  <label htmlFor="applicantEmail" className="block text-xs font-semibold text-[#0F2A56] mb-1">{copy.Email_Address}</label>
                   <input
                     type="email"
                     required
                     id="applicantEmail" maxLength={160} value={applicantEmail}
                     onChange={(e) => setApplicantEmail(e.target.value)}
                     placeholder={copy.nameexamplecom}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-[#234075]"
+                    className="ie-input"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="applicantMessage" className="block text-xs font-semibold text-slate-700 mb-1">{copy.Qualification_amp_Experience_Summary}</label>
+                  <label htmlFor="applicantMessage" className="block text-xs font-semibold text-[#0F2A56] mb-1">{copy.Qualification_amp_Experience_Summary}</label>
                   <textarea
                     rows={3}
                     id="applicantMessage" maxLength={3000} value={applicantMessage}
                     onChange={(e) => setApplicantMessage(e.target.value)}
                     placeholder={copy.Briefly_mention_your_qualification_BE}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 text-slate-900 focus:outline-none focus:border-[#234075]"
+                    className="ie-input"
                   />
                 </div>
 
@@ -343,22 +343,22 @@ export const CareersSection: React.FC = () => {
                     className="sr-only"
                   />
 
-                  <p className="text-sm text-slate-600">{copy.We_use_your_information_for} <a className="underline" href="/privacy-policy" target="_blank" rel="noopener">{copy.Privacy_policy}</a></p>
+                  <p className="text-xs text-[#334155]">{copy.We_use_your_information_for} <a className="underline text-[#0F2A56]" href="/privacy-policy" target="_blank" rel="noopener">{copy.Privacy_policy}</a></p>
                   {siteKey && <TurnstileWidget siteKey={siteKey} onTokenChange={setToken} resetSignal={reset} />}
                   {formError && (
-                    <p role="alert" className="text-xs font-medium text-red-600">{formError}</p>
+                    <p role="alert" className="text-xs font-medium text-red-700">{formError}</p>
                   )}
 
-                  <div className="flex items-center justify-end gap-3 pt-2">
+                  <div className="flex items-center justify-end gap-2.5 pt-2">
                     <button
                       type="button"
                       onClick={() => { if (!submittingApplication) setActiveVacancy(null); }}
-                      className="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                      className="px-3.5 py-2 text-xs sm:text-sm ie-btn-secondary cursor-pointer"
                     >{copy.Cancel}</button>
                     <button
                       type="submit"
                       disabled={submittingApplication}
-                      className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-[#C2410C] hover:bg-[#9A3412] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-2 px-5 py-2 text-xs sm:text-sm ie-btn-primary disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       {submittingApplication && <Loader2 className="w-4 h-4 animate-spin" />}
                       <span>{submittingApplication ? copy.busyLabel : copy.submitLabel}</span>
